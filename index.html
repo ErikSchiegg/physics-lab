@@ -192,7 +192,7 @@ h2::before{content:"$ ";color:var(--dim)}
   <a class="nav-link" style="--na:var(--blue)" href="./kinematik-trainer.html" data-i18n="nav.kin">🏃 Kinematik</a>
   <a class="nav-link" style="--na:var(--orange)" href="./dynamik-trainer.html" data-i18n="nav.dyn">🧲 Dynamik &amp; Kräfte</a>
   <span class="nav-link soon" style="--na:var(--gold)" data-i18n="nav.en">⚡ Energie &amp; Leistung</span>
-  <span class="nav-link soon" style="--na:var(--yellow)" data-i18n="nav.el">🔌 Elektrizität</span>
+  <a class="nav-link" style="--na:var(--yellow)" href="./elektrizitaet-trainer.html" data-i18n="nav.el">🔌 Elektrizität</a>
   <div class="sb-logo">
     <img src="./Logoohnetext.png" alt="Physics Lab" loading="lazy">
   </div>
@@ -256,6 +256,14 @@ h2::before{content:"$ ";color:var(--dim)}
       <div class="progline" id="pg-dyn"></div>
       <span class="btn-open" data-i18n="btn.open">Trainer öffnen →</span>
     </a>
+    <a class="tcard" style="--ca:var(--yellow)" href="./elektrizitaet-trainer.html">
+      <div class="icon">🔌</div>
+      <h3 data-i18n="el.card.title">Elektrizität</h3>
+      <p data-i18n="el.card.desc">Spannung, Stromstärke und Widerstand mit der Wasser-Analogie, das Ohmsche Gesetz, Schaltkreise, Reihen- &amp; Parallelschaltung sowie Leistung, Energie und Stromkosten – adaptiv in 5 Stufen.</p>
+      <div class="tags"><span class="tag">DE / EN / +6</span><span class="tag" data-i18n="tag.offline">Offline</span><span class="tag" data-i18n="tag.hints">3-Stufen-Tipps</span><span class="tag" data-i18n="tag.levels5">5 adaptive Stufen</span><span class="tag">DMK/DPK</span></div>
+      <div class="progline" id="pg-el"></div>
+      <span class="btn-open" data-i18n="btn.open">Trainer öffnen →</span>
+    </a>
   </div>
 
   <h3 class="sec-head" style="--sc:var(--blue)"><span data-i18n="sec2.title">Bald verfügbar / Coming soon</span><span class="sec-line"></span></h3>
@@ -264,12 +272,6 @@ h2::before{content:"$ ";color:var(--dim)}
       <div class="icon">⚡</div>
       <h3 data-i18n="soon.en.title">Energie &amp; Leistung</h3>
       <p data-i18n="soon.en.desc">Arbeit, Leistung, Wirkungsgrad, kinetische und potentielle Energie sowie kWh-Verbrauchrechnung.</p>
-      <div class="tags"><span class="tag" data-i18n="tag.soon">Bald verfügbar</span><span class="tag" data-i18n="tag.offline">Offline</span></div>
-    </div>
-    <div class="tcard soon" style="--ca:var(--yellow)">
-      <div class="icon">🔌</div>
-      <h3 data-i18n="soon.el.title">Elektrizität</h3>
-      <p data-i18n="soon.el.desc">Spannung, Strom, Widerstand, Ohmsches Gesetz und einfachste Schaltskizzen – sicher erklärt.</p>
       <div class="tags"><span class="tag" data-i18n="tag.soon">Bald verfügbar</span><span class="tag" data-i18n="tag.offline">Offline</span></div>
     </div>
   </div>
@@ -300,6 +302,7 @@ const I18N={
     'soon.dyn.title':'Dynamik & Kräfte','soon.dyn.desc':'Newtonsche Axiome, Gewichtskraft, Reibung, Hebelgesetz und Kräftezerlegung in Alltagsbeispielen.',
     'soon.en.title':'Energie & Leistung','soon.en.desc':'Arbeit, Leistung, Wirkungsgrad, kinetische und potentielle Energie sowie kWh-Verbrauchrechnung.',
     'soon.el.title':'Elektrizität','soon.el.desc':'Spannung, Strom, Widerstand, Ohmsches Gesetz und einfachste Schaltskizzen – sicher erklärt.',
+    'el.card.title':'Elektrizität','el.card.desc':'Spannung, Stromstärke und Widerstand mit der Wasser-Analogie, das Ohmsche Gesetz, Schaltkreise, Reihen- & Parallelschaltung sowie Leistung, Energie und Stromkosten – adaptiv in 5 Stufen.',
     'tag.offline':'Offline','tag.hints':'3-Stufen-Tipps','tag.levels5':'5 adaptive Stufen','tag.soon':'Bald verfügbar',
     'sec1.title':'Verfügbar','sec2.title':'Bald verfügbar',
     'daily.title':'🎯 Tages-Challenge','daily.unit':'Aufgaben heute','daily.done':'✓ Tages-Challenge geschafft!',
@@ -335,6 +338,7 @@ const I18N={
     'soon.dyn.title':'Dynamics & Forces','soon.dyn.desc':"Newton's axioms, weight, friction, the lever law and force decomposition in everyday examples.",
     'soon.en.title':'Energy & Power','soon.en.desc':'Work, power, efficiency, kinetic and potential energy plus kWh consumption calculations.',
     'soon.el.title':'Electricity','soon.el.desc':'Voltage, current, resistance, Ohm\'s law and simple circuit sketches – explained safely.',
+    'el.card.title':'Electricity','el.card.desc':'Voltage, current and resistance with the water analogy, Ohm\'s law, circuits, series & parallel connections plus power, energy and electricity costs – adaptive in 5 levels.',
     'tag.offline':'Offline','tag.hints':'3-stage hints','tag.levels5':'5 adaptive levels','tag.soon':'Coming soon',
     'sec1.title':'Available','sec2.title':'Coming soon',
     'daily.title':'🎯 Daily Challenge','daily.unit':'tasks today','daily.done':'✓ Daily challenge completed!',
@@ -437,8 +441,8 @@ function playSound(ok){
 function renderSoundBtns(){const on=$('btnSndOn'),off=$('btnSndOff');if(!on||!off)return;on.classList.toggle('on',SOUND_ON);off.classList.toggle('on',!SOUND_ON)}
 $('btnSndOn').addEventListener('click',()=>{SOUND_ON=true;try{localStorage.setItem('physicsLabSound','on')}catch(e){}renderSoundBtns();playSound(true)});
 $('btnSndOff').addEventListener('click',()=>{SOUND_ON=false;try{localStorage.setItem('physicsLabSound','off')}catch(e){}renderSoundBtns()});
-const TRAINER_KEYS={si:'siEinheitenTrainerV1',kin:'kinematikTrainerV1',dyn:'dynamikTrainerV1'};
-const LANG_KEYS=['physicsLabLang','siEinheitenTrainerLang','kinematikTrainerLang','dynamikTrainerLang'];
+const TRAINER_KEYS={si:'siEinheitenTrainerV1',kin:'kinematikTrainerV1',dyn:'dynamikTrainerV1',el:'elektrizitaetTrainerV1'};
+const LANG_KEYS=['physicsLabLang','siEinheitenTrainerLang','kinematikTrainerLang','dynamikTrainerLang','elektrizitaetTrainerLang'];
 const USED_LANGS_KEY='physicsLabUsedLangs';
 function usedLangsGet(){let a=null;try{a=JSON.parse(localStorage.getItem(USED_LANGS_KEY)||'null')}catch(e){}return Array.isArray(a)?a.filter(x=>typeof x==='string'&&x):[]}
 function usedLangsAdd(code){if(!code)return;const a=usedLangsGet();if(a.indexOf(code)<0){a.push(code);try{localStorage.setItem(USED_LANGS_KEY,JSON.stringify(a))}catch(e){}}}
@@ -474,7 +478,7 @@ const SEARCH_INDEX=[
   {href:'./kinematik-trainer.html',titleKey:'kin.card.title',icon:'🏃',keywords:'kinematik kinematics bewegung motion geschwindigkeit velocity beschleunigung acceleration s-t v-t diagramme kreisbahn circular zentripetal centripetal anhalteweg braking distance richtungsänderung'},
   {href:'./dynamik-trainer.html',titleKey:'soon.dyn.title',icon:'🧲',keywords:'dynamik dynamik kräfte forces newton reibung friction hebel lever gewichtskraft weight axioms'},
   {href:'',titleKey:'soon.en.title',icon:'⚡',keywords:'energie energy leistung power arbeit work wirkungsgrad efficiency kWh watt joule'},
-  {href:'',titleKey:'soon.el.title',icon:'🔌',keywords:'elektrizität electricity spannung voltage strom current widerstand resistance ohm schaltung circuit'}
+  {href:'./elektrizitaet-trainer.html',titleKey:'el.card.title',icon:'🔌',keywords:'elektrizität electricity spannung voltage strom current widerstand resistance ohm schaltung circuit serie parallel series parallel leistung power energie energy kWh stromkosten cost lamp led schalter switch'}
 ];
 const searchInput=$('searchInput'),searchResults=$('searchResults');
 function searchModules(q){

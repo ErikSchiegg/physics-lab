@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#08131c">
+<meta name="color-scheme" content="dark">
+<title>Physics Lab – Elektrizitäts-Trainer</title>
+<meta name="description" content="Interaktiver Offline-Trainer zur Elektrizitätslehre: Spannung, Stromstärke, Widerstand, Ohmsches Gesetz, Reihen- & Parallelschaltung, Leistung & Energie (DMK/DPK) in 8 Sprachen.">
+<meta property="og:title" content="Physics Lab – Elektrizitäts-Trainer">
+<meta property="og:description" content="Wasser-Analogie, Ohmsches Gesetz, Schaltkreise, Reihen- & Parallelschaltung, Stromkosten – adaptiv in 5 Stufen, mit Spielen, Schnellcheck und Tippsystem.">
+<meta property="og:type" content="website">
+<style>
+:root{
+  --bg:#08131c;--bg2:#0f1e2b;--bg3:#172c3d;--border:#27455c;
+  --fg:#e8f1f6;--dim:#8fa9bd;
+  --green:#3fb950;--green2:#56d364;--blue:#58a6ff;--purple:#bc8cff;
+  --orange:#f0883e;--yellow:#d29922;--red:#f85149;--pink:#ff7b9c;
+  --teal:#39d2c0;--gold:#e3b341;
+  --amber:#ffb454;--cyan:#4fd6e0;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,"DejaVu Sans Mono",monospace
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:
+    radial-gradient(1100px 560px at 88% -10%,rgba(79,214,224,.10),transparent 60%),
+    radial-gradient(900px 520px at -10% 110%,rgba(255,180,84,.08),transparent 60%),
+    var(--bg);
+  color:var(--fg);font-family:var(--mono);font-size:15px;line-height:1.55;
+  display:flex;min-height:100vh;min-height:100dvh
+}
+a{color:var(--blue);text-decoration:none}
+::selection{background:rgba(79,214,224,.35)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--bg3);border-radius:6px}
+#sidebar{
+  width:250px;min-width:250px;
+  background:linear-gradient(180deg,var(--bg2),#0a1722);
+  border-right:1px solid var(--border);
+  padding:18px 12px;position:sticky;top:0;height:100vh;height:100dvh;
+  overflow-y:auto;transition:margin-left .25s
+}
+#sidebar.hidden{margin-left:-250px}
+#sidebar h1{
+  font-size:18px;margin-bottom:4px;
+  background:linear-gradient(90deg,var(--cyan),var(--teal),var(--amber),var(--gold));
+  -webkit-background-clip:text;background-clip:text;color:transparent
+}
+#sidebar .sub{font-size:11px;color:var(--dim);margin-bottom:14px}
+.lang-toggle{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.lang-toggle button{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.15;
+  flex:1 1 56px;min-width:52px;background:var(--bg3);border:1px solid var(--border);color:var(--dim);
+  font-family:var(--mono);font-size:14px;font-weight:bold;padding:9px 6px;
+  border-radius:8px;cursor:pointer;transition:all .15s
+}
+.lang-toggle .lflag{font-size:17px;line-height:1}
+.lang-toggle button span:not(.lflag){font-size:12px}
+.lang-toggle button:hover{color:var(--fg);border-color:var(--cyan)}
+.lang-toggle button.active{
+  border-color:var(--cyan);color:var(--cyan);
+  background:linear-gradient(135deg,#123240,#10222e);
+  box-shadow:0 0 0 1px rgba(79,214,224,.35)
+}
+.lang-panel{margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.lang-panel label{display:block;font-size:11px;color:var(--dim);margin-bottom:6px}
+.lang-panel select{width:100%;margin-bottom:8px;background:var(--bg3);border:1px solid var(--border);color:var(--fg);font-family:var(--mono);font-size:13px;padding:7px 8px;border-radius:8px}
+.lang-panel .row{display:flex;gap:6px;flex-wrap:nowrap}
+.lang-panel button{flex:1;padding:7px 6px;background:var(--bg3);border:1px solid var(--border);color:var(--fg);font-family:var(--mono);font-size:12px;border-radius:8px;cursor:pointer;transition:all .15s}
+.lang-panel button:hover{border-color:var(--cyan);color:var(--cyan)}
+.lang-panel input{display:none}
+.snd-toggle{display:flex;gap:6px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.snd-toggle button{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:6px;
+  background:var(--bg3);border:1px solid var(--border);color:var(--dim);
+  font-family:var(--mono);font-size:12px;padding:8px 6px;border-radius:8px;cursor:pointer;transition:all .15s
+}
+.snd-toggle button:hover{color:var(--fg);border-color:var(--amber)}
+.nav-link{
+  display:block;width:100%;text-align:left;
+  background:none;border:1px solid transparent;border-left:3px solid transparent;
+  color:var(--fg);font-family:var(--mono);font-size:13px;
+  padding:9px 12px;border-radius:6px;margin-bottom:4px;transition:all .15s;cursor:pointer
+}
+.nav-link:hover{background:var(--bg3);color:var(--na,var(--cyan));border-left-color:var(--na,var(--cyan))}
+.nav-link.home{background:var(--bg3);border-color:var(--border);border-left-color:var(--amber);color:var(--amber)}
+.nav-link.active{background:var(--bg3);border-color:var(--border);border-left-color:var(--orange);color:var(--orange)}
+.nav-link.soon{opacity:.55;cursor:default}
+.nav-link.soon:hover{background:none;color:var(--fg)}
+#hamburger{
+  position:fixed;top:12px;left:12px;z-index:50;
+  background:var(--bg3);border:1px solid var(--border);color:var(--amber);
+  font-size:18px;border-radius:8px;padding:8px 13px;cursor:pointer
+}
+main{flex:1;padding:28px 34px;max-width:1120px;min-width:0}
+h2{color:var(--amber);font-size:22px;margin-bottom:6px}
+h2::before{content:"$ ";color:var(--dim)}
+h3.blk{color:var(--cyan);font-size:16px;margin:26px 0 10px}
+h3.blk::before{content:"## ";color:var(--dim)}
+.lead{color:var(--dim);margin-bottom:24px;max-width:780px}
+.page{display:none}
+.page.active{display:block}
+.muted{color:var(--dim);font-size:13px}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:16px}
+.rule{border-left:3px solid var(--cyan);padding:10px 14px;margin:10px 0;background:var(--bg2);border-radius:0 10px 10px 0}
+.rule b{color:var(--cyan)}
+.rule .fx{font-size:17px;color:var(--gold);margin:6px 0}
+.rule small{color:var(--dim)}
+.dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:16px}
+.dbox{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px}
+.dbox h3{font-size:12px;color:var(--dim);margin-bottom:10px;text-transform:uppercase;letter-spacing:.06em}
+.totals{display:flex;gap:22px;flex-wrap:wrap}
+.totals .tv{font-size:26px;font-weight:bold;color:var(--cyan)}
+.totals .tl{font-size:11px;color:var(--dim)}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
+.badge{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px;opacity:.45;filter:grayscale(.7);transition:all .2s}
+.badge.on{opacity:1;filter:none;border-color:var(--gold);box-shadow:0 0 12px rgba(227,179,65,.15)}
+.badge .bi{font-size:20px}
+.badge .bn{font-size:12px;font-weight:bold;margin-top:4px}
+.badge .bd{font-size:10px;color:var(--dim)}
+.pbar{height:6px;background:var(--bg3);border:1px solid var(--border);border-radius:4px;overflow:hidden;margin-top:8px}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--amber));border-radius:4px;transition:width .3s}
+.chip{background:var(--bg3);border:1px solid var(--border);color:var(--dim);font-family:var(--mono);font-size:12px;padding:7px 12px;border-radius:20px;cursor:pointer;transition:all .15s}
+.chip:hover{border-color:var(--cyan);color:var(--fg)}
+.chip.on{border-color:var(--cyan);color:var(--cyan);background:linear-gradient(135deg,#123240,#10222e)}
+.chip .cl{display:block;font-size:10px;color:var(--dim);margin-top:2px;max-width:180px}
+.chip.on .cl{color:var(--cyan)}
+.btn{background:var(--bg3);border:1px solid var(--border);color:var(--fg);font-family:var(--mono);font-size:13px;font-weight:bold;padding:10px 16px;border-radius:8px;cursor:pointer;transition:all .15s}
+.btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn.primary{border-color:var(--amber);color:var(--amber);background:linear-gradient(135deg,#2b2013,#1d1a12)}
+.btn.primary:hover{border-color:var(--gold);color:var(--gold)}
+.btn.small{font-size:12px;padding:7px 12px;font-weight:normal}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input[type=range]{width:100%;accent-color:var(--cyan);margin:10px 0}
+input[type=number],input[type=text],select{background:var(--bg3);border:1px solid var(--border);color:var(--fg);font-family:var(--mono);font-size:14px;padding:9px 12px;border-radius:8px;outline:none}
+input[type=number]:focus,input[type=text]:focus,select:focus{border-color:var(--cyan)}
+.qc-item{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.qc-item .q{font-size:14px;margin-bottom:10px}
+.qc-item .fb{display:none;margin-top:10px;font-size:12px;color:var(--dim);border-left:3px solid var(--teal);padding-left:10px}
+.qc-item.done .fb{display:block}
+.qc-item.right{border-color:var(--green)}
+.qc-item.wrong{border-color:var(--red)}
+.task-q{font-size:19px;margin:14px 0;color:var(--fg);word-break:break-word}
+.task-in{font-size:17px;min-width:180px}
+.feedback{margin-top:12px;font-size:14px;min-height:24px}
+.feedback.ok{color:var(--green2)}
+.feedback.no{color:var(--red)}
+.hintbox{margin-top:10px;font-size:13px;color:var(--yellow);border-left:3px solid var(--yellow);padding-left:10px;display:none}
+.hintbox.show{display:block}
+.cheat{margin-top:22px}
+.cheat summary{cursor:pointer;color:var(--purple);font-size:14px;font-weight:bold}
+.cheat ul{margin:10px 0 0 20px;font-size:13px;color:var(--dim)}
+.cheat li{margin:5px 0}
+.cheat b{color:var(--fg)}
+.snd-toggle button.on{border-color:var(--amber);color:var(--amber)}
+.lm-lbl{font-size:11px;color:var(--dim);min-width:86px}
+.lm-ck{display:inline-flex;gap:8px;align-items:center;color:var(--dim);font-size:12px;cursor:pointer;margin-right:16px}
+.lm-ck input{accent-color:var(--cyan);width:15px;height:15px}
+#printSheet{display:none}
+#quicknav{
+  display:none;position:fixed;left:0;right:0;bottom:0;z-index:45;
+  background:var(--bg2);border-top:1px solid var(--border);
+  padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+  grid-template-columns:repeat(5,1fr);gap:6px
+}
+#quicknav button{
+  background:var(--bg3);border:1px solid var(--border);color:var(--dim);
+  font-family:var(--mono);font-size:11px;padding:8px 4px;border-radius:8px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:2px
+}
+#quicknav button .qn-i{font-size:16px}
+#quicknav button.active{border-color:var(--amber);color:var(--amber)}
+.live{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin-top:10px}
+.live .lv{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:8px 10px}
+.live .lk{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
+.live .lval{font-size:15px;font-weight:bold;color:var(--cyan)}
+.live .lval.am{color:var(--amber)}
+.live .lval.gr{color:var(--green2)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--dim);margin-top:8px}
+.legend .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
+/* ===== module-spezifisch ===== */
+.gfig{background:#0a1722;border:1px solid var(--border);border-radius:10px;padding:12px;margin:14px 0;text-align:center}
+.gfig svg{width:100%;height:auto;max-width:640px;display:inline-block}
+.gfig figcaption{font-size:12px;color:var(--dim);margin-top:6px}
+.gfig svg .clk{cursor:pointer}
+.gfig svg .clk:hover{opacity:.85}
+.tri-fx{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.tri-fx .fxbox{flex:1;min-width:150px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center;font-size:16px;color:var(--gold);cursor:pointer;transition:all .15s}
+.tri-fx .fxbox:hover{border-color:var(--cyan)}
+.tri-fx .fxbox.on{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 0 1px rgba(79,214,224,.35);background:linear-gradient(135deg,#123240,#10222e)}
+.mem-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:10px;margin:12px 0}
+.mem-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px 8px;text-align:center;font-size:18px;font-weight:bold;color:var(--fg);cursor:pointer;transition:all .15s;min-height:56px}
+.mem-card:hover{border-color:var(--cyan)}
+.mem-card.sel{border-color:var(--amber);color:var(--amber);box-shadow:0 0 0 1px rgba(255,180,84,.4)}
+.mem-card.done{border-color:var(--green);color:var(--green2);opacity:.55;cursor:default}
+.mem-card.bad{border-color:var(--red);color:var(--red)}
+.resc-opt{display:block;width:100%;text-align:left;margin-bottom:8px}
+.resc-opt.ok{border-color:var(--green);color:var(--green2)}
+.resc-opt.no{border-color:var(--red);color:var(--red)}
+.calc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.calc-grid label{display:block;font-size:11px;color:var(--dim);margin-bottom:4px}
+.calc-grid input{width:100%}
+.sp-score{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--dim);margin-top:8px}
+.sp-score b{color:var(--gold)}
+@media(max-width:820px){
+  #quicknav{display:grid}
+  body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+  #sidebar{
+    position:fixed;z-index:40;height:100dvh;width:272px;min-width:272px;
+    padding:calc(58px + env(safe-area-inset-top)) 12px env(safe-area-inset-bottom);
+    box-shadow:8px 0 24px rgba(0,0,0,.55)
+  }
+  #sidebar.hidden{margin-left:-272px}
+  main{padding:calc(64px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
+}
+@media print{
+  @page{margin:14mm}
+  html,body{display:block!important;background:#fff!important;color:#000!important;height:auto!important;min-height:0!important}
+  body>*{display:none!important}
+  body>#printSheet{display:block!important}
+  #printSheet{font-family:Georgia,"Times New Roman",serif;font-size:12pt;line-height:1.45;color:#000}
+  #printSheet .ps-head{border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:14px}
+  #printSheet .ps-title{font-size:17pt;font-weight:bold}
+  #printSheet .ps-topic{font-size:12pt;margin-top:2px}
+  #printSheet .ps-meta{margin-top:10px;font-size:11.5pt}
+  #printSheet .ps-meta span{margin-right:26px}
+  #printSheet ol.ps-tasks{columns:2;column-gap:16mm;margin:6px 0 0 0;padding-left:0;list-style:none;counter-reset:psn}
+  #printSheet ol.ps-tasks li{break-inside:avoid;margin:0 0 13px 0;padding-left:26px;position:relative;font-size:12.5pt}
+  #printSheet ol.ps-tasks li::before{counter-increment:psn;content:counter(psn) ".";position:absolute;left:0;font-weight:bold}
+  #printSheet .ps-write{display:inline-block;min-width:52mm;border-bottom:1px solid #000;height:1em;margin-left:6px}
+  #printSheet .ps-solutions{break-before:page}
+  #printSheet .ps-sol-title{font-size:14pt;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;margin-bottom:10px}
+  #printSheet ol.ps-sollist{columns:2;column-gap:16mm;margin:0;padding-left:22px;font-size:11pt}
+  #printSheet ol.ps-sollist li{margin-bottom:5px;break-inside:avoid}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.sb-logo{margin-top:18px;padding-top:14px;border-top:1px solid var(--border);text-align:center}
+.sb-logo img{max-width:130px;width:72%;height:auto;filter:invert(1);opacity:.85;display:inline-block}
+</style>
+</head>
+<body>
+<nav id="sidebar">
+  <h1>Physics Lab</h1>
+  <div class="sub" data-i18n="elec.app.sub">Elektrizität · DMK/DPK · Offline · v1.0</div>
+  <div class="lang-toggle" id="langToggle" role="group" aria-label="Sprache / Language"></div>
+  <div class="lang-panel"><label for="langSelect" data-i18n="ui.language">Sprache</label><select id="langSelect" class="ui"><option value="de">Deutsch</option><option value="en">English</option></select><div class="row"><button class="ui" id="btnInstallLang" data-i18n="ui.install">＋ Sprache installieren</button><button class="ui" id="btnExportLang" data-i18n="ui.exportLang">⇩ Vorlage</button></div><input id="langFile" type="file" accept="application/json,.json"></div>
+  <div class="snd-toggle" role="group" aria-label="Sound">
+    <button type="button" id="btnSndOn" class="on" data-i18n="snd.on">🔊 Sound an</button>
+    <button type="button" id="btnSndOff" data-i18n="snd.off">🔇 Sound aus</button>
+  </div>
+  <a class="nav-link home" href="./index.html" data-i18n="nav.home">🏠 Übersicht</a>
+  <button class="nav-link active" type="button" data-page="start" style="--na:var(--amber)" data-i18n="nav.start">🚀 Start</button>
+  <button class="nav-link" type="button" data-page="grundlagen" style="--na:var(--cyan)" data-i18n="nav.grundlagen">📚 Grundlagen</button>
+  <button class="nav-link" type="button" data-page="spiele" style="--na:var(--teal)" data-i18n="nav.spiele">🎮 Spiele</button>
+  <button class="nav-link" type="button" data-page="trainer" style="--na:var(--green2)" data-i18n="nav.trainer">🎯 Trainer</button>
+  <button class="nav-link" type="button" data-page="info" style="--na:var(--purple)" data-i18n="nav.info">ℹ️ Info</button>
+  <a class="nav-link" href="./si-einheiten-trainer.html" style="--na:var(--cyan)" data-i18n="nav.si">📏 SI-Einheiten</a>
+  <a class="nav-link" href="./kinematik-trainer.html" style="--na:var(--blue)" data-i18n="nav.kin">🏃 Kinematik</a>
+  <a class="nav-link" href="./dynamik-trainer.html" style="--na:var(--orange)" data-i18n="nav.dyn">🧲 Dynamik &amp; Kräfte</a>
+  <span class="nav-link soon" style="--na:var(--gold)" data-i18n="nav.en">⚡ Energie &amp; Leistung</span>
+  <span class="nav-link active" style="--na:var(--yellow)" data-i18n="nav.el">🔌 Elektrizität</span>
+  <div class="sb-logo">
+    <img src="./Logoohnetext.png" alt="Physics Lab" loading="lazy">
+  </div>
+</nav>
+<main>
+<button id="hamburger" title="Menü umschalten" aria-label="Menü umschalten">☰</button>
+<!-- ================= SEITE START ================= -->
+<section class="page active" id="page-start" aria-labelledby="st-h2">
+  <h2 id="st-h2" data-i18n="elec.st.h2">./elektrizitaet --start</h2>
+  <p class="lead" data-i18n="elec.st.lead">Willkommen im Elektrizitäts-Trainer! Hier lernst du Spannung, Stromstärke und Widerstand mit der Wasser-Analogie, das Ohmsche Gesetz, Schaltkreise, Reihen- &amp; Parallelschaltung sowie Leistung, Energie und Stromkosten – Schritt für Schritt, adaptiv und mit Sound-Feedback.</p>
+  <div class="dash">
+    <div class="dbox">
+      <h3 data-i18n="elec.st.dash.title">📈 Dein Fortschritt</h3>
+      <div class="totals">
+        <div><div class="tv" id="stSolved">0</div><div class="tl" data-i18n="elec.st.solved">Aufgaben gelöst</div></div>
+        <div><div class="tv" id="stAcc">0 %</div><div class="tl" data-i18n="elec.st.acc">Trefferquote</div></div>
+        <div><div class="tv" id="stStreak">0</div><div class="tl" data-i18n="elec.st.streak">Aktuelle Serie</div></div>
+        <div><div class="tv" id="stBest">0</div><div class="tl" data-i18n="elec.st.best">Beste Serie</div></div>
+        <div><div class="tv" id="stLevel">1</div><div class="tl" data-i18n="elec.st.level">Level (1–5)</div></div>
+        <div><div class="tv" id="stHints">0</div><div class="tl" data-i18n="elec.st.hints">Genutzte Tipps</div></div>
+      </div>
+      <div class="pbar"><i id="stLevelBar" style="width:0%"></i></div>
+    </div>
+    <div class="dbox">
+      <h3 data-i18n="badges.title">🏅 Abzeichen</h3>
+      <div class="badges" id="badgeGrid"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3 class="blk" style="margin-top:0" data-i18n="elec.st.lvsel">Stufe wählen</h3>
+    <p class="muted" data-i18n="elec.st.autohint">Auto passt die Schwierigkeit anhand deiner Trefferquote an.</p>
+    <div class="row" id="levelChips" style="margin:12px 0" role="group" aria-label="Level"></div>
+    <label class="lm-ck"><input type="checkbox" id="ckAdaptive" checked> <span data-i18n="elec.st.auto">Adaptive Stufung: automatisch hoch &amp; runter</span></label>
+    <div class="row" style="margin-top:14px">
+      <button class="btn primary" type="button" id="btnStart" data-i18n="elec.st.start">▶ Training starten</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3 class="blk" style="margin-top:0" data-i18n="elec.st.data">💾 Fortschritt &amp; Daten</h3>
+    <p class="muted" data-i18n="elec.st.dataload">Dein Fortschritt wird nur lokal in diesem Browser gespeichert (localStorage). Exportiere ihn als Datei oder setze alles zurück.</p>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" type="button" id="btnExportProg" data-i18n="elec.st.export">⇩ Fortschritt exportieren</button>
+      <button class="btn" type="button" id="btnResetProg" data-i18n="elec.st.reset">↻ Zurücksetzen</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SEITE GRUNDLAGEN ================= -->
+<section class="page" id="page-grundlagen" aria-labelledby="gr-h2">
+  <h2 id="gr-h2" data-i18n="elec.gr.h2">./elektrizitaet --grundlagen</h2>
+  <p class="lead" data-i18n="elec.gr.lead">Die wichtigsten Grundlagen der Elektrizitätslehre für echte Anfänger: Wasser-Analogie, Ohmsches Gesetz mit magischem Dreieck, einfacher Schaltkreis, Reihen- &amp; Parallelschaltung sowie Leistung, Energie und Stromkosten – mit interaktiven Animationen und Schnellcheck.</p>
+
+  <h3 class="blk" data-i18n="elec.g1.title">💧 Die Wasser-Analogie</h3>
+  <div class="card">
+    <div class="rule">
+      <b data-i18n="elec.g1.U.t">Spannung U (Volt, V)</b>
+      <p class="muted" data-i18n="elec.g1.U.d">Stell dir ein Wasserkreislauf-System vor: Die Batterie ist die Pumpe. Sie erzeugt einen Druck – genau wie ein Höhenunterschied, der Wasser durch ein Rohr treibt. Dieser „Druck“ im Stromkreis heißt Spannung. Je größer U, desto stärker wird die Ladung geschoben.</p>
+      <div class="fx">Einheit: Volt (V) · z. B. Batterie 1,5 V · Steckdose 230 V</div>
+      <small data-i18n="elec.g1.U.ex">Beispiel: Ohne Pumpe steht das Wasser still – ohne Batterie fließt kein Strom.</small>
+    </div>
+    <div class="rule">
+      <b data-i18n="elec.g1.I.t">Stromstärke I (Ampere, A)</b>
+      <p class="muted" data-i18n="elec.g1.I.d">Die Stromstärke sagt, wie viele Ladungen pro Sekunde durch einen Leiter queren – vergleichbar mit der Wassermenge pro Sekunde in einem Rohr. Gemessen wird sie in Ampere (A).</p>
+      <div class="fx">Einheit: Ampere (A) · 1 mA = 0,001 A · I = U / R</div>
+      <small data-i18n="elec.g1.I.ex">Beispiel: Ein dünnes Rohr liefert weniger Liter pro Sekunde als ein dickes – gleiche Pumpe, andererfluss.</small>
+    </div>
+    <div class="rule">
+      <b data-i18n="elec.g1.R.t">Widerstand R (Ohm, Ω)</b>
+      <p class="muted" data-i18n="elec.g1.R.d">Der Widerstand ist die Engstelle im Rohr: Er bremst den Fluss der Ladungen. Je größer R, desto kleiner der Strom bei gleicher Spannung. Einheit: Ohm (Ω).</p>
+      <div class="fx">Einheit: Ohm (Ω) · z. B. Glühlampe ~ 100 Ω · Heizdraht ~ 50 Ω</div>
+      <small data-i18n="elec.g1.R.ex">Beispiel: Knickst du den Gartenschlauch zusammen, wird weniger Wasser herauskommen – das ist ein größerer Widerstand.</small>
+    </div>
+  </div>
+  <h3 class="blk" data-i18n="elec.a1.title">Wasser-Analogie – Animation</h3>
+  <p class="muted" data-i18n="elec.a1.p1">Ein Pumpen-Kreislauf mit Engstelle. Stelle Spannung U und Widerstand R ein – und beobachte, wie sich die Stromstärke I = U / R und die Fließgeschwindigkeit der Wassertropfen (Ladungsträger) live ändern.</p>
+  <div class="card">
+    <div class="gfig" style="margin:0">
+      <svg id="svgWater" viewBox="0 0 640 260" role="img" aria-label="Wasserkreislauf mit Pumpe und Engstelle">
+        <path d="M 90 70 L 550 70 A 60 60 0 0 1 550 190 L 90 190 A 60 60 0 0 1 90 70 Z" fill="none" stroke="var(--bg3)" stroke-width="18"/>
+        <path d="M 90 70 L 550 70 A 60 60 0 0 1 550 190 L 90 190 A 60 60 0 0 1 90 70 Z" fill="none" stroke="var(--border)" stroke-width="2"/>
+        <g id="waterG"></g>
+        <circle cx="90" cy="130" r="27" fill="var(--bg2)" stroke="var(--amber)" stroke-width="3"/>
+        <g stroke="var(--amber)" stroke-width="3" id="pumpBlades">
+          <line x1="90" y1="112" x2="90" y2="148"/><line x1="72" y1="130" x2="108" y2="130"/>
+          <line x1="77" y1="117" x2="103" y2="143"/><line x1="103" y1="117" x2="77" y2="143"/>
+        </g>
+        <text x="90" y="185" font-size="14" fill="var(--amber)" text-anchor="middle" font-weight="bold">U</text>
+        <text x="90" y="205" font-size="11" fill="var(--dim)" text-anchor="middle" data-i18n="elec.a1.pump">Pumpe = Batterie</text>
+        <path d="M 300 61 L 345 79 L 395 79 L 440 61" fill="none" stroke="var(--red)" stroke-width="3"/>
+        <path d="M 300 79 L 345 61 L 395 61 L 440 79" fill="none" stroke="var(--red)" stroke-width="3"/>
+        <text x="370" y="45" font-size="14" fill="var(--red)" text-anchor="middle" font-weight="bold">R</text>
+        <text x="370" y="27" font-size="11" fill="var(--dim)" text-anchor="middle" data-i18n="elec.a1.narrow">Engstelle = Widerstand</text>
+        <line x1="200" y1="190" x2="260" y2="190" stroke="var(--cyan)" stroke-width="3"/>
+        <path d="M 260 190 l -10 -6 v 12 z" fill="var(--cyan)"/>
+        <text x="230" y="215" font-size="13" fill="var(--cyan)" text-anchor="middle" font-weight="bold">I</text>
+        <text x="230" y="233" font-size="11" fill="var(--dim)" text-anchor="middle" data-i18n="elec.a1.flow">Fluss = Stromstärke</text>
+      </svg>
+      <figcaption data-i18n="elec.a1.cap">Wassertropfen = Ladungsträger · Pumpe = Batterie (U) · Engstelle = Widerstand (R)</figcaption>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <div style="flex:1;min-width:200px">
+        <label class="muted" for="slU" data-i18n="elec.a1.U">Spannung U (V)</label>
+        <input type="range" id="slU" min="0" max="12" step="0.5" value="6">
+      </div>
+      <div style="flex:1;min-width:200px">
+        <label class="muted" for="slR" data-i18n="elec.a1.R">Widerstand R (Ω)</label>
+        <input type="range" id="slR" min="1" max="10" step="1" value="4">
+      </div>
+    </div>
+    <div class="live">
+      <div class="lv"><div class="lk" data-i18n="elec.a1.lvU">Spannung U</div><div class="lval am" id="lvU">6,0 V</div></div>
+      <div class="lv"><div class="lk" data-i18n="elec.a1.lvR">Widerstand R</div><div class="lval am" id="lvR">4 Ω</div></div>
+      <div class="lv"><div class="lk" data-i18n="elec.a1.lvI">Stromstärke I = U / R</div><div class="lval gr" id="lvI">1,50 A</div></div>
+    </div>
+    <p class="muted" style="margin-top:10px" data-i18n="elec.a1.hint">Tipp: Erhöhe U – die Tropfen werden schneller. Erhöhe R – sie werden langsamer. Bei U = 0 ruht alles (I = 0).</p>
+  </div>
+  <h3 class="blk" data-i18n="elec.g2.title">⚡ Das Ohmsche Gesetz &amp; das magische Dreieck</h3>
+  <div class="card">
+    <div class="rule">
+      <b data-i18n="elec.g2.t">Das Ohmsche Gesetz</b>
+      <p class="muted" data-i18n="elec.g2.d">Spannung, Stromstärke und Widerstand gehören zusammen: Wer zwei der drei Größen kennt, kann die dritte berechnen. Das „magische Dreieck“ macht daraus eine Eselsbrücke: Deck die gesuchte Größe ab – was übrig bleibt, ist die Formel.</p>
+      <div class="fx">U = R · I &nbsp;·&nbsp; I = U / R &nbsp;·&nbsp; R = U / I</div>
+      <small data-i18n="elec.g2.ex">Beispiel: U = 12 V, R = 4 Ω → I = 12 / 4 = 3 A.</small>
+    </div>
+    <div class="gfig" style="margin:0">
+      <svg id="svgTri" viewBox="0 0 420 250" role="img" aria-label="Magisches Dreieck mit U, R und I">
+        <g id="triU" class="clk" data-tri="U">
+          <path d="M 210 20 L 300 110 L 120 110 Z" fill="var(--bg3)" stroke="var(--amber)" stroke-width="2"/>
+          <text x="210" y="88" font-size="30" fill="var(--amber)" text-anchor="middle" font-weight="bold">U</text>
+        </g>
+        <g id="triR" class="clk" data-tri="R">
+          <path d="M 120 114 L 206 114 L 206 220 L 30 220 Z" fill="var(--bg3)" stroke="var(--cyan)" stroke-width="2"/>
+          <text x="115" y="185" font-size="30" fill="var(--cyan)" text-anchor="middle" font-weight="bold">R</text>
+        </g>
+        <g id="triI" class="clk" data-tri="I">
+          <path d="M 214 114 L 300 114 L 390 220 L 214 220 Z" fill="var(--bg3)" stroke="var(--teal)" stroke-width="2"/>
+          <text x="300" y="185" font-size="30" fill="var(--teal)" text-anchor="middle" font-weight="bold">I</text>
+        </g>
+        <text x="210" y="245" font-size="12" fill="var(--dim)" text-anchor="middle" data-i18n="elec.g2.cap">Tippe auf U, R oder I – die passende Formel leuchtet auf.</text>
+      </svg>
+    </div>
+    <div class="tri-fx">
+      <div class="fxbox on" id="fxU">U = R · I</div>
+      <div class="fxbox" id="fxI">I = U / R</div>
+      <div class="fxbox" id="fxR">R = U / I</div>
+    </div>
+    <p class="muted" style="margin-top:10px" id="triHint" data-i18n="elec.g2.hintU">U gesucht: multipliziere R · I.</p>
+  </div>
+  <h3 class="blk" data-i18n="elec.g3.title">🔋 Einfacher Schaltkreis</h3>
+  <div class="card">
+    <div class="rule">
+      <b data-i18n="elec.g3.t">Der Stromkreis</b>
+      <p class="muted" data-i18n="elec.g3.d">Damit Strom fließen kann, muss ein geschlossener Kreis aus Leitungen vorhanden sein: Die Batterie treibt die Ladungen, der Schalter öffnet oder schließt den Kreis, und die Glühlampe setzt die elektrische Energie in Licht und Wärme um. Ist der Kreis offen, fließt kein Strom – die Lampe bleibt dunkel.</p>
+      <div class="fx">Geschlossen: I &gt; 0 · Offen: I = 0</div>
+      <small data-i18n="elec.g3.ex">Beispiel: Eine durchgeschnittene Leitung unterbricht den Kreis – wie ein Knick im Gartenschlauch.</small>
+    </div>
+  </div>
+  <h3 class="blk" data-i18n="elec.a2.title">Schaltkreis – Animation</h3>
+  <p class="muted" data-i18n="elec.a2.p1">Klicke auf den Schalter! Nur bei geschlossenem Kreis fließen die Elektronen (cyan) durch die Leitung und die Glühlampe leuchtet. Der Pfeil zeigt die Stromrichtung (von + zur −, außerhalb der Batterie).</p>
+  <div class="card">
+    <div class="gfig" style="margin:0">
+      <svg id="svgCircuit" viewBox="0 0 640 260" role="img" aria-label="Einfacher Stromkreis mit Batterie, Schalter und Glühlampe">
+        <defs>
+          <radialGradient id="glowGrad"><stop offset="0%" stop-color="var(--gold)" stop-opacity=".9"/><stop offset="100%" stop-color="var(--gold)" stop-opacity="0"/></radialGradient>
+        </defs>
+        <path d="M 100 60 L 540 60 L 540 200 L 100 200 Z" fill="none" stroke="var(--dim)" stroke-width="3"/>
+        <g id="circG"></g>
+        <rect x="82" y="106" width="36" height="48" fill="var(--bg2)" stroke="none"/>
+        <line x1="86" y1="112" x2="114" y2="112" stroke="var(--fg)" stroke-width="4"/>
+        <line x1="94" y1="148" x2="106" y2="148" stroke="var(--fg)" stroke-width="7"/>
+        <text x="66" y="116" font-size="14" fill="var(--fg)" font-weight="bold">+</text>
+        <text x="66" y="156" font-size="14" fill="var(--fg)" font-weight="bold">−</text>
+        <text x="100" y="185" font-size="13" fill="var(--amber)" text-anchor="middle" font-weight="bold">U</text>
+        <g id="swGroup" class="clk" role="button" tabindex="0" aria-label="Schalter">
+          <rect x="270" y="38" width="100" height="44" fill="var(--bg2)" stroke="none"/>
+          <circle cx="285" cy="60" r="5" fill="var(--fg)"/>
+          <circle cx="355" cy="60" r="5" fill="var(--fg)"/>
+          <line id="swLever" x1="285" y1="60" x2="352" y2="42" stroke="var(--amber)" stroke-width="5" stroke-linecap="round"/>
+          <text x="320" y="30" font-size="12" fill="var(--dim)" text-anchor="middle" data-i18n="elec.g3.swHint">Schalter klicken</text>
+        </g>
+        <circle id="lampGlow" cx="540" cy="130" r="46" fill="url(#glowGrad)" opacity="0"/>
+        <circle cx="540" cy="130" r="26" fill="var(--bg2)" stroke="var(--fg)" stroke-width="3"/>
+        <path id="lampFil" d="M 522 112 L 558 148 M 558 112 L 522 148" stroke="var(--dim)" stroke-width="2.5"/>
+        <text x="540" y="185" font-size="12" fill="var(--dim)" text-anchor="middle" data-i18n="elec.g3.lamp">Glühlampe</text>
+        <text id="circState" x="320" y="240" font-size="14" fill="var(--red)" text-anchor="middle" font-weight="bold"></text>
+      </svg>
+      <figcaption data-i18n="elec.g3.cap">Stromrichtung: + → Leitung → Lampe → Schalter → − · Elektronen fließen umgekehrt</figcaption>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn small" type="button" id="btnSwToggle" data-i18n="elec.g3.swBtn">🔀 Schalter umlegen</button>
+      <span class="muted" id="circStateTxt"></span>
+    </div>
+  </div>
+  <h3 class="blk" data-i18n="elec.g4.title">🔀 Reihen- vs. Parallelschaltung</h3>
+  <div class="card">
+    <div class="rule">
+      <b data-i18n="elec.g4.s.t">Reihenschaltung</b>
+      <div class="fx">R_ges = R₁ + R₂ + …</div>
+      <p class="muted" data-i18n="elec.g4.s.d">Alle Verbraucher hängen wie Perlen an einer Schnur in <em>einer</em> Reihe: Es gibt nur einen Flussweg. Der Gesamtwiderstand wird größer, der Strom kleiner – jede Lampe leuchtet schwächer. Geht eine Lampe kaputt, geht der ganze Kreis aus (wie alte Christbaumkerzen).</p>
+      <small data-i18n="elec.g4.s.ex">Beispiel: 2 × 100 Ω an 230 V → R_ges = 200 Ω → I ≈ 1,15 A – beide Lampen sind blass.</small>
+    </div>
+    <div class="rule">
+      <b data-i18n="elec.g4.p.t">Parallelschaltung</b>
+      <div class="fx">1 / R_ges = 1 / R₁ + 1 / R₂ + …</div>
+      <p class="muted" data-i18n="elec.g4.p.d">Jeder Verbraucher bekommt einen eigenen Flussweg direkt an die Quelle: Die Zweige vermehren sich wie Fahrspuren auf einer Autobahn. Der Gesamtwiderstand wird kleiner, der Gesamtstrom größer – jede Lampe behält ihre volle Helligkeit, denn jede bekommt die volle Spannung.</p>
+      <small data-i18n="elec.g4.p.ex">Beispiel: 2 × 100 Ω parallel → R_ges = 50 Ω. Fällt eine Lampe aus, brennt die andere weiter (so sind auch alle Steckdosen im Haus verschaltet).</small>
+    </div>
+  </div>
+  <h3 class="blk" data-i18n="elec.a3.title">Schaltbilder im Vergleich</h3>
+  <p class="muted" data-i18n="elec.a3.p1">Ändere U und R₁/R₂ und beobachte: In Reihe (oben) bleibt der Strom klein und beide Lampen werden dunkler. In Parallel (unten) behält jede Lampe ihre Helligkeit, weil sie die volle Spannung bekommt.</p>
+  <div class="card">
+    <div class="gfig" style="margin:0">
+      <svg id="svgSeries" viewBox="0 0 640 220" role="img" aria-label="Reihenschaltung von zwei Lampen">
+        <path d="M 90 50 L 550 50 L 550 170 L 90 170 Z" fill="none" stroke="var(--dim)" stroke-width="3"/>
+        <g id="serG"></g>
+        <rect x="72" y="86" width="36" height="48" fill="var(--bg2)"/>
+        <line x1="76" y1="92" x2="104" y2="92" stroke="var(--fg)" stroke-width="4"/>
+        <line x1="84" y1="128" x2="96" y2="128" stroke="var(--fg)" stroke-width="7"/>
+        <text x="90" y="160" font-size="12" fill="var(--amber)" text-anchor="middle" font-weight="bold">U</text>
+        <g id="serL1"><circle cx="250" cy="50" r="16" fill="var(--bg2)" stroke="var(--fg)" stroke-width="2.5"/><path d="M 238 38 L 262 62 M 262 38 L 238 62" stroke="var(--dim)" stroke-width="2"/></g>
+        <g id="serL2"><circle cx="420" cy="170" r="16" fill="var(--bg2)" stroke="var(--fg)" stroke-width="2.5"/><path d="M 408 158 L 432 182 M 432 158 L 408 182" stroke="var(--dim)" stroke-width="2"/></g>
+        <circle id="serGlow1" cx="250" cy="50" r="27" fill="url(#glowGrad)" opacity="0"/>
+        <circle id="serGlow2" cx="420" cy="170" r="27" fill="url(#glowGrad)" opacity="0"/>
+        <text id="serLbl1" x="250" y="26" font-size="12" fill="var(--dim)" text-anchor="middle">R₁</text>
+        <text id="serLbl2" x="420" y="204" font-size="12" fill="var(--dim)" text-anchor="middle">R₂</text>
+        <text id="serRes" x="320" y="115" font-size="14" fill="var(--cyan)" text-anchor="middle" font-weight="bold"></text>
+      </svg>
+      <svg id="svgParallel" viewBox="0 0 640 240" role="img" aria-label="Parallelschaltung von zwei Lampen">
+        <path d="M 90 60 L 220 60 M 90 180 L 220 180 M 220 60 L 220 180 M 220 60 L 320 60 M 220 180 L 320 180 M 320 60 L 320 180 M 320 60 L 550 60 L 550 180 L 320 180" fill="none" stroke="var(--dim)" stroke-width="3"/>
+        <g id="parG"></g><g id="parG2"></g>
+        <rect x="72" y="96" width="36" height="48" fill="var(--bg2)"/>
+        <line x1="76" y1="102" x2="104" y2="102" stroke="var(--fg)" stroke-width="4"/>
+        <line x1="84" y1="138" x2="96" y2="138" stroke="var(--fg)" stroke-width="7"/>
+        <text x="90" y="170" font-size="12" fill="var(--amber)" text-anchor="middle" font-weight="bold">U</text>
+        <circle id="parL1" cx="420" cy="60" r="16" fill="var(--bg2)" stroke="var(--fg)" stroke-width="2.5"/>
+        <circle id="parL2" cx="420" cy="180" r="16" fill="var(--bg2)" stroke="var(--fg)" stroke-width="2.5"/>
+        <circle id="parGlow1" cx="420" cy="60" r="27" fill="url(#glowGrad)" opacity="0"/>
+        <circle id="parGlow2" cx="420" cy="180" r="27" fill="url(#glowGrad)" opacity="0"/>
+        <text x="420" y="34" font-size="12" fill="var(--dim)" text-anchor="middle">R₁</text>
+        <text x="420" y="216" font-size="12" fill="var(--dim)" text-anchor="middle">R₂</text>
+        <text id="parRes" x="320" y="126" font-size="14" fill="var(--cyan)" text-anchor="middle" font-weight="bold"></text>
+      </svg>
+      <figcaption data-i18n="elec.a3.cap">Oben: Reihenschaltung – ein Weg, kleiner Strom. Unten: Parallelschaltung – zwei Wege, volle Spannung je Lampe.</figcaption>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <div style="flex:1;min-width:150px">
+        <label class="muted" for="slSU" data-i18n="elec.a3.U">Spannung U (V)</label>
+        <input type="range" id="slSU" min="1" max="24" step="1" value="12">
+      </div>
+      <div style="flex:1;min-width:150px">
+        <label class="muted" for="slSR1" data-i18n="elec.a3.R1">Widerstand R₁ (Ω)</label>
+        <input type="range" id="slSR1" min="10" max="500" step="10" value="100">
+      </div>
+      <div style="flex:1;min-width:150px">
+        <label class="muted" for="slSR2" data-i18n="elec.a3.R2">Widerstand R₂ (Ω)</label>
+        <input type="range" id="slSR2" min="10" max="500" step="10" value="100">
+      </div>
+    </div>
+    <div class="live">
+      <div class="lv"><div class="lk" data-i18n="elec.a3.lvSer">Reihe: R_ges</div><div class="lval" id="lvSerR">–</div></div>
+      <div class="lv"><div class="lk" data-i18n="elec.a3.lvSerI">Reihe: Strom</div><div class="lval" id="lvSerI">–</div></div>
+      <div class="lv"><div class="lk" data-i18n="elec.a3.lvPar">Parallel: R_ges</div><div class="lval" id="lvParR">–</div></div>
+      <div class="lv"><div class="lk" data-i18n="elec.a3.lvParI">Parallel: Strom ges.</div><div class="lval" id="lvParI">–</div></div>
+    </div>
+  </div>
+  <h3 class="blk" data-i18n="elec.g5.title">🔥 Leistung, Energie &amp; Stromkosten</h3>
+  <div class="card">
+    <div class="rule">
+      <b data-i18n="elec.g5.t">Leistung P (Watt, W)</b>
+      <div class="fx">P = U · I &nbsp;·&nbsp; P = U² / R &nbsp;·&nbsp; P = R · I²</div>
+      <p class="muted" data-i18n="elec.g5.d">Die Leistung sagt, wie schnell Energie in Licht, Wärme oder Bewegung umgesetzt wird. Ein Gerät mit 2000 W „verbraucht“ pro Sekunde 2000 Joule – ein Heizlüfter heizt also schneller als eine LED.</p>
+      <small data-i18n="elec.g5.ex">Beispiele: LED-Lampe ~ 8 W · Handy-Ladegerät ~ 10 W · Föhn ~ 2000 W · Wasserkocher ~ 2200 W.</small>
+    </div>
+    <div class="rule">
+      <b data-i18n="elec.g5.e.t">Energie E (Wh / kWh)</b>
+      <div class="fx">E = P · t &nbsp;·&nbsp; 1 kWh = 1000 Wh</div>
+      <p class="muted" data-i18n="elec.g5.e.d">Die Energie ist die Leistung mal die Zeit, wie lange das Gerät läuft. Stromzähler rechnen in Kilowattstunden (kWh) – genau danach entstehen die Stromkosten. Faustregel: E [kWh] = P [kW] · t [h].</p>
+      <small data-i18n="elec.g5.e.cost">Beispiel: Föhn 2000 W für 0,5 h = 1 kWh. Bei 0,35 €/kWh kostet das 35 Cent – Wasserkochen „am Stück“ 2,5 h ≈ 1,75 €.</small>
+    </div>
+  </div>
+  <h3 class="blk" data-i18n="elec.a4.title">Stromkosten-Rechner (LED vs. Glühlampe)</h3>
+  <div class="card">
+    <div class="calc-grid">
+      <div><label data-i18n="elec.a4.dev">Gerät</label>
+        <select id="selDev">
+          <option value="led">LED-Lampe (8 W)</option>
+          <option value="glue">Glühlampe (60 W)</option>
+          <option value="foehn">Föhn (2000 W)</option>
+          <option value="kocher">Wasserkocher (2200 W)</option>
+        </select></div>
+      <div><label data-i18n="elec.a4.hours">Betriebsstunden pro Tag (h)</label><input type="number" id="inHours" min="0.1" max="24" step="0.1" value="5"></div>
+      <div><label data-i18n="elec.a4.price">Strompreis (€/kWh)</label><input type="number" id="inPrice" min="0.01" max="2" step="0.01" value="0.35"></div>
+    </div>
+    <div class="live">
+      <div class="lv"><div class="lk" data-i18n="elec.a4.lvP">Leistung P</div><div class="lval am" id="lvDevP">–</div></div>
+      <div class="lv"><div class="lk" data-i18n="elec.a4.lvE">Energie pro Tag</div><div class="lval" id="lvDevE">–</div></div>
+      <div class="lv"><div class="lk" data-i18n="elec.a4.lvY">Energie pro Jahr</div><div class="lval" id="lvDevEy">–</div></div>
+      <div class="lv"><div class="lk" data-i18n="elec.a4.lvCost">Kosten pro Jahr</div><div class="lval gr" id="lvDevCost">–</div></div>
+    </div>
+    <p class="muted" style="margin-top:10px" data-i18n="elec.a4.hint">Vergleiche LED und Glühlampe: Gleiche Helligkeit, aber die LED braucht nur einen Bruchteil der Leistung – und spart über ein Jahr bares Geld ein.</p>
+  </div>
+
+  <h3 class="blk" data-i18n="elec.qc.title">✅ Schnellcheck-Quiz</h3>
+  <p class="muted" data-i18n="elec.qc.lead">8 kurze Richtig/Falsch-Fragen zu den Grundlagen. Antworte, und die Erklärung erscheint sofort.</p>
+  <div id="qcList"></div>
+  <div class="card" style="text-align:center">
+    <div id="qcScore" class="muted"></div>
+    <button class="btn primary" type="button" id="btnQcReset" style="margin-top:10px" data-i18n="elec.qc.reset">↻ Quiz zurücksetzen</button>
+  </div>
+</section>
+<!-- ================= SEITE SPIELE ================= -->
+<section class="page" id="page-spiele" aria-labelledby="sp-h2">
+  <h2 id="sp-h2" data-i18n="elec.sp.h2">./elektrizitaet --spiele</h2>
+  <p class="lead" data-i18n="elec.sp.lead">Zwei Mini-Spiele zum Mitmachen: Finde die Fehler im Schaltkreis und ordne Größen, Einheiten und Geräte richtig zu. Highscores werden lokal gespeichert.</p>
+
+  <h3 class="blk" data-i18n="elec.sp1.title">🔧 Schaltkreis-Retter (Fehlersuche)</h3>
+  <p class="muted" data-i18n="elec.sp1.lead">Ein Fehler stoppt den Strom. Studiere das Schaltbild und klicke auf die richtige Ursache – dann siehst du die Behebung direkt im Bild.</p>
+  <div class="card">
+    <div class="gfig" style="margin:0">
+      <svg id="svgResc" viewBox="0 0 640 280" role="img" aria-label="Fehlersuche im Stromkreis">
+        <path d="M 100 60 L 540 60 L 540 210 L 100 210 Z" fill="none" stroke="var(--dim)" stroke-width="3" id="rescLoop"/>
+        <g id="rescG"></g>
+        <rect id="rescBat" x="82" y="106" width="36" height="48" fill="var(--bg2)" stroke="none"/>
+        <g id="rescBatG"><line x1="86" y1="112" x2="114" y2="112" stroke="var(--fg)" stroke-width="4"/><line x1="94" y1="148" x2="106" y2="148" stroke="var(--fg)" stroke-width="7"/><text x="66" y="116" font-size="14" fill="var(--fg)" font-weight="bold">+</text><text x="66" y="156" font-size="14" fill="var(--fg)" font-weight="bold">−</text></g>
+        <g id="rescSw">
+          <rect x="270" y="38" width="100" height="44" fill="var(--bg2)" stroke="none"/>
+          <circle cx="285" cy="60" r="5" fill="var(--fg)"/>
+          <circle cx="355" cy="60" r="5" fill="var(--fg)"/>
+          <line id="rescSwLever" x1="285" y1="60" x2="352" y2="42" stroke="var(--amber)" stroke-width="5" stroke-linecap="round"/>
+        </g>
+        <circle id="rescLamp" cx="540" cy="135" r="26" fill="var(--bg2)" stroke="var(--fg)" stroke-width="3"/>
+        <path id="rescFil" d="M 522 117 L 558 153 M 558 117 L 522 153" stroke="var(--dim)" stroke-width="2.5"/>
+        <circle id="rescGlow" cx="540" cy="135" r="44" fill="url(#glowGrad)" opacity="0"/>
+        <g id="rescCut" style="display:none"><line x1="290" y1="210" x2="350" y2="210" stroke="var(--bg2)" stroke-width="8"/><path d="M 305 195 L 335 225 M 335 195 L 305 225" stroke="var(--red)" stroke-width="4"/></g>
+        <g id="rescShort" style="display:none"><path d="M 540 60 C 585 90 585 180 540 210" fill="none" stroke="var(--red)" stroke-width="3" stroke-dasharray="6 4"/><text x="595" y="140" font-size="20" fill="var(--red)">⚡</text></g>
+        <g id="rescMeter" style="display:none"><circle cx="320" cy="135" r="22" fill="var(--bg2)" stroke="var(--teal)" stroke-width="3"/><text x="320" y="141" font-size="16" fill="var(--teal)" text-anchor="middle" font-weight="bold">A</text><line x1="320" y1="60" x2="320" y2="113" stroke="var(--dim)" stroke-width="2" stroke-dasharray="3 3"/><line x1="320" y1="157" x2="320" y2="210" stroke="var(--dim)" stroke-width="2" stroke-dasharray="3 3"/></g>
+        <text id="rescState" x="320" y="255" font-size="14" fill="var(--red)" text-anchor="middle" font-weight="bold"></text>
+      </svg>
+      <figcaption data-i18n="elec.sp1.cap">Klicke auf die Ursache – die Behebung erscheint direkt im Schaltbild.</figcaption>
+    </div>
+    <div id="rescOpts" style="margin-top:12px"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn small primary" type="button" id="btnRescNew" data-i18n="elec.sp1.new">🎲 Neues Problem</button>
+      <div class="sp-score"><span data-i18n="elec.sp1.score">Punkte:</span> <b id="rescScore">0</b> <span data-i18n="elec.sp1.high">Bestwert:</span> <b id="rescHigh">0</b></div>
+    </div>
+    <div class="feedback" id="rescFb"></div>
+  </div>
+
+  <h3 class="blk" data-i18n="elec.sp2.title">🃏 Widerstands- &amp; Geräte-Match</h3>
+  <p class="muted" data-i18n="elec.sp2.lead">Ordne jede Größe ihrem Einheitenzeichen, jeder Einheit ihrem Formelzeichen und jedem Gerät seiner Leistung zu. Klicke dazu nacheinander zwei Karten – bei einem Treffer verschwinden sie.</p>
+  <div class="card">
+    <div class="row">
+      <span class="muted" id="memInfo"></span>
+    </div>
+    <div class="mem-grid" id="memGrid"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn small primary" type="button" id="btnMemNew" data-i18n="elec.sp2.new">🎲 Neues Spiel</button>
+      <div class="sp-score"><span data-i18n="elec.sp2.score">Punkte:</span> <b id="memScore">0</b> <span data-i18n="elec.sp2.high">Bestwert:</span> <b id="memHigh">0</b></div>
+    </div>
+    <div class="feedback" id="memFb"></div>
+  </div>
+</section>
+
+<!-- ================= SEITE TRAINER ================= -->
+<section class="page" id="page-trainer" aria-labelledby="tr-h2">
+  <h2 id="tr-h2" data-i18n="elec.tr.h2">./elektrizitaet --trainer</h2>
+  <p class="lead" data-i18n="elec.tr.lead">Fünf adaptive Stufen vom Grundbegriff bis zur Alltags-Textaufgabe. Jede Aufgabe hat drei Stufen Tipps und einen Spickzettel. Der Lehrer-Modus erzeugt ein druckbares Arbeitsblatt mit Lösungsblatt.</p>
+
+  <div class="card">
+    <div class="row" id="trLevelChips" style="margin-bottom:10px"></div>
+    <div class="row">
+      <label class="lm-ck"><input type="checkbox" id="ckAdaptiveTr" checked> <span data-i18n="elec.st.auto">Adaptive Stufung: automatisch hoch &amp; runter</span></label>
+      <label class="lm-ck"><input type="checkbox" id="ckSound"> <span data-i18n="snd.on">🔊 Sound an</span></label>
+    </div>
+    <div class="muted" id="trStatus" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card" id="taskCard">
+    <div class="muted" id="taskMeta"></div>
+    <div class="task-q" id="taskQ"></div>
+    <div class="row" style="margin-top:10px">
+      <input class="task-in" type="text" id="taskIn" inputmode="decimal" autocomplete="off" placeholder="…">
+      <select id="taskUnit" style="display:none"></select>
+      <button class="btn primary" type="button" id="btnCheck" data-i18n="elec.tr.check">✓ Prüfen</button>
+      <button class="btn" type="button" id="btnSkip" data-i18n="elec.tr.skip">↷ Nächste</button>
+    </div>
+    <div class="feedback" id="taskFb"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn small" type="button" id="btnHint1" data-i18n="elec.tr.hint1">💡 Tipp 1</button>
+      <button class="btn small" type="button" id="btnHint2" data-i18n="elec.tr.hint2">💡 Tipp 2</button>
+      <button class="btn small" type="button" id="btnHint3" data-i18n="elec.tr.hint3">💡 Tipp 3</button>
+    </div>
+    <div class="hintbox" id="hint1"></div>
+    <div class="hintbox" id="hint2"></div>
+    <div class="hintbox" id="hint3"></div>
+    <details class="cheat">
+      <summary data-i18n="elec.tr.cheat">📋 Spickzettel (Formeln &amp; Einheiten)</summary>
+      <div id="cheatGrid"></div>
+    </details>
+  </div>
+
+  <div class="card">
+    <h3 class="blk" style="margin-top:0" data-i18n="elec.lm.title">🧑‍🏫 Lehrer-Modus: Übungszettel</h3>
+    <p class="muted" data-i18n="elec.lm.lead">Erstellt ein druckbares Schwarz-Weiß-Arbeitsblatt: Aufgaben auf Seite 1, Lösungsblatt auf Seite 2.</p>
+    <div class="row" style="margin-top:12px">
+      <span class="lm-lbl" data-i18n="elec.lm.levels">Stufen:</span>
+      <span id="lmLevels"></span>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <span class="lm-lbl" data-i18n="elec.lm.count">Anzahl Aufgaben:</span>
+      <select id="lmCount">
+        <option value="6">6</option>
+        <option value="8" selected>8</option>
+        <option value="10">10</option>
+        <option value="12">12</option>
+      </select>
+      <span class="lm-lbl" data-i18n="lm.name">Name &amp; Datum</span>
+      <input type="text" id="lmName" style="max-width:220px" data-i18n-ph="elec.lm.nameph" placeholder="Name / Klasse / Datum">
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn primary" type="button" id="btnMakeSheet" data-i18n="elec.lm.make">🖨 Zettel erstellen &amp; drucken</button>
+      <span class="muted" id="lmMsg"></span>
+    </div>
+  </div>
+</section>
+<!-- ================= SEITE INFO ================= -->
+<section class="page" id="page-info" aria-labelledby="in-h2">
+  <h2 id="in-h2" data-i18n="elec.in.h2">./elektrizitaet --info</h2>
+  <p class="lead" data-i18n="elec.in.lead">Alles Wichtige zum Elektrizitäts-Trainer: Aufbau, Bedienung, Daten &amp; Lizenz.</p>
+  <div class="dash">
+    <div class="dbox">
+      <h3 data-i18n="elec.in.modules">📚 Module</h3>
+      <div id="modList"></div>
+    </div>
+    <div class="dbox">
+      <h3 data-i18n="elec.in.howTitle">🕹 Bedienung</h3>
+      <ul style="margin-left:16px;font-size:13px;color:var(--dim)">
+        <li data-i18n="elec.in.how.1">Wähle auf der Startseite ein Level (oder „Auto“ für adaptiv) und starte.</li>
+        <li data-i18n="elec.in.how.2">Tipps zeigen zuerst die Strategie, dann den Lösungsweg.</li>
+        <li data-i18n="elec.in.how.3">Spickzettel und Lehrer-Modus finden sich auf der Trainer-Seite.</li>
+        <li data-i18n="elec.in.how.4">Sprache und Sound werden im Menü gewechselt – auch offline.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card">
+    <h3 class="blk" style="margin-top:0" data-i18n="elec.in.privTitle">🔒 Datenschutz &amp; Offline</h3>
+    <p class="muted" data-i18n="elec.in.privD">Dieses Modul funktioniert vollständig offline: Es lädt keine externen Ressourcen und überträgt keine Daten. Fortschritt, Highscores und Einstellungen werden ausschließlich lokal in deinem Browser gespeichert (localStorage). Über den Export auf der Startseite sicherst du sie als Datei; „Zurücksetzen“ löscht sie wieder.</p>
+  </div>
+  <div class="card">
+    <h3 class="blk" style="margin-top:0" data-i18n="elec.in.credTitle">📚 Quellen &amp; Lizenz</h3>
+    <p class="muted" data-i18n="elec.in.credD">Die Inhalte orientieren sich an den Physik-Lehrplänen der Sekundarstufe (DMK/DPK). Formeln und Einheiten nach internationalen Konventionen (SI). Dieses Modul ist Teil des Physics-Lab-Set und darf frei für den Unterricht verwendet werden.</p>
+  </div>
+</section>
+</main>
+
+<!-- Quicknav (mobil) -->
+<nav id="quicknav" aria-label="Schnellnavigation">
+  <button type="button" data-page="start"><span class="qn-i">🚀</span><span data-i18n="nav.start">Start</span></button>
+  <button type="button" data-page="grundlagen"><span class="qn-i">📚</span><span data-i18n="nav.grundlagen">Grundlagen</span></button>
+  <button type="button" data-page="spiele"><span class="qn-i">🎮</span><span data-i18n="nav.spiele">Spiele</span></button>
+  <button type="button" data-page="trainer"><span class="qn-i">🎯</span><span data-i18n="nav.trainer">Trainer</span></button>
+  <button type="button" data-page="info"><span class="qn-i">ℹ️</span><span data-i18n="nav.info">Info</span></button>
+</nav>
+
+<!-- Druckbogen (Lehrer-Modus) -->
+<div id="printSheet"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+ * Physics Lab · Elektrizitäts-Trainer (Modul 4) · Single-File · offline
+ * ===================================================================== */
+const LANGS = [
+  { code:'de', flag:'🇩🇪', name:'Deutsch' },
+  { code:'en', flag:'🇬🇧', name:'English' },
+  { code:'fr', flag:'🇫🇷', name:'Français' },
+  { code:'it', flag:'🇮🇹', name:'Italiano' },
+  { code:'es', flag:'🇪🇸', name:'Español' },
+  { code:'uk', flag:'🇺🇦', name:'Українська' },
+  { code:'pt', flag:'🇧🇷', name:'Português' },
+  { code:'ja', flag:'🇯🇵', name:'日本語' }
+];
+const STORE_KEY = 'elektrizitaetTrainerV1';
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const rnd = (a,b) => a + Math.random()*(b-a);
+const ri = (a,b) => Math.floor(rnd(a, b+1));
+const pick = a => a[ri(0, a.length-1)];
+/* ---------- I18N ---------- */
+const I18N = {
+de: {
+  'app.sub':'Elektrizität · DMK/DPK · offline · v1.0',
+  'nav.home':'🏠 Übersicht','nav.si':'📏 SI-Einheiten','nav.kin':'🏃 Kinematik','nav.dyn':'🧲 Dynamik & Kräfte',
+  'nav.en':'⚡ Energie & Leistung','nav.el':'🔌 Elektrizität','nav.start':'🚀 Start','nav.grundlagen':'📚 Grundlagen',
+  'nav.spiele':'🎮 Spiele','nav.trainer':'🎯 Trainer','nav.info':'ℹ️ Info',
+  'snd.on':'🔊 Sound an','snd.off':'🔇 Sound aus',
+  'ui.language':'Sprache','ui.install':'＋ Sprache installieren','ui.exportLang':'⇩ Vorlage',
+  'elec.st.h2':'./elektrizitaet --start',
+  'elec.st.lead':'Willkommen im Elektrizitäts-Trainer! Hier lernst du Spannung, Stromstärke und Widerstand mit der Wasser-Analogie, das Ohmsche Gesetz, Schaltkreise, Reihen- & Parallelschaltung sowie Leistung, Energie und Stromkosten – Schritt für Schritt, adaptiv und mit Sound-Feedback.',
+  'elec.st.dash.title':'📈 Dein Fortschritt','elec.st.solved':'Aufgaben gelöst','elec.st.acc':'Trefferquote',
+  'elec.st.streak':'Aktuelle Serie','elec.st.best':'Beste Serie','elec.st.level':'Level (1–5)','elec.st.hints':'Genutzte Tipps',
+  'elec.st.lvsel':'Stufe wählen','elec.st.autohint':'Auto passt die Schwierigkeit anhand deiner Trefferquote an.',
+  'elec.st.auto':'Adaptive Stufung: automatisch hoch & runter','elec.st.start':'▶ Training starten',
+  'elec.st.data':'💾 Fortschritt & Daten','elec.st.dataload':'Dein Fortschritt wird nur lokal in diesem Browser gespeichert (localStorage). Exportiere ihn als Datei oder setze alles zurück.',
+  'elec.st.export':'⇩ Fortschritt exportieren','elec.st.reset':'↻ Zurücksetzen',
+  'elec.gr.h2':'./elektrizitaet --grundlagen',
+  'elec.gr.lead':'Die wichtigsten Grundlagen der Elektrizitätslehre für echte Anfänger: Wasser-Analogie, Ohmsches Gesetz mit magischem Dreieck, einfacher Schaltkreis, Reihen- & Parallelschaltung sowie Leistung, Energie und Stromkosten – mit interaktiven Animationen und Schnellcheck.',
+  'elec.g1.title':'💧 Die Wasser-Analogie',
+  'elec.g1.U.t':'Spannung U (Volt, V)',
+  'elec.g1.U.d':'Stell dir ein Wasserkreislauf-System vor: Die Batterie ist die Pumpe. Sie erzeugt einen Druck – genau wie ein Höhenunterschied, der Wasser durch ein Rohr treibt. Dieser „Druck“ im Stromkreis heißt Spannung. Je größer U, desto stärker wird die Ladung geschoben.',
+  'elec.g1.U.ex':'Beispiel: Ohne Pumpe steht das Wasser still – ohne Batterie fließt kein Strom.',
+  'elec.g1.I.t':'Stromstärke I (Ampere, A)',
+  'elec.g1.I.d':'Die Stromstärke sagt, wie viele Ladungen pro Sekunde durch einen Leiter queren – vergleichbar mit der Wassermenge pro Sekunde in einem Rohr. Gemessen wird sie in Ampere (A).',
+  'elec.g1.I.ex':'Beispiel: Ein dünnes Rohr liefert weniger Liter pro Sekunde als ein dickes – gleiche Pumpe, andererfluss.',
+  'elec.g1.R.t':'Widerstand R (Ohm, Ω)',
+  'elec.g1.R.d':'Der Widerstand ist die Engstelle im Rohr: Er bremst den Fluss der Ladungen. Je größer R, desto kleiner der Strom bei gleicher Spannung. Einheit: Ohm (Ω).',
+  'elec.g1.R.ex':'Beispiel: Knickst du den Gartenschlauch zusammen, wird weniger Wasser herauskommen – das ist ein größerer Widerstand.',
+  'elec.a1.title':'Wasser-Analogie – Animation',
+  'elec.a1.p1':'Ein Pumpen-Kreislauf mit Engstelle. Stelle Spannung U und Widerstand R ein – und beobachte, wie sich die Stromstärke I = U / R und die Fließgeschwindigkeit der Wassertropfen (Ladungsträger) live ändern.',
+  'elec.g2.title':'⚡ Das Ohmsche Gesetz & das magische Dreieck',
+  'elec.g2.t':'Das Ohmsche Gesetz',
+  'elec.g2.d':'Spannung, Stromstärke und Widerstand gehören zusammen: Wer zwei der drei Größen kennt, kann die dritte berechnen. Das „magische Dreieck“ macht daraus eine Eselsbrücke: Deck die gesuchte Größe ab – was übrig bleibt, ist die Formel.',
+  'elec.g2.ex':'Beispiel: U = 12 V, R = 4 Ω → I = 12 / 4 = 3 A.',
+  'elec.g2.cap':'Tippe auf U, R oder I – die passende Formel leuchtet auf.',
+  'elec.g2.hintU':'U gesucht: multipliziere R · I.','elec.g2.hintI':'I gesucht: teile U durch R.','elec.g2.hintR':'R gesucht: teile U durch I.',
+  'elec.g3.title':'🔋 Einfacher Schaltkreis',
+  'elec.g3.t':'Der Stromkreis',
+  'elec.g3.d':'Damit Strom fließen kann, muss ein geschlossener Kreis aus Leitungen vorhanden sein: Die Batterie treibt die Ladungen, der Schalter öffnet oder schließt den Kreis, und die Glühlampe setzt die elektrische Energie in Licht und Wärme um. Ist der Kreis offen, fließt kein Strom – die Lampe bleibt dunkel.',
+  'elec.g3.ex':'Beispiel: Eine durchgeschnittene Leitung unterbricht den Kreis – wie ein Knick im Gartenschlauch.',
+  'elec.a2.title':'Schaltkreis – Animation',
+  'elec.a2.p1':'Klicke auf den Schalter! Nur bei geschlossenem Kreis fließen die Elektronen (cyan) durch die Leitung und die Glühlampe leuchtet. Der Pfeil zeigt die Stromrichtung (von + zur −, außerhalb der Batterie).',
+  'elec.g3.swHint':'Schalter klicken','elec.g3.lamp':'Glühlampe',
+  'elec.g3.cap':'Stromrichtung: + → Leitung → Lampe → Schalter → − · Elektronen fließen umgekehrt',
+  'elec.g3.swBtn':'🔀 Schalter umlegen','elec.g3.stateOff':'Schalter offen – kein Strom (I = 0)','elec.g3.stateOn':'Schalter geschlossen – Strom fließt (I > 0)',
+  'elec.g4.title':'🔀 Reihen- vs. Parallelschaltung',
+  'elec.g4.s.t':'Reihenschaltung',
+  'elec.g4.s.d':'Alle Verbraucher hängen wie Perlen an einer Schnur in <em>einer</em> Reihe: Es gibt nur einen Flussweg. Der Gesamtwiderstand wird größer, der Strom kleiner – jede Lampe leuchtet schwächer. Geht eine Lampe kaputt, geht der ganze Kreis aus (wie alte Christbaumkerzen).',
+  'elec.g4.s.ex':'Beispiel: 2 × 100 Ω an 230 V → R_ges = 200 Ω → I ≈ 1,15 A – beide Lampen sind blass.',
+  'elec.g4.p.t':'Parallelschaltung',
+  'elec.g4.p.d':'Jeder Verbraucher bekommt einen eigenen Flussweg direkt an die Quelle: Die Zweige vermehren sich wie Fahrspuren auf einer Autobahn. Der Gesamtwiderstand wird kleiner, der Gesamtstrom größer – jede Lampe behält ihre volle Helligkeit, denn jede bekommt die volle Spannung.',
+  'elec.g4.p.ex':'Beispiel: 2 × 100 Ω parallel → R_ges = 50 Ω. Fällt eine Lampe aus, brennt die andere weiter (so sind auch alle Steckdosen im Haus verschaltet).',
+  'elec.a3.title':'Schaltbilder im Vergleich',
+  'elec.a3.p1':'Ändere U und R₁/R₂ und beobachte: In Reihe (oben) bleibt der Strom klein und beide Lampen werden dunkler. In Parallel (unten) behält jede Lampe ihre Helligkeit, weil sie die volle Spannung bekommt.',
+  'elec.a3.cap':'Oben: Reihenschaltung – ein Weg, kleiner Strom. Unten: Parallelschaltung – zwei Wege, volle Spannung je Lampe.',
+  'elec.a3.U':'Spannung U (V)','elec.a3.R1':'Widerstand R₁ (Ω)','elec.a3.R2':'Widerstand R₂ (Ω)',
+  'elec.a3.lvSer':'Reihe: R_ges','elec.a3.lvSerI':'Reihe: Strom','elec.a3.lvPar':'Parallel: R_ges','elec.a3.lvParI':'Parallel: Strom ges.',
+  'elec.a1.pump':'Pumpe = Batterie','elec.a1.narrow':'Engstelle = Widerstand','elec.a1.flow':'Fluss = Stromstärke',
+  'elec.g5.title':'🔥 Leistung, Energie & Stromkosten',
+  'elec.g5.t':'Leistung P (Watt, W)',
+  'elec.g5.d':'Die Leistung sagt, wie schnell Energie in Licht, Wärme oder Bewegung umgesetzt wird. Ein Gerät mit 2000 W „verbraucht“ pro Sekunde 2000 Joule – ein Heizlüfter heizt also schneller als eine LED.',
+  'elec.g5.ex':'Beispiele: LED-Lampe ~ 8 W · Handy-Ladegerät ~ 10 W · Föhn ~ 2000 W · Wasserkocher ~ 2200 W.',
+  'elec.g5.e.t':'Energie E (Wh / kWh)',
+  'elec.g5.e.d':'Die Energie ist die Leistung mal die Zeit, wie lange das Gerät läuft. Stromzähler rechnen in Kilowattstunden (kWh) – genau danach entstehen die Stromkosten. Faustregel: E [kWh] = P [kW] · t [h].',
+  'elec.g5.e.cost':'Beispiel: Föhn 2000 W für 0,5 h = 1 kWh. Bei 0,35 €/kWh kostet das 35 Cent – Wasserkochen „am Stück“ 2,5 h ≈ 1,75 €.',
+  'elec.a4.title':'Stromkosten-Rechner (LED vs. Glühlampe)',
+  'elec.a4.dev':'Gerät','elec.a4.hours':'Betriebsstunden pro Tag (h)','elec.a4.price':'Strompreis (€/kWh)',
+  'elec.a4.lvP':'Leistung P','elec.a4.lvE':'Energie pro Tag','elec.a4.lvY':'Energie pro Jahr','elec.a4.lvCost':'Kosten pro Jahr',
+  'elec.a4.hint':'Vergleiche LED und Glühlampe: Gleiche Helligkeit, aber die LED braucht nur einen Bruchteil der Leistung – und spart über ein Jahr bares Geld ein.',
+  'elec.qc.title':'✅ Schnellcheck-Quiz',
+  'elec.qc.lead':'8 kurze Richtig/Falsch-Fragen zu den Grundlagen. Antworte, und die Erklärung erscheint sofort.',
+  'elec.qc.reset':'↻ Quiz zurücksetzen',
+  'elec.qc.right':'✓ Richtig!','elec.qc.wrong':'✗ Falsch!','elec.qc.score':'Ergebnis: {n} / 8 richtig',
+  'elec.sp.h2':'./elektrizitaet --spiele',
+  'elec.sp.lead':'Zwei Mini-Spiele zum Mitmachen: Finde die Fehler im Schaltkreis und ordne Größen, Einheiten und Geräte richtig zu. Highscores werden lokal gespeichert.',
+  'elec.sp1.title':'🔧 Schaltkreis-Retter (Fehlersuche)',
+  'elec.sp1.lead':'Ein Fehler stoppt den Strom. Studiere das Schaltbild und klicke auf die richtige Ursache – dann siehst du die Behebung direkt im Bild.',
+  'elec.sp1.cap':'Klicke auf die Ursache – die Behebung erscheint direkt im Schaltbild.',
+  'elec.sp1.new':'🎲 Neues Problem','elec.sp1.score':'Punkte:','elec.sp1.high':'Bestwert:',
+  'elec.sp1.ok':'✓ Richtig! Der Fehler ist behoben.','elec.sp1.no':'✗ Das ist nicht die Ursache. Versuch es nochmal!',
+  'elec.sp2.title':'🃏 Widerstands- & Geräte-Match',
+  'elec.sp2.lead':'Ordne jede Größe ihrem Einheitenzeichen, jeder Einheit ihrem Formelzeichen und jedem Gerät seiner Leistung zu. Klicke dazu nacheinander zwei Karten – bei einem Treffer verschwinden sie.',
+  'elec.tr.h2':'./elektrizitaet --trainer',
+  'elec.tr.lead':'Fünf adaptive Stufen vom Grundbegriff bis zur Alltags-Textaufgabe. Jede Aufgabe hat drei Stufen Tipps und einen Spickzettel. Der Lehrer-Modus erzeugt ein druckbares Arbeitsblatt mit Lösungsblatt.',
+  'elec.tr.check':'✓ Prüfen','elec.tr.skip':'↷ Nächste','elec.tr.hint1':'💡 Tipp 1','elec.tr.hint2':'💡 Tipp 2','elec.tr.hint3':'💡 Tipp 3',
+  'elec.tr.cheat':'📋 Spickzettel (Formeln & Einheiten)',
+  'elec.tr.fbOk':'✓ Richtig! Weiter so.','elec.tr.fbNo':'✗ Falsch. Die richtige Lösung ist unten.',
+  'elec.tr.ans':'Lösung:','elec.tr.unit':'Einheit',
+  'elec.tr.lvl1':'Stufe 1 · Begriffe & Einheiten','elec.tr.lvl2':'Stufe 2 · Ohmsches Gesetz','elec.tr.lvl3':'Stufe 3 · Leistung & Energie',
+  'elec.tr.lvl4':'Stufe 4 · Reihen & Parallel','elec.tr.lvl5':'Stufe 5 · Alltags-Aufgaben',
+  'elec.tr.q1a':'Wie viele Ampere sind 250 mA?','elec.tr.q1b':'Wie viele Ohm sind 4,7 kΩ?','elec.tr.q1c':'Wie viele Watt sind 2,5 kW?','elec.tr.q1d':'Wie viele mA sind 0,35 A?',
+  'elec.tr.q2a':'Ein Widerstand mit 20 Ω liegt an 120 V. Wie groß ist die Stromstärke (A)?',
+  'elec.tr.q2b':'Durch eine LED fließen 0,02 A bei 3 V. Wie groß ist ihr Widerstand (Ω)?',
+  'elec.tr.q2c':'Ein Föhn mit 20 Ω Widerstand wird mit 230 V betrieben. Wie groß ist die Stromstärke (A)?',
+  'elec.tr.q3a':'Eine Lampe mit 60 W liegt an 230 V. Wie groß ist die Stromstärke (A)?',
+  'elec.tr.q3b':'Ein Heizlüfter mit 2000 W läuft 1,5 h. Wie viel Energie verbraucht er (Wh)?',
+  'elec.tr.q3c':'Ein Föhn mit 1000 W läuft 0,5 h. Wie viel Energie in kWh?',
+  'elec.tr.q4a':'Zwei Widerstände (100 Ω und 300 Ω) in Reihe. Wie groß ist R_ges (Ω)?',
+  'elec.tr.q4b':'Zwei gleiche Widerstände (je 200 Ω) parallel. Wie groß ist R_ges (Ω)?',
+  'elec.tr.q5a':'Ein Föhn mit 2000 W soll an einer 10-A-Sicherung (230 V) laufen. Passt das? Antworte mit „ja“ oder „nein“.',
+  'elec.tr.q5b':'Eine LED (8 W) und eine Glühlampe (60 W) leuchten je 5 h pro Tag. Wie viel Watt spart die LED pro Tag gegenüber der Glühlampe?',
+  'elec.tr.q5c':'Ein E-Bike-Akku hat 500 Wh. Wie lange lädt ihn ein Ladegerät mit 100 W? (Stunden)',
+  'elec.lm.title':'🧑‍🏫 Lehrer-Modus: Übungszettel',
+  'elec.lm.lead':'Erstellt ein druckbares Schwarz-Weiß-Arbeitsblatt: Aufgaben auf Seite 1, Lösungsblatt auf Seite 2.',
+  'elec.lm.levels':'Stufen:','elec.lm.count':'Anzahl Aufgaben:','elec.lm.make':'🖨 Zettel erstellen & drucken',
+  'elec.lm.nameph':'Name / Klasse / Datum',
+  'elec.in.h2':'./elektrizitaet --info',
+  'elec.in.lead':'Alles Wichtige zum Elektrizitäts-Trainer: Aufbau, Bedienung, Daten & Lizenz.',
+  'elec.sp2.new':'🎲 Neues Spiel','elec.sp2.score':'Punkte:','elec.sp2.high':'Bestwert:',
+  'elec.sp2.win':'🎉 Alle Paare gefunden!','elec.sp2.done':'✅ Alle Paare gefunden!','elec.sp2.left':'Noch {n} Paare',
+  'elec.a1.cap':'Wassertropfen = Ladungsträger · Pumpe = Batterie (U) · Engstelle = Widerstand (R)',
+  'elec.a1.U':'Spannung U (V)','elec.a1.R':'Widerstand R (Ω)',
+  'elec.a1.lvU':'Spannung U','elec.a1.lvR':'Widerstand R','elec.a1.lvI':'Stromstärke I = U / R',
+  'elec.a1.hint':'Tipp: Erhöhe U – die Tropfen werden schneller. Erhöhe R – sie werden langsamer. Bei U = 0 ruht alles (I = 0).',
+  'elec.app.sub':'Elektrizität · DMK/DPK · Offline · v1.0',
+  'badges.title':'🏅 Abzeichen','lm.name':'Name & Datum',
+  'lang.installed':'✓ Sprache installiert','lang.invalid':'✗ Ungültige Sprachdatei',
+  'elec.in.modules':'📚 Module',
+  'elec.in.howTitle':'🕹 Bedienung',
+  'elec.in.how.1':'Wähle auf der Startseite ein Level (oder „Auto" für adaptiv) und starte.',
+  'elec.in.how.2':'Tipps zeigen zuerst die Strategie, dann den Lösungsweg.',
+  'elec.in.how.3':'Spickzettel und Lehrer-Modus finden sich auf der Trainer-Seite.',
+  'elec.in.how.4':'Sprache und Sound werden im Menü gewechselt – auch offline.',
+  'elec.in.privTitle':'🔒 Datenschutz & Offline',
+  'elec.in.privD':'Dieses Modul funktioniert vollständig offline: Es lädt keine externen Ressourcen und überträgt keine Daten. Fortschritt, Highscores und Einstellungen werden ausschließlich lokal in deinem Browser gespeichert (localStorage). Über den Export auf der Startseite sicherst du sie als Datei; „Zurücksetzen" löscht sie wieder.',
+  'elec.in.credTitle':'📚 Quellen & Lizenz',
+  'elec.in.credD':'Die Inhalte orientieren sich an den Physik-Lehrplänen der Sekundarstufe (DMK/DPK). Formeln und Einheiten nach internationalen Konventionen (SI). Dieses Modul ist Teil des Physics-Lab-Set und darf frei für den Unterricht verwendet werden.',
+  'elec.qc.s1':'Eine Batterie erzeugt Spannung – einen „Druck", der Ladungen durch den Kreis treibt.',
+  'elec.qc.s2':'Die Stromstärke misst, wie viele Ladungen pro Sekunde durch einen Leiter fließen.',
+  'elec.qc.s3':'Die Einheit des Widerstands ist das Ampere (A).',
+  'elec.qc.s4':'Bei einem offenen Schalter fließt kein Strom – die Lampe leuchtet nicht.',
+  'elec.qc.s5':'Ohmsches Gesetz: I = U / R.',
+  'elec.qc.s6':'In der Reihenschaltung addieren sich die Widerstände: R_ges = R₁ + R₂.',
+  'elec.qc.s7':'In der Parallelschaltung ist der Gesamtwiderstand größer als jeder Einzelwiderstand.',
+  'elec.qc.s8':'1 kWh = 1000 Wh.',
+  'elec.qc.e1':'Richtig: Die Batterie ist die Pumpe des Wasserkreislaufs – sie erzeugt den Druck (Spannung).',
+  'elec.qc.e2':'Richtig: I = Q / t – zum Beispiel 6 C in 2 s sind 3 A.',
+  'elec.qc.e3':'Falsch: Die Einheit des Widerstands ist das Ohm (Ω). Ampere (A) misst die Stromstärke.',
+  'elec.qc.e4':'Richtig: Ein offener Kreis unterbricht den Fluss – I = 0.',
+  'elec.qc.e5':'Richtig: Kenne zwei Größen, berechne die dritte mit dem magischen Dreieck.',
+  'elec.qc.e6':'Richtig: Ein Weg, mehrere Verbraucher – die Widerstände addieren sich.',
+  'elec.qc.e7':'Falsch: Parallel wird der Gesamtwiderstand kleiner (1/R_ges = 1/R₁ + 1/R₂), der Gesamtstrom größer.',
+  'elec.qc.e8':'Richtig: kilo = 1000, also 1 kWh = 1000 Wh.',
+  'elec.sp1.o1':'Der Schalter ist offen',
+  'elec.sp1.o2':'Die Batterie ist leer',
+  'elec.sp1.o3':'Die Glühlampe ist defekt',
+  'elec.sp1.o4':'Die Leitung ist unterbrochen',
+  'elec.sp1.o5':'Es herrscht Kurzschluss',
+  'elec.sp1.f1':'✓ Schalter geschlossen – der Kreis ist wieder komplett.',
+  'elec.sp1.f2':'✓ Neue Batterie eingesetzt – Spannung steht wieder an.',
+  'elec.sp1.f3':'✓ Neue Glühlampe eingesetzt – der Strom fließt wieder.',
+  'elec.sp1.f4':'✓ Leitung repariert – der Kreis ist geschlossen.',
+  'elec.sp1.f5':'✓ Kurzschluss beseitigt – der Strom fließt durch die Lampe.',
+  'elec.sp1.st1':'Fehler: Schalter offen – kein Strom (I = 0)',
+  'elec.sp1.st2':'Fehler: Batterie leer – keine Spannung (U = 0)',
+  'elec.sp1.st3':'Fehler: Glühlampe defekt – kein Fluss (I = 0)',
+  'elec.sp1.st4':'Fehler: Leitung unterbrochen – offener Kreis',
+  'elec.sp1.st5':'Fehler: Kurzschluss – Strom nimmt falschen Weg',
+  'elec.a4.devLed':'LED-Lampe (8 W)','elec.a4.devGlue':'Glühlampe (60 W)','elec.a4.devFoehn':'Föhn (2000 W)','elec.a4.devKocher':'Wasserkocher (2200 W)',
+  'elec.tr.h1':'Strategie: Rechne zuerst alle Angaben in Basiseinheiten um (mA → A, kΩ → Ω, kW → W).',
+  'elec.tr.h2':'Rechnung: Setze die umgerechneten Werte in die Formel ein und löse auf.',
+  'elec.tr.h3':'Kontrolle: Passt das Ergebnis zur Größenordnung? Übliche Fehler: Komma vertauscht, Faktor 1000 vergessen.',
+  'elec.tr.meta':'Stufe {l} · Aufgabe {n}',
+  'elec.tr.done':'🎉 Geschafft! Alle Aufgaben dieser Stufe gelöst.',
+  'elec.tr.streakUp':'⬆ Stufe aufgestiegen!',
+  'elec.tr.streakDown':'⬇ Stufe zurückgegangen – übe weiter!',
+  'elec.tr.adaptiveOn':'Auto-Modus: Stufe passt sich an (5x richtig ↑ · 3x falsch ↓)',
+  'elec.tr.adaptiveOff':'Manueller Modus: Stufe {l}',
+  'elec.lm.page1':'Aufgaben – Seite 1','elec.lm.page2':'Lösungen – Seite 2',
+  'elec.lm.ok':'✓ Zettel erstellt – jetzt drucken!',
+  'elec.lm.err':'✗ Bitte zuerst Stufen auswählen.',
+  'elec.mem.pair':'Paar {n} / {m} gefunden',
+  'elec.mem.win':'🎉 Gewonnen! Alle {m} Paare gefunden.',
+  'elec.mem.left':'Noch {n} Paare',
+  'elec.mod.elec':'Elektrizitätslehre – dieses Modul','elec.mod.si':'SI-Einheiten','elec.mod.kin':'Kinematik','elec.mod.dyn':'Dynamik & Kräfte',
+  'qc.true':'✓ Wahr','qc.false':'✗ Falsch','qc.pass':'✓ Bestanden! Du kannst jetzt trainieren.','qc.fail':'✗ Noch nicht bestanden (≥6 von 8). Schau in die Grundlagen!','fb.nohint':'Keine Tipps mehr.',
+  'lm.solutions':'Lösungen','lm.level':'Stufe','lm.date':'Datum','app.title':'Elektrizitätslehre',
+  'elec.tr.auto':'Auto','elec.tr.autoSub':'adaptiv','elec.tr.resetq':'Wirklich allen Fortschritt löschen?',
+  'elec.tr.fbOk':'✓ Richtig! Weiter so.','elec.tr.fbNo':'✗ Falsch. Die richtige Lösung steht unten.',
+  'elec.b1.n':'Erste Schritte','elec.b1.d':'Erste Aufgabe gelöst',
+  'elec.b2.n':'Serie','elec.b2.d':'5 Treffer in Folge',
+  'elec.b3.n':'Fleißig','elec.b3.d':'50 Aufgaben gelöst',
+  'elec.b4.n':'Fortgeschritten','elec.b4.d':'5 Aufgaben auf Stufe 3+',
+  'elec.b5.n':'Elektro-Champion','elec.b5.d':'Stufe 5 erreicht',
+  'elec.b6.n':'Schnellcheck','elec.b6.d':'Schnellcheck bestanden (≥6/8)',
+  'elec.b7.n':'Multilingual','elec.b7.d':'In 2+ Sprachen trainiert'
+ }, en: {
+  'app.sub':'Electricity · DMK/DPK · offline · v1.0',
+  'nav.home':'🏠 Overview','nav.si':'📏 SI Units','nav.kin':'🏃 Kinematics','nav.dyn':'🧲 Dynamics & Forces',
+  'nav.en':'⚡ Energy & Power','nav.el':'🔌 Electricity','nav.start':'🚀 Start','nav.grundlagen':'📚 Basics',
+  'nav.spiele':'🎮 Games','nav.trainer':'🎯 Trainer','nav.info':'ℹ️ Info',
+  'snd.on':'🔊 Sound on','snd.off':'🔇 Sound off',
+  'ui.language':'Language','ui.install':'+ Install language','ui.exportLang':'⇩ Template',
+  'elec.st.h2':'./electricity --start',
+  'elec.st.lead':'Welcome to the Electricity Trainer! Here you learn voltage, current and resistance with the water analogy, Ohm\'s law, circuits, series & parallel connections, plus power, energy and electricity costs – step by step, adaptively and with sound feedback.',
+  'elec.st.dash.title':'📈 Your Progress','elec.st.solved':'Tasks solved','elec.st.acc':'Hit rate',
+  'elec.st.streak':'Current streak','elec.st.best':'Best streak','elec.st.level':'Level (1–5)','elec.st.hints':'Hints used',
+  'elec.st.lvsel':'Choose level','elec.st.autohint':'Auto adjusts the difficulty to your hit rate.',
+  'elec.st.auto':'Adaptive leveling: automatic up & down','elec.st.start':'▶ Start training',
+  'elec.st.data':'💾 Progress & Data','elec.st.dataload':'Your progress is stored only locally in this browser (localStorage). Export it as a file or reset everything.',
+  'elec.st.export':'⇩ Export progress','elec.st.reset':'↻ Reset',
+  'elec.gr.h2':'./electricity --basics',
+  'elec.gr.lead':'The most important basics of electricity for real beginners: water analogy, Ohm\'s law with the magic triangle, simple circuit, series & parallel connection, plus power, energy and electricity costs – with interactive animations and quick check.',
+  'elec.g1.title':'💧 The Water Analogy',
+  'elec.g1.U.t':'Voltage U (volt, V)',
+  'elec.g1.U.d':'Picture a water circuit: the battery is the pump. It creates a pressure – just like a height difference that drives water through a pipe. This "pressure" in a circuit is called voltage. The larger U, the harder the charge is pushed.',
+  'elec.g1.U.ex':'Example: without a pump the water stands still – without a battery no current flows.',
+  'elec.g1.I.t':'Current I (ampere, A)',
+  'elec.g1.I.d':'Current tells how many charges cross a conductor per second – comparable to the amount of water per second in a pipe. It is measured in amperes (A).',
+  'elec.g1.I.ex':'Example: a thin pipe delivers fewer litres per second than a thick one – same pump, different flow.',
+  'elec.g1.R.t':'Resistance R (ohm, Ω)',
+  'elec.g1.R.d':'Resistance is the bottleneck in the pipe: it slows the flow of charges. The larger R, the smaller the current at the same voltage. Unit: ohm (Ω).',
+  'elec.g1.R.ex':'Example: kink a garden hose and less water comes out – that is a larger resistance.',
+  'elec.a1.title':'Water Analogy – Animation',
+  'elec.a1.p1':'A pump circuit with a bottleneck. Set voltage U and resistance R – and watch how the current I = U / R and the flow speed of the water drops (charge carriers) change live.',
+  'elec.g2.title':'⚡ Ohm\'s Law & the Magic Triangle',
+  'elec.g2.t':'Ohm\'s Law',
+  'elec.g2.d':'Voltage, current and resistance belong together: whoever knows two of the three quantities can calculate the third. The "magic triangle" is a mnemonic: cover the quantity you are looking for – what remains is the formula.',
+  'elec.g2.ex':'Example: U = 12 V, R = 4 Ω → I = 12 / 4 = 3 A.',
+  'elec.g2.cap':'Tap U, R or I – the matching formula lights up.',
+  'elec.g2.hintU':'Looking for U: multiply R · I.','elec.g2.hintI':'Looking for I: divide U by R.','elec.g2.hintR':'Looking for R: divide U by I.',
+  'elec.g3.title':'🔋 Simple Circuit',
+  'elec.g3.t':'The Circuit',
+  'elec.g3.d':'For current to flow there must be a closed loop of wires: the battery drives the charges, the switch opens or closes the loop, and the bulb converts electrical energy into light and heat. If the loop is open, no current flows – the lamp stays dark.',
+  'elec.g3.ex':'Example: a cut wire interrupts the loop – like a kink in a garden hose.',
+  'elec.a2.title':'Circuit – Animation',
+  'elec.a2.p1':'Click the switch! Only with a closed loop do the electrons (cyan) flow through the wire and the bulb lights up. The arrow shows the current direction (from + to −, outside the battery).',
+  'elec.g3.swHint':'Click the switch','elec.g3.lamp':'Bulb',
+  'elec.g3.cap':'Current direction: + → wire → lamp → switch → − · electrons flow the other way',
+  'elec.g3.swBtn':'🔀 Toggle switch','elec.g3.stateOff':'Switch open – no current (I = 0)','elec.g3.stateOn':'Switch closed – current flows (I > 0)',  'elec.g4.title':'🔀 Series vs. Parallel',
+  'elec.g4.s.t':'Series connection',
+  'elec.g4.s.d':'All consumers hang like beads on a string in <em>one</em> row: there is only one flow path. The total resistance grows, the current shrinks – every lamp glows dimmer. If one lamp breaks, the whole loop goes out (like old Christmas-tree lights).',
+  'elec.g4.s.ex':'Example: 2 × 100 Ω at 230 V → R_total = 200 Ω → I ≈ 1.15 A – both lamps are pale.',
+  'elec.g4.p.t':'Parallel connection',
+  'elec.g4.p.d':'Every consumer gets its own flow path directly to the source: the branches multiply like lanes on a motorway. The total resistance becomes smaller, the total current larger – every lamp keeps its full brightness, because each one gets the full voltage.',
+  'elec.g4.p.ex':'Example: 2 × 100 Ω in parallel → R_total = 50 Ω. If one lamp fails, the other keeps burning (this is how all sockets in a house are wired).',
+  'elec.a3.title':'Circuit Diagrams Compared',
+  'elec.a3.p1':'Change U and R₁/R₂ and watch: in series (top) the current stays small and both lamps get dimmer. In parallel (bottom) each lamp keeps its brightness because it gets the full voltage.',
+  'elec.a3.cap':'Top: series – one path, small current. Bottom: parallel – two paths, full voltage per lamp.',
+  'elec.a3.U':'Voltage U (V)','elec.a3.R1':'Resistance R₁ (Ω)','elec.a3.R2':'Resistance R₂ (Ω)',
+  'elec.a3.lvSer':'Series: R_total','elec.a3.lvSerI':'Series: current','elec.a3.lvPar':'Parallel: R_total','elec.a3.lvParI':'Parallel: total current',
+  'elec.a1.pump':'Pump = battery','elec.a1.narrow':'Bottleneck = resistance','elec.a1.flow':'Flow = current',
+  'elec.g5.title':'🔥 Power, Energy & Electricity Costs',
+  'elec.g5.t':'Power P (watt, W)',
+  'elec.g5.d':'Power tells how fast energy is converted into light, heat or motion. A 2000 W device "uses" 2000 joules per second – so a heater warms up faster than an LED.',
+  'elec.g5.ex':'Examples: LED lamp ~ 8 W · phone charger ~ 10 W · hair dryer ~ 2000 W · kettle ~ 2200 W.',
+  'elec.g5.e.t':'Energy E (Wh / kWh)',
+  'elec.g5.e.d':'Energy is power times the time the device runs. Meters bill in kilowatt-hours (kWh) – exactly how electricity costs arise. Rule of thumb: E [kWh] = P [kW] · t [h].',
+  'elec.g5.e.cost':'Example: hair dryer 2000 W for 0.5 h = 1 kWh. At 0.35 €/kWh that costs 35 cents – boiling water "at once" 2.5 h ≈ 1.75 €.',
+  'elec.a4.title':'Cost Calculator (LED vs. incandescent)',
+  'elec.a4.dev':'Device','elec.a4.hours':'Operating hours per day (h)','elec.a4.price':'Electricity price (€/kWh)',
+  'elec.a4.lvP':'Power P','elec.a4.lvE':'Energy per day','elec.a4.lvY':'Energy per year','elec.a4.lvCost':'Cost per year',
+  'elec.a4.hint':'Compare LED and incandescent: same brightness, but the LED needs only a fraction of the power – and saves real money over a year.',
+  'elec.qc.title':'✅ Quick Check Quiz',
+  'elec.qc.lead':'8 short true/false questions about the basics. Answer, and the explanation appears immediately.',
+  'elec.qc.reset':'↻ Reset quiz',
+  'elec.qc.right':'✓ Correct!','elec.qc.wrong':'✗ Wrong!','elec.qc.score':'Result: {n} / 8 correct',
+  'elec.sp.h2':'./electricity --games',
+  'elec.sp.lead':'Two mini-games to play along: find the fault in the circuit and match quantities, units and devices correctly. Highscores are stored locally.',
+  'elec.sp1.title':'🔧 Circuit Rescue (Troubleshooting)',
+  'elec.sp1.lead':'A fault stops the current. Study the circuit diagram and click the right cause – then you see the repair directly in the picture.',
+  'elec.sp1.cap':'Click the cause – the repair appears directly in the circuit diagram.',
+  'elec.sp1.new':'🎲 New problem','elec.sp1.score':'Score:','elec.sp1.high':'Best:',
+  'elec.sp1.ok':'✓ Correct! The fault is fixed.','elec.sp1.no':'✗ That is not the cause. Try again!',
+  'elec.sp2.title':'🃏 Resistance & Device Match',
+  'elec.sp2.lead':'Match each quantity to its unit symbol, each unit to its formula symbol and each device to its power. Click two cards in a row – on a hit they disappear.',
+  'elec.tr.h2':'./electricity --trainer',
+  'elec.tr.lead':'Five adaptive levels from basic terms to everyday word problems. Every task has three hint levels and a cheat sheet. Teacher mode generates a printable worksheet with solution sheet.',
+  'elec.tr.check':'✓ Check','elec.tr.skip':'↷ Next','elec.tr.hint1':'💡 Hint 1','elec.tr.hint2':'💡 Hint 2','elec.tr.hint3':'💡 Hint 3',
+  'elec.tr.cheat':'📋 Cheat sheet (formulas & units)',
+  'elec.tr.fbOk':'✓ Correct! Keep it up.','elec.tr.fbNo':'✗ Wrong. The correct solution is below.',
+  'elec.tr.ans':'Solution:','elec.tr.unit':'Unit',
+  'elec.tr.lvl1':'Level 1 · Terms & Units','elec.tr.lvl2':'Level 2 · Ohm\'s Law','elec.tr.lvl3':'Level 3 · Power & Energy',
+  'elec.tr.lvl4':'Level 4 · Series & Parallel','elec.tr.lvl5':'Level 5 · Everyday tasks',  'elec.tr.q1a':'How many amperes are 250 mA?','elec.tr.q1b':'How many ohms are 4.7 kΩ?','elec.tr.q1c':'How many watts are 2.5 kW?','elec.tr.q1d':'How many mA are 0.35 A?',
+  'elec.tr.q2a':'A 20 Ω resistor is connected to 120 V. How large is the current (A)?',
+  'elec.tr.q2b':'0.02 A flow through an LED at 3 V. How large is its resistance (Ω)?',
+  'elec.tr.q2c':'A hair dryer with 20 Ω resistance is operated at 230 V. How large is the current (A)?',
+  'elec.tr.q3a':'A 60 W lamp is connected to 230 V. How large is the current (A)?',
+  'elec.tr.q3b':'A 2000 W heater runs for 1.5 h. How much energy does it use (Wh)?',
+  'elec.tr.q3c':'A 1000 W hair dryer runs for 0.5 h. How much energy in kWh?',
+  'elec.tr.q4a':'Two resistors (100 Ω and 300 Ω) in series. How large is R_total (Ω)?',
+  'elec.tr.q4b':'Two equal resistors (200 Ω each) in parallel. How large is R_total (Ω)?',
+  'elec.tr.q5a':'A 2000 W hair dryer should run on a 10 A fuse (230 V). Is that OK? Answer "yes" or "no".',
+  'elec.tr.q5b':'An LED (8 W) and an incandescent lamp (60 W) each shine 5 h per day. How many watts does the LED save per day compared to the lamp?',
+  'elec.tr.q5c':'An e-bike battery holds 500 Wh. How long does a 100 W charger take to charge it? (hours)',
+  'elec.lm.title':'🧑‍🏫 Teacher Mode: Worksheet',
+  'elec.lm.lead':'Creates a printable black-and-white worksheet: tasks on page 1, solution sheet on page 2.',
+  'elec.lm.levels':'Levels:','elec.lm.count':'Number of tasks:','elec.lm.make':'🖨 Create & print sheet',
+  'elec.lm.nameph':'Name / class / date',
+  'elec.in.h2':'./electricity --info',
+  'elec.in.lead':'Everything important about the Electricity Trainer: structure, controls, data & license.',
+  'elec.sp2.new':'🎲 New game','elec.sp2.score':'Score:','elec.sp2.high':'Best:',
+  'elec.sp2.win':'🎉 All pairs found!','elec.sp2.done':'✅ All pairs found!','elec.sp2.left':'{n} pairs left',
+  'elec.a1.cap':'Water drops = charge carriers · Pump = battery (U) · Bottleneck = resistance (R)',
+  'elec.a1.U':'Voltage U (V)','elec.a1.R':'Resistance R (Ω)',
+  'elec.a1.lvU':'Voltage U','elec.a1.lvR':'Resistance R','elec.a1.lvI':'Current I = U / R',
+  'elec.a1.hint':'Tip: increase U – the drops get faster. Increase R – they get slower. At U = 0 everything rests (I = 0).',
+  'elec.app.sub':'Electricity · DMK/DPK · Offline · v1.0',
+  'badges.title':'🏅 Badges','lm.name':'Name & date',
+  'lang.installed':'✓ Language installed','lang.invalid':'✗ Invalid language file',
+  'elec.in.modules':'📚 Modules',
+  'elec.in.howTitle':'🕹 Controls',
+  'elec.in.how.1':'Pick a level on the start page (or "Auto" for adaptive) and start.',
+  'elec.in.how.2':'Hints first show the strategy, then the way to the solution.',
+  'elec.in.how.3':'Cheat sheet and teacher mode are on the trainer page.',
+  'elec.in.how.4':'Language and sound are switched in the menu – also offline.',
+  'elec.in.privTitle':'🔒 Privacy & Offline',
+  'elec.in.privD':'This module works fully offline: it loads no external resources and transfers no data. Progress, highscores and settings are stored exclusively locally in your browser (localStorage). Use the export on the start page to save them as a file; "Reset" deletes them again.',
+  'elec.in.credTitle':'📚 Sources & License',
+  'elec.in.credD':'The content follows secondary-school physics curricula (DMK/DPK). Formulas and units follow international conventions (SI). This module is part of the Physics-Lab set and may be freely used for teaching.',  'elec.qc.s1':'A battery creates voltage – a "pressure" that drives charges around the loop.',
+  'elec.qc.s2':'Current measures how many charges flow through a conductor per second.',
+  'elec.qc.s3':'The unit of resistance is the ampere (A).',
+  'elec.qc.s4':'With an open switch no current flows – the lamp does not light.',
+  'elec.qc.s5':'Ohm\'s law: I = U / R.',
+  'elec.qc.s6':'In a series connection the resistances add up: R_total = R₁ + R₂.',
+  'elec.qc.s7':'In a parallel connection the total resistance is larger than each individual resistance.',
+  'elec.qc.s8':'1 kWh = 1000 Wh.',
+  'elec.qc.e1':'Correct: the battery is the pump of the water loop – it creates the pressure (voltage).',
+  'elec.qc.e2':'Correct: I = Q / t – for example 6 C in 2 s is 3 A.',
+  'elec.qc.e3':'Wrong: the unit of resistance is the ohm (Ω). Ampere (A) measures current.',
+  'elec.qc.e4':'Correct: an open loop interrupts the flow – I = 0.',
+  'elec.qc.e5':'Correct: know two quantities, calculate the third with the magic triangle.',
+  'elec.qc.e6':'Correct: one path, several consumers – the resistances add up.',
+  'elec.qc.e7':'Wrong: in parallel the total resistance becomes smaller (1/R_total = 1/R₁ + 1/R₂), the total current larger.',
+  'elec.qc.e8':'Correct: kilo = 1000, so 1 kWh = 1000 Wh.',
+  'elec.sp1.o1':'The switch is open',
+  'elec.sp1.o2':'The battery is dead',
+  'elec.sp1.o3':'The bulb is defective',
+  'elec.sp1.o4':'The wire is broken',
+  'elec.sp1.o5':'There is a short circuit',
+  'elec.sp1.f1':'✓ Switch closed – the loop is complete again.',
+  'elec.sp1.f2':'✓ New battery inserted – voltage is back.',
+  'elec.sp1.f3':'✓ New bulb inserted – current flows again.',
+  'elec.sp1.f4':'✓ Wire repaired – the loop is closed.',
+  'elec.sp1.f5':'✓ Short circuit removed – current flows through the lamp.',
+  'elec.sp1.st1':'Fault: switch open – no current (I = 0)',
+  'elec.sp1.st2':'Fault: battery dead – no voltage (U = 0)',
+  'elec.sp1.st3':'Fault: bulb defective – no flow (I = 0)',
+  'elec.sp1.st4':'Fault: wire broken – open loop',
+  'elec.sp1.st5':'Fault: short circuit – current takes the wrong path',
+  'elec.a4.devLed':'LED lamp (8 W)','elec.a4.devGlue':'Incandescent lamp (60 W)','elec.a4.devFoehn':'Hair dryer (2000 W)','elec.a4.devKocher':'Kettle (2200 W)',
+  'elec.tr.h1':'Strategy: first convert all values to base units (mA → A, kΩ → Ω, kW → W).',
+  'elec.tr.h2':'Calculation: insert the converted values into the matching formula and solve.',
+  'elec.tr.h3':'Check: is the result in a sensible order of magnitude? Common mistakes: decimal point swapped, factor 1000 forgotten.',
+  'elec.tr.meta':'Level {l} · Task {n}',
+  'elec.tr.done':'🎉 Done! All tasks of this level solved.',
+  'elec.tr.streakUp':'⬆ Level up!',
+  'elec.tr.streakDown':'⬇ Level down – keep practising!',
+  'elec.tr.adaptiveOn':'Auto mode: level adapts (5x correct ↑ · 3x wrong ↓)',
+  'elec.tr.adaptiveOff':'Manual mode: level {l}',
+  'elec.lm.page1':'Tasks – page 1','elec.lm.page2':'Solutions – page 2',
+  'elec.lm.ok':'✓ Sheet created – now print!',
+  'elec.lm.err':'✗ Please select levels first.',
+  'elec.mem.pair':'Pair {n} / {m} found',
+  'elec.mem.win':'🎉 You won! All {m} pairs found.',
+  'elec.mem.left':'{n} pairs left',
+  'elec.mod.elec':'Electricity – this module','elec.mod.si':'SI Units','elec.mod.kin':'Kinematics','elec.mod.dyn':'Dynamics & Forces',
+  'qc.true':'✓ True','qc.false':'✗ False','qc.pass':'✓ Passed! You can train now.','qc.fail':'✗ Not passed yet (≥6 of 8). Review the basics!','fb.nohint':'No hints left.',
+  'lm.solutions':'Solutions','lm.level':'Level','lm.date':'Date','app.title':'Electricity',
+  'elec.tr.auto':'Auto','elec.tr.autoSub':'adaptive','elec.tr.resetq':'Really delete all progress?',
+  'elec.b1.n':'First Steps','elec.b1.d':'Solve the first task',
+  'elec.b2.n':'Streak','elec.b2.d':'5 correct in a row',
+  'elec.b3.n':'Diligent','elec.b3.d':'50 tasks solved',
+  'elec.b4.n':'Advanced','elec.b4.d':'5 tasks at level 3+',
+  'elec.b5.n':'Electricity Champion','elec.b5.d':'Level 5 reached',
+  'elec.b6.n':'Quick Check','elec.b6.d':'Quick check passed (≥6/8)',
+  'elec.b7.n':'Multilingual','elec.b7.d':'Trained in 2+ languages'
+ }
+};/* ---------- Externe Sprachpakete ---------- */
+const EXTERNAL_LANGS=JSON.parse(localStorage.getItem('physicsLabExternalLangs')||'{}');
+const LANG_PREFIX='physlab';
+const PRESET_LANGS=LANGS.map(l=>({code:l.code,name:l.name,flag:l.flag,builtin:(l.code==='de'||l.code==='en'),file:(l.code==='de'||l.code==='en')?null:('./lang/'+LANG_PREFIX+'-'+l.code+'.json')}));
+const LBL={uk:'УКР',pt:'PT',ja:'日本語'};
+function renderLangButtons(){const box=$('langToggle');if(!box)return;box.innerHTML='';const extra=Object.keys(EXTERNAL_LANGS).filter(c=>!PRESET_LANGS.some(p=>p.code===c)).map(c=>({code:c,name:(EXTERNAL_LANGS[c]&&(EXTERNAL_LANGS[c].name||EXTERNAL_LANGS[c]._name))||c.toUpperCase()}));PRESET_LANGS.concat(extra).forEach(p=>{const b=document.createElement('button');b.type='button';b.dataset.lang=p.code;const txt=p.label||LBL[p.code]||p.code.toUpperCase();b.innerHTML=(p.flag?'<span class="lflag" aria-hidden="true">'+p.flag+'</span>':'')+'<span>'+txt+'</span>';b.title=p.name;if(p.code===LANG)b.classList.add('active');b.addEventListener('click',()=>pickLang(p.code));box.appendChild(b)})}
+async function pickLang(code){if(code==='de'||code==='en'||EXTERNAL_LANGS[code]){applyLang(code);return}const p=PRESET_LANGS.find(x=>x.code===code);if(!p||!p.file)return;try{const res=await fetch(p.file);if(!res.ok)throw 0;const pack=await res.json();if(!pack.code||!pack.name||typeof pack.messages!=='object')throw 0;EXTERNAL_LANGS[pack.code]=pack;try{localStorage.setItem('physicsLabExternalLangs',JSON.stringify(EXTERNAL_LANGS))}catch(e){}refreshLangOptions();applyLang(pack.code);langStatus(t('lang.installed'),'ok')}catch(e){langStatus(t('lang.invalid'),'err')}}
+const URL_LANG=new URLSearchParams(location.search).get('lang');
+let LANG=URL_LANG||localStorage.getItem('physicsLabLang');
+if(LANG!=='de'&&LANG!=='en'&&!EXTERNAL_LANGS[LANG])LANG='de';
+function t(key){return (I18N[LANG]&&I18N[LANG][key])||(EXTERNAL_LANGS[LANG]&&EXTERNAL_LANGS[LANG].messages&&EXTERNAL_LANGS[LANG].messages[key])||I18N.de[key]||key}
+function syncNavLinks(){document.querySelectorAll('a[href$=".html"], a[href*=".html?"]').forEach(a=>{const raw=a.getAttribute('href');if(!raw||/^(https?:|mailto:|#)/i.test(raw))return;const url=new URL(raw,location.href);url.searchParams.set('lang',LANG);a.setAttribute('href',url.pathname.split('/').pop()+url.search+url.hash)})}function applyLang(l){
+  LANG=(l==='de'||l==='en'||EXTERNAL_LANGS[l])?l:'de';
+  try{localStorage.setItem('physicsLabLang',LANG)}catch(e){}
+  usedLangsAdd(LANG);
+  document.documentElement.lang=LANG;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.dataset.i18n;const s=(I18N[LANG]&&I18N[LANG][k])||(EXTERNAL_LANGS[LANG]&&EXTERNAL_LANGS[LANG].messages&&EXTERNAL_LANGS[LANG].messages[k]);if(s)el.innerHTML=s});
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>{const k=el.dataset.i18nPh;const s=(I18N[LANG]&&I18N[LANG][k])||(EXTERNAL_LANGS[LANG]&&EXTERNAL_LANGS[LANG].messages&&EXTERNAL_LANGS[LANG].messages[k]);if(s)el.placeholder=s});
+  renderAll();
+  renderLangButtons();
+  renderStart();
+  syncNavLinks();
+}
+function refreshLangOptions(){const sel=$('langSelect');if(!sel)return;sel.innerHTML='';const mk=(code,label)=>{const o=document.createElement('option');o.value=code;o.textContent=label;sel.appendChild(o)};LANGS.forEach(l=>mk(l.code,l.name));Object.keys(EXTERNAL_LANGS).forEach(c=>{if(!LANGS.some(l=>l.code===c))mk(c,EXTERNAL_LANGS[c].name||c)});sel.value=LANG}
+function downloadJSON(obj,name){const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},100)}
+function langStatus(msg,kind){let p=$('langStatus');if(!p){p=document.createElement('p');p.id='langStatus';p.style.marginTop='8px';p.style.fontSize='12px';const panel=document.querySelector('.lang-panel');if(panel)panel.appendChild(p)}p.textContent=msg;p.style.color=kind==='err'?'var(--red)':'var(--green2)';setTimeout(()=>{if(p.textContent===msg)p.textContent=''},5000)}
+const USED_LANGS_KEY='physicsLabUsedLangs';
+function usedLangsGet(){let a=null;try{a=JSON.parse(localStorage.getItem(USED_LANGS_KEY)||'null')}catch(e){}return Array.isArray(a)?a.filter(x=>typeof x==='string'&&x):[]}
+function usedLangsAdd(code){if(!code)return;const a=usedLangsGet();if(a.indexOf(code)<0){a.push(code);try{localStorage.setItem(USED_LANGS_KEY,JSON.stringify(a))}catch(e){}}}
+/* ---------- Sound ---------- */
+let SOUND_ON=localStorage.getItem('physicsLabSound')!=='off';
+let audioCtx=null;
+function playSound(ok){
+  if(!SOUND_ON)return;
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    const t0=audioCtx.currentTime;
+    const notes=ok?[523.25,659.25,783.99]:[392,311.13];
+    notes.forEach((f,i)=>{
+      const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+      o.type=ok?'sine':'triangle';o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,t0+i*0.09);
+      g.gain.exponentialRampToValueAtTime(0.18,t0+i*0.09+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,t0+i*0.09+0.16);
+      o.connect(g);g.connect(audioCtx.destination);
+      o.start(t0+i*0.09);o.stop(t0+i*0.09+0.18);
+    });
+  }catch(e){}
+}
+function renderSoundBtns(){const on=$('btnSndOn'),off=$('btnSndOff');if(!on||!off)return;on.classList.toggle('on',SOUND_ON);off.classList.toggle('on',!SOUND_ON)}
+$('btnSndOn').addEventListener('click',()=>{SOUND_ON=true;localStorage.setItem('physicsLabSound','on');renderSoundBtns();playSound(true)});
+$('btnSndOff').addEventListener('click',()=>{SOUND_ON=false;localStorage.setItem('physicsLabSound','off');renderSoundBtns()});
+/* ---------- Seiten-Navigation ---------- */
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const sec=$('page-'+name);if(sec)sec.classList.add('active');
+  document.querySelectorAll('#sidebar .nav-link[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
+  if(window.innerWidth<=820)$('sidebar').classList.add('hidden');
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+$('hamburger').addEventListener('click',()=>$('sidebar').classList.toggle('hidden'));/* ---------- Trainer-Store (elektrizitaetTrainerV1) ---------- */
+const DEF_TR={total:0,ok:0,best:0,streak:0,miss:0,level:1,hi3:0,hint3:0,qcPass:false,rescHigh:0,memHigh:0};
+function loadTrainer(){let s=null;try{s=JSON.parse(localStorage.getItem(STORE_KEY)||'null')}catch(e){}const o=Object.assign({},DEF_TR);if(s&&typeof s==='object')for(const k in DEF_TR)if(typeof s[k]==='number')o[k]=s[k];o.qcPass=!!(s&&s.qcPass);return o}
+function saveTrainer(){try{localStorage.setItem(STORE_KEY,JSON.stringify(TR))}catch(e){}}
+let TR=loadTrainer();
+let SEL_LEVEL=parseInt(localStorage.getItem('elekTrainerLevel')||'0',10);if(!(SEL_LEVEL>=1&&SEL_LEVEL<=5))SEL_LEVEL=0;
+function effLevel(){return SEL_LEVEL||TR.level}
+function fmtNum(x,d){d=(d===undefined)?2:d;const n=Number(x);if(!isFinite(n))return '–';return n.toLocaleString(LANG==='de'?'de-DE':LANG,{maximumFractionDigits:d,minimumFractionDigits:0})}
+/* ---------- Start-Dashboard ---------- */
+const BADGES=[
+  {id:'b1',icon:'🔌',n:'elec.b1.n',d:'elec.b1.d',on:s=>s.total>=1},
+  {id:'b2',icon:'🔥',n:'elec.b2.n',d:'elec.b2.d',on:s=>s.streak>=5||s.best>=5},
+  {id:'b3',icon:'⚡',n:'elec.b3.n',d:'elec.b3.d',on:s=>s.total>=50},
+  {id:'b4',icon:'🧠',n:'elec.b4.n',d:'elec.b4.d',on:s=>s.hi3>=5},
+  {id:'b5',icon:'🏆',n:'elec.b5.n',d:'elec.b5.d',on:s=>s.level>=5},
+  {id:'b6',icon:'✅',n:'elec.b6.n',d:'elec.b6.d',on:s=>s.qcPass},
+  {id:'b7',icon:'🌍',n:'elec.b7.n',d:'elec.b7.d',on:()=>usedLangsGet().length>=2}
+];
+function renderStart(){
+  const acc=TR.total?Math.round(100*TR.ok/TR.total):0;
+  $('stSolved').textContent=TR.total;
+  $('stAcc').textContent=acc+'%';
+  $('stStreak').textContent=TR.streak;
+  $('stBest').textContent=TR.best;
+  $('stLevel').textContent=TR.level;
+  $('stHints').textContent=TR.hint3||0;
+  $('stLevelBar').style.width=Math.min(100,TR.level*20)+'%';
+  const grid=$('badgeGrid');if(grid){grid.innerHTML='';BADGES.forEach(b=>{const d=document.createElement('div');d.className='badge'+(b.on(TR)?' on':'');d.innerHTML='<div class="bi">'+b.icon+'</div><div class="bn">'+t(b.n)+'</div><div class="bd">'+t(b.d)+'</div>';grid.appendChild(d)})}
+  renderLevelChips();
+}
+function renderLevelChips(){
+  const box=$('levelChips');if(!box)return;box.innerHTML='';
+  const mk=(val,label,sub)=>{const c=document.createElement('button');c.type='button';c.className='chip'+(SEL_LEVEL===val?' on':'');c.innerHTML='<span>'+label+'</span><span class="cl">'+sub+'</span>';c.addEventListener('click',()=>{SEL_LEVEL=val;localStorage.setItem('elekTrainerLevel',String(val));renderLevelChips();renderTrChips();if(CUR)newTask();});box.appendChild(c)};
+  mk(0,t('elec.tr.auto'),t('elec.tr.autoSub'));
+  for(let i=1;i<=5;i++)mk(i,t('elec.tr.lvl'+i),'');
+}
+function renderTrChips(){
+  const box=$('trLevelChips');if(!box)return;box.innerHTML='';
+  const mk=(val,label)=>{const c=document.createElement('button');c.type='button';c.className='chip'+(SEL_LEVEL===val?' on':'');c.textContent=label;c.addEventListener('click',()=>{SEL_LEVEL=val;localStorage.setItem('elekTrainerLevel',String(val));renderLevelChips();renderTrChips();newTask();});box.appendChild(c)};
+  mk(0,t('elec.tr.auto'));
+  for(let i=1;i<=5;i++)mk(i,t('elec.tr.lvl'+i));
+  const cl=$('trCurLevel');if(cl)cl.textContent=t('elec.tr.lvl'+effLevel());
+}
+$('btnStart').addEventListener('click',()=>{showPage('trainer');newTask()});
+$('btnExportProg').addEventListener('click',()=>downloadJSON({module:'elektrizitaet',version:1,lang:LANG,stats:TR,date:new Date().toISOString()},'physik-fortschritt-elektrizitaet.json'));
+$('btnResetProg').addEventListener('click',()=>{if(!confirm(t('elec.tr.resetq')))return;TR=Object.assign({},DEF_TR);saveTrainer();renderStart();renderQC();});
+function syncAdaptive(){const a=!!($('ckAdaptive')&&$('ckAdaptive').checked);if($('ckAdaptiveTr'))$('ckAdaptiveTr').checked=a;if($('ckAdaptive'))$('ckAdaptive').checked=a;}
+$('ckAdaptive').addEventListener('change',syncAdaptive);
+$('ckAdaptiveTr').addEventListener('change',syncAdaptive);/* ---------- Animationen (eine gemeinsame rAF-Schleife) ---------- */
+const AN={t:0,last:0};
+function svgPath(id){const s=$$(id)[0];return s?s:null}
+const waterPath=svgPath('#svgWater path');
+const circPath=svgPath('#svgCircuit path');
+const serPath=svgPath('#svgSeries path');
+const parPath=svgPath('#svgParallel path');
+const rescPath=svgPath('#svgResc path');
+function makeDots(g,n,r,color){const arr=[];for(let i=0;i<n;i++){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('r',r);c.setAttribute('fill',color);g.appendChild(c);arr.push(c)}return arr}
+const waterDots=makeDots($('waterG'),16,5,'var(--cyan)');
+const circDots=makeDots($('circG'),12,4,'var(--amber)');
+const serDots=makeDots($('serG'),8,4,'var(--amber)');
+const parDots1=makeDots($('parG'),6,4,'var(--amber)');
+const parDots2=makeDots($('parG2'),6,4,'var(--teal)');
+const rescDots=makeDots($('rescG'),10,4,'var(--amber)');
+function placeDots(dots,path,offset,speed){
+  if(!path)return;const L=path.getTotalLength();
+  dots.forEach((c,i)=>{const d=((i/dots.length)*L+offset)%L;const p=path.getPointAtLength(d);c.setAttribute('cx',p.x);c.setAttribute('cy',p.y)});
+}
+/* Wasser-Analogie */
+let waterOff=0,pumpAng=0;
+function waterUpdate(){
+  const U=parseFloat($('slU').value),R=parseFloat($('slR').value);
+  const I=R>0?U/R:0;
+  $('lvU').textContent=fmtNum(U,1)+' V';
+  $('lvR').textContent=fmtNum(R,0)+' Ω';
+  $('lvI').textContent=fmtNum(I,2)+' A';
+  return I;
+}
+$('slU').addEventListener('input',waterUpdate);
+$('slR').addEventListener('input',waterUpdate);
+/* Ohm-Dreieck */
+function setTri(v){
+  ['U','R','I'].forEach(k=>{
+    $('fx'+k).classList.toggle('on',k===v);
+    const g=$('tri'+k);if(g)g.setAttribute('opacity',k===v?'1':'0.55');
+  });
+  $('triHint').textContent=v==='U'?t('elec.g2.hintU'):v==='R'?t('elec.g2.hintR'):t('elec.g2.hintI');
+}
+$$('[data-tri]').forEach(g=>g.addEventListener('click',()=>setTri(g.dataset.tri)));
+$('fxU').addEventListener('click',()=>setTri('U'));
+$('fxI').addEventListener('click',()=>setTri('I'));
+$('fxR').addEventListener('click',()=>setTri('R'));
+/* Schaltkreis */
+let CIRC_CLOSED=false;
+function setSwitch(on){
+  CIRC_CLOSED=on;
+  const lev=$('swLever');if(lev){lev.setAttribute('x2',on?'355':'352');lev.setAttribute('y2',on?'60':'42')}
+  const glow=$('lampGlow');if(glow)glow.setAttribute('opacity',on?'0.9':'0');
+  const fil=$('lampFil');if(fil)fil.setAttribute('stroke',on?'var(--gold)':'var(--dim)');
+  $('circState').textContent=on?t('elec.g3.stateOn'):t('elec.g3.stateOff');
+  $('circState').style.color=on?'var(--green2)':'var(--red)';
+  $('circStateTxt').textContent=$('circState').textContent;
+  $('btnSwToggle').textContent=t('elec.g3.swBtn');
+}
+$('swGroup').addEventListener('click',()=>setSwitch(!CIRC_CLOSED));
+$('swGroup').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setSwitch(!CIRC_CLOSED)}});
+$('btnSwToggle').addEventListener('click',()=>setSwitch(!CIRC_CLOSED));/* ---------- Serien & Parallel ---------- */
+function serParUpdate(){
+  const U=parseFloat($('slSU').value),R1=parseFloat($('slSR1').value),R2=parseFloat($('slSR2').value);
+  const Rser=R1+R2,Iser=U/Rser;
+  const Rpar=(R1*R2)/(R1+R2),Ipar=U/Rpar;
+  $('serRes').textContent='R_ges = '+fmtNum(Rser,0)+' Ω · I = '+fmtNum(Iser,2)+' A';
+  $('parRes').textContent='R_ges = '+fmtNum(Rpar,0)+' Ω · I = '+fmtNum(Ipar,2)+' A';
+  $('lvSerR').textContent=fmtNum(Rser,0)+' Ω';
+  $('lvSerI').textContent=fmtNum(Iser,2)+' A';
+  $('lvParR').textContent=fmtNum(Rpar,0)+' Ω';
+  $('lvParI').textContent=fmtNum(Ipar,2)+' A';
+  const bSer=Math.min(1,Iser/0.12),bPar=Math.min(1,(U/R1)/0.12);
+  ['serGlow1','serGlow2'].forEach(id=>$(id).setAttribute('opacity',(bSer*0.9).toFixed(2)));
+  $('parGlow1').setAttribute('opacity',(Math.min(1,(U/R1)/0.12)*0.9).toFixed(2));
+  $('parGlow2').setAttribute('opacity',(Math.min(1,(U/R2)/0.12)*0.9).toFixed(2));
+  return {Iser,Ipar,U,R1,R2};
+}
+['slSU','slSR1','slSR2'].forEach(id=>$(id).addEventListener('input',serParUpdate));
+/* ---------- Stromkosten-Rechner ---------- */
+const DEVS={led:8,glue:60,foehn:2000,kocher:2200};
+function devUpdate(){
+  const P=DEVS[$('selDev').value]||8;
+  const h=Math.max(0,parseFloat($('inHours').value)||0);
+  const price=Math.max(0,parseFloat($('inPrice').value)||0);
+  const Ed=P*h;            // Wh pro Tag
+  const Ey=Ed*365/1000;   // kWh pro Jahr
+  const cost=Ey*price;
+  $('lvDevP').textContent=fmtNum(P,0)+' W';
+  $('lvDevE').textContent=(Ed<1000?fmtNum(Ed,0)+' Wh':fmtNum(Ed/1000,2)+' kWh');
+  $('lvDevEy').textContent=fmtNum(Ey,1)+' kWh';
+  $('lvDevCost').textContent=fmtNum(cost,2)+' €';
+}
+['selDev','inHours','inPrice'].forEach(id=>$(id).addEventListener('input',devUpdate));
+/* ---------- Schnellcheck ---------- */
+const QC_ANS=[true,true,false,true,true,true,false,true];
+const QC_STATE=new Array(8).fill(null);
+function renderQC(){
+  const list=$('qcList');if(!list)return;list.innerHTML='';
+  QC_ANS.forEach((ans,i)=>{
+    const item=document.createElement('div');
+    item.className='qc-item'+(QC_STATE[i]!==null?' done':'')+(QC_STATE[i]===null?'':(QC_STATE[i]===ans?' right':' wrong'));
+    const q=document.createElement('div');q.className='q';q.innerHTML='<b>'+(i+1)+'.</b> '+t('elec.qc.s'+(i+1));
+    const row=document.createElement('div');row.className='row';
+    [true,false].forEach(v=>{
+      const b=document.createElement('button');b.type='button';b.className='btn small';
+      b.textContent=v?t('qc.true'):t('qc.false');
+      if(QC_STATE[i]!==null)b.disabled=true;
+      b.addEventListener('click',()=>{if(QC_STATE[i]!==null)return;QC_STATE[i]=v;playSound(v===ans);renderQC();updateQcScore()});
+      row.appendChild(b);
+    });
+    const fb=document.createElement('div');fb.className='fb';fb.textContent=t('elec.qc.e'+(i+1));
+    item.appendChild(q);item.appendChild(row);item.appendChild(fb);list.appendChild(item);
+  });
+  updateQcScore();
+}
+function qcDone(){return QC_STATE.filter(x=>x!==null).length}
+function qcRight(){let n=0;QC_ANS.forEach((a,i)=>{if(QC_STATE[i]===a)n++});return n}
+function updateQcScore(){
+  const el=$('qcScore');if(!el)return;
+  const n=qcRight(),d=qcDone();
+  el.textContent=d?t('elec.qc.score').replace('{n}',n):'';
+  if(d===8){
+    const pass=n>=6;
+    el.innerHTML+='<br>'+(pass?t('qc.pass'):t('qc.fail'));
+    if(pass&&!TR.qcPass){TR.qcPass=true;saveTrainer();renderStart()}
+  }
+}
+$('btnQcReset').addEventListener('click',()=>{for(let i=0;i<8;i++)QC_STATE[i]=null;renderQC()});/* ---------- Spiel 1: Schaltkreis-Retter ---------- */
+const RESC_FAULTS=[
+  {opt:0,apply:()=>{const l=$('rescSwLever');l.setAttribute('x2','352');l.setAttribute('y2','42')},fix:()=>{const l=$('rescSwLever');l.setAttribute('x2','355');l.setAttribute('y2','60')}},
+  {opt:1,apply:()=>{$('rescBatG').setAttribute('opacity','0.25')},fix:()=>{$('rescBatG').setAttribute('opacity','1')}},
+  {opt:2,apply:()=>{$('rescFil').setAttribute('stroke','var(--red)');$('rescFil').setAttribute('stroke-dasharray','4 3')},fix:()=>{$('rescFil').setAttribute('stroke','var(--dim)');$('rescFil').removeAttribute('stroke-dasharray')}},
+  {opt:3,apply:()=>{$('rescCut').style.display='block'},fix:()=>{$('rescCut').style.display='none'}},
+  {opt:4,apply:()=>{$('rescShort').style.display='block'},fix:()=>{$('rescShort').style.display='none'}}
+];
+let RESC={idx:-1,fixed:false,off:0,score:0};
+function rescRenderOpts(){
+  const box=$('rescOpts');box.innerHTML='';
+  for(let i=0;i<5;i++){
+    const b=document.createElement('button');b.type='button';b.className='btn small';
+    b.textContent=t('elec.sp1.o'+(i+1));
+    b.addEventListener('click',()=>rescAnswer(i));
+    box.appendChild(b);
+  }
+}
+function rescNew(){
+  RESC.idx=ri(0,4);RESC.fixed=false;
+  RESC_FAULTS.forEach(f=>f.apply());
+  $('rescGlow').setAttribute('opacity','0');
+  $('rescFil').setAttribute('stroke','var(--dim)');
+  $('rescState').textContent=t('elec.sp1.st'+(RESC.idx+1));
+  $('rescFb').textContent='';$('rescFb').className='feedback';
+  $('rescScore').textContent=String(RESC.score);
+  rescRenderOpts();
+}
+function rescAnswer(i){
+  if(RESC.fixed)return;
+  const fb=$('rescFb');
+  if(i===RESC_FAULTS[RESC.idx].opt){
+    RESC.fixed=true;
+    RESC.score++;
+    RESC_FAULTS[RESC.idx].fix();
+    $('rescGlow').setAttribute('opacity','0.9');
+    $('rescFil').setAttribute('stroke','var(--gold)');
+    $('rescState').textContent='';
+    fb.textContent=t('elec.sp1.ok')+' '+t('elec.sp1.f'+(RESC.idx+1));
+    fb.className='feedback ok';
+    playSound(true);
+    $('rescScore').textContent=String(RESC.score);
+    const hi=parseInt(localStorage.getItem('elekRescHigh')||'0',10);
+    if(RESC.score>hi){localStorage.setItem('elekRescHigh',String(RESC.score));$('rescHigh').textContent=String(RESC.score)}
+  }else{
+    fb.textContent=t('elec.sp1.no');fb.className='feedback no';
+    playSound(false);
+  }
+}
+$('btnRescNew').addEventListener('click',rescNew);
+/* ---------- Spiel 2: Memory ---------- */
+const MEM_PAIRS=[['U','V'],['I','A'],['R','Ω'],['P','W'],['E','kWh'],['Q','C']];
+let MEM={cards:[],sel:null,found:0,busy:false};
+function memNew(){
+  const cards=[];
+  MEM_PAIRS.forEach((p,i)=>{cards.push({pid:i,txt:p[0]});cards.push({pid:i,txt:p[1]})});
+  for(let i=cards.length-1;i>0;i--){const j=ri(0,i);const tmp=cards[i];cards[i]=cards[j];cards[j]=tmp}
+  MEM={cards,sel:null,found:0,busy:false};
+  const grid=$('memGrid');grid.innerHTML='';
+  cards.forEach((c,i)=>{
+    const d=document.createElement('div');d.className='mem-card';d.textContent=c.txt;d.dataset.i=i;
+    d.addEventListener('click',()=>memClick(i));
+    grid.appendChild(d);
+  });
+  $('memScore').textContent='0';
+  $('memFb').textContent='';$('memFb').className='feedback';
+  memInfo();
+}
+function memLeft(){return MEM_PAIRS.length-MEM.found}
+function memInfo(){
+  const l=memLeft();
+  $('memInfo').textContent=l>0?t('elec.sp2.left').replace('{n}',l):t('elec.sp2.win').replace('{m}',MEM_PAIRS.length);
+}
+function memClick(i){
+  if(MEM.busy)return;
+  const cardsEl=$$('#memGrid .mem-card');
+  const c=MEM.cards[i];
+  if(cardsEl[i].classList.contains('done'))return;
+  if(MEM.sel===null){MEM.sel=i;cardsEl[i].classList.add('sel');return}
+  if(MEM.sel===i){cardsEl[i].classList.remove('sel');MEM.sel=null;return}
+  const j=MEM.sel;MEM.sel=null;
+  const a=MEM.cards[j],b=c;
+  cardsEl[i].classList.add('sel');
+  if(a.pid===b.pid){
+    MEM.busy=true;
+    setTimeout(()=>{
+      cardsEl[j].classList.remove('sel');cardsEl[i].classList.remove('sel');
+      cardsEl[j].classList.add('done');cardsEl[i].classList.add('done');
+      MEM.found++;playSound(true);memInfo();
+      const sc=parseInt($('memScore').textContent,10)||0;
+      $('memScore').textContent=String(MEM.found);
+      const hi=parseInt(localStorage.getItem('elekMemHigh')||'0',10);
+      if(MEM.found>hi)localStorage.setItem('elekMemHigh',String(MEM.found));
+      $('memHigh').textContent=localStorage.getItem('elekMemHigh');
+      if(memLeft()===0){
+        $('memFb').textContent=t('elec.sp2.win').replace('{m}',MEM_PAIRS.length);
+        $('memFb').className='feedback ok';
+        if(MEM.found>(TR.memHigh||0)){TR.memHigh=MEM.found;saveTrainer()}
+      }
+      MEM.busy=false;
+    },250);
+  }else{
+    MEM.busy=true;
+    cardsEl[j].classList.add('bad');cardsEl[i].classList.add('bad');
+    playSound(false);
+    setTimeout(()=>{
+      cardsEl[j].classList.remove('sel','bad');cardsEl[i].classList.remove('sel','bad');
+      MEM.busy=false;
+    },550);
+  }
+}
+$('btnMemNew').addEventListener('click',memNew);/* ---------- Trainer: Aufgaben ---------- */
+const TASKS={
+ 1:[{q:'elec.tr.q1a',ans:0.25,tol:0.001,unit:'A'},
+    {q:'elec.tr.q1b',ans:4700,tol:1,unit:'Ω'},
+    {q:'elec.tr.q1c',ans:2500,tol:1,unit:'W'},
+    {q:'elec.tr.q1d',ans:350,tol:1,unit:'mA'}],
+ 2:[{q:'elec.tr.q2a',ans:6,tol:0.05,unit:'A'},
+    {q:'elec.tr.q2b',ans:150,tol:1,unit:'Ω'},
+    {q:'elec.tr.q2c',ans:11.5,tol:0.05,unit:'A'}],
+ 3:[{q:'elec.tr.q3a',ans:0.26,tol:0.005,unit:'A'},
+    {q:'elec.tr.q3b',ans:3000,tol:1,unit:'Wh'},
+    {q:'elec.tr.q3c',ans:0.5,tol:0.01,unit:'kWh'}],
+ 4:[{q:'elec.tr.q4a',ans:400,tol:1,unit:'Ω'},
+    {q:'elec.tr.q4b',ans:100,tol:1,unit:'Ω'}],
+ 5:[{q:'elec.tr.q5a',ans:'ja',bool:true},
+    {q:'elec.tr.q5b',ans:[52,260],tol:1,unit:'W'},
+    {q:'elec.tr.q5c',ans:5,tol:0.05,unit:'h'}]
+};
+let CUR=null,TRPOS={};
+function newTask(){
+  const lv=effLevel();
+  const pool=TASKS[lv]||TASKS[1];
+  TRPOS[lv]=(TRPOS[lv]===undefined?0:TRPOS[lv]);
+  if(TRPOS[lv]>=pool.length){
+    $('taskFb').textContent=t('elec.tr.done');$('taskFb').className='feedback ok';
+    CUR=null;renderTrStatus();return;
+  }
+  CUR=Object.assign({lv,idx:TRPOS[lv]},pool[TRPOS[lv]]);
+  TRPOS[lv]++;
+  $('taskMeta').textContent=t('elec.tr.meta').replace('{l}',lv).replace('{n}',String(CUR.idx+1));
+  $('taskQ').textContent=t(CUR.q);
+  $('taskIn').value='';
+  $('taskFb').textContent='';$('taskFb').className='feedback';
+  const unitSel=$('taskUnit');
+  if(CUR.bool){unitSel.style.display='';unitSel.innerHTML='<option value="">…</option><option value="ja">ja</option><option value="nein">nein</option>'}
+  else{unitSel.style.display='none';unitSel.innerHTML=''}
+  ['hint1','hint2','hint3'].forEach(id=>{const h=$(id);h.classList.remove('show');h.textContent=''});
+  $('btnHint1').disabled=false;$('btnHint2').disabled=false;$('btnHint3').disabled=false;
+  $('taskIn').disabled=false;$('btnCheck').disabled=false;
+  $('taskIn').focus();
+  renderTrStatus();
+}
+function renderTrStatus(){
+  const el=$('trStatus');if(!el)return;
+  const adaptive=$('ckAdaptive')&&$('ckAdaptive').checked;
+  el.textContent=adaptive?t('elec.tr.adaptiveOn'):t('elec.tr.adaptiveOff').replace('{l}',effLevel());
+  const cl=$('trCurLevel');if(cl)cl.textContent=t('elec.tr.lvl'+effLevel());
+}
+function checkAnswer(){
+  if(!CUR)return;
+  const raw=$('taskIn').value.trim();
+  if(!raw)return;
+  const fb=$('taskFb');
+  let ok=false;
+  if(CUR.bool){
+    const yes=['ja','yes','j','si','да','はい','是'];
+    ok=(yes.indexOf(raw.toLowerCase())>=0)===(CUR.ans==='ja');
+  }else{
+    const v=parseFloat(raw.replace(',','.').replace(/[^\d.\-]/g,''));
+    if(isFinite(v)){
+      if(Array.isArray(CUR.ans))ok=CUR.ans.some(a=>Math.abs(v-a)<=(CUR.tol||0.01)*Math.max(1,Math.abs(a)*0.02));
+      else ok=Math.abs(v-CUR.ans)<=(CUR.tol||0.01)*Math.max(1,Math.abs(CUR.ans)*0.02);
+    }
+  }
+  TR.total++;
+  if(ok){
+    TR.ok++;TR.streak++;TR.best=Math.max(TR.best,TR.streak);
+    if(CUR.lv>=3)TR.hi3=(TR.hi3||0)+1;
+    fb.textContent=t('elec.tr.fbOk');fb.className='feedback ok';
+    playSound(true);
+    if($('ckAdaptive').checked){
+      TR.miss=0;
+      if(TR.streak>0&&TR.streak%5===0&&TR.level<5){TR.level++;fb.innerHTML+='<br>'+t('elec.tr.streakUp')}
+    }
+  }else{
+    TR.streak=0;TR.miss++;
+    const sol=CUR.bool?CUR.ans:(Array.isArray(CUR.ans)?CUR.ans.join(' / '):fmtNum(CUR.ans,2)+(CUR.unit?' '+CUR.unit:''));
+    fb.innerHTML=t('elec.tr.fbNo')+'<br>'+t('elec.tr.ans')+' <b>'+sol+'</b>';
+    fb.className='feedback no';
+    playSound(false);
+    if($('ckAdaptive').checked){
+      if(TR.miss>=3&&TR.level>1){TR.level--;TR.miss=0;fb.innerHTML+='<br>'+t('elec.tr.streakDown')}
+    }
+  }
+  saveTrainer();
+  $('taskIn').disabled=true;$('btnCheck').disabled=true;
+  renderStart();
+  setTimeout(()=>{if(CUR)newTask()},1600);
+}
+$('btnCheck').addEventListener('click',checkAnswer);
+$('taskIn').addEventListener('keydown',e=>{if(e.key==='Enter')checkAnswer()});
+$('taskUnit').addEventListener('change',()=>{if(CUR&&CUR.bool)$('taskIn').value=$('taskUnit').value});
+$('btnSkip').addEventListener('click',()=>{if(CUR){TR.streak=0;TR.miss++;saveTrainer()}newTask()});
+function useHint(n){
+  const h=$('hint'+n);
+  if(h.classList.contains('show'))return;
+  h.textContent=t('elec.tr.h'+n);
+  h.classList.add('show');
+  $('btnHint'+n).disabled=true;
+  if(n===3){TR.hint3=(TR.hint3||0)+1;saveTrainer();renderStart()}
+}
+$('btnHint1').addEventListener('click',()=>useHint(1));
+$('btnHint2').addEventListener('click',()=>useHint(2));
+$('btnHint3').addEventListener('click',()=>useHint(3));
+$('ckSound').addEventListener('change',()=>{SOUND_ON=$('ckSound').checked;localStorage.setItem('physicsLabSound',SOUND_ON?'on':'off');renderSoundBtns();if(SOUND_ON)playSound(true)});/* ---------- Spickzettel ---------- */
+function renderCheat(){
+  const box=$('cheatGrid');if(!box)return;
+  const rows=[
+    'I = U / R &nbsp;(A = V / Ω)','U = R · I &nbsp;(V = Ω · A)','R = U / I &nbsp;(Ω = V / A)',
+    'P = U · I &nbsp;(W = V · A)','P = U² / R &nbsp;·&nbsp; P = R · I²',
+    'E = P · t &nbsp;→&nbsp; Wh / kWh','1 kWh = 1000 Wh &nbsp;·&nbsp; 1 mA = 0,001 A &nbsp;·&nbsp; 1 kΩ = 1000 Ω',
+    'Reihe: R_ges = R₁ + R₂ &nbsp;→&nbsp; I wird kleiner',
+    'Parallel: 1/R_ges = 1/R₁ + 1/R₂ &nbsp;→&nbsp; R_ges wird kleiner'
+  ];
+  box.innerHTML='<ul style="margin:10px 0 0 20px;font-size:13px;color:var(--dim)">'+rows.map(r=>'<li style="margin:5px 0"><b style="color:var(--fg)">'+r+'</b></li>').join('')+'</ul>';
+}
+/* ---------- Lehrer-Modus ---------- */
+let LM_SEL={1:true,2:true,3:true,4:true,5:true};
+function renderLmLevels(){
+  const box=$('lmLevels');if(!box)return;box.innerHTML='';
+  for(let i=1;i<=5;i++){
+    const l=document.createElement('label');l.className='lm-ck';
+    const cb=document.createElement('input');cb.type='checkbox';cb.checked=LM_SEL[i];
+    cb.addEventListener('change',()=>{LM_SEL[i]=cb.checked});
+    l.appendChild(cb);l.appendChild(document.createTextNode(' '+i));
+    box.appendChild(l);
+  }
+}
+function sheetTasks(n){
+  const lvs=[1,2,3,4,5].filter(l=>LM_SEL[l]);
+  if(!lvs.length)return[];
+  const out=[];
+  for(let i=0;i<n;i++){
+    const lv=lvs[i%lvs.length];
+    const pool=TASKS[lv];
+    out.push({lv,t:pool[i%pool.length]});
+  }
+  return out;
+}
+function taskSol(t){
+  if(t.bool)return LANG==='en'?'yes':'ja';
+  if(Array.isArray(t.ans))return LANG==='en'?'52 W (or 260 Wh/day)':'52 W (bzw. 260 Wh/Tag)';
+  return fmtNum(t.ans,2)+(t.unit?' '+t.unit:'');
+}
+function buildSheet(){
+  const n=parseInt($('lmCount').value,10)||8;
+  const tasks=sheetTasks(n);
+  if(!tasks.length){$('lmMsg').textContent=t('elec.lm.err');return false}
+  const name=$('lmName').value.trim();
+  let h='<div class="ps-head"><div class="ps-title">Physics Lab · '+t('app.title')+'</div>';
+  h+='<div class="ps-topic">'+t('elec.app.sub')+'</div>';
+  h+='<div class="ps-meta"><span>'+t('lm.name')+': '+(name?'___________':'')+'</span><span>'+t('lm.date')+': ___________</span></div></div>';
+  h+='<h2 style="font-size:13pt;margin:10px 0 4px">'+t('elec.lm.page1')+'</h2>';
+  h+='<ol class="ps-tasks">';
+  tasks.forEach(x=>{h+='<li>'+t(x.t.q)+' <span class="ps-write"></span></li>'});
+  h+='</ol>';
+  h+='<div class="ps-solutions"><div class="ps-sol-title">'+t('lm.solutions')+'</div><ol class="ps-sollist">';
+  tasks.forEach(x=>{h+='<li>[Stufe '+x.lv+'] '+taskSol(x.t)+'</li>'});
+  h+='</ol></div>';
+  $('printSheet').innerHTML=h;
+  $('lmMsg').textContent=t('elec.lm.ok');
+  return true;
+}
+$('btnMakeSheet').addEventListener('click',()=>{if(buildSheet())setTimeout(()=>window.print(),150)});
+/* ---------- Info: Modulliste ---------- */
+function renderMod(){
+  const box=$('modList');if(!box)return;
+  const mods=[
+    {n:'nav.si',h:'./si-einheiten-trainer.html'},
+    {n:'nav.kin',h:'./kinematik-trainer.html'},
+    {n:'nav.dyn',h:'./dynamik-trainer.html'},
+    {n:'nav.el',h:null}
+  ];
+  box.innerHTML='';
+  mods.forEach(m=>{
+    const p=document.createElement('p');p.style.margin='6px 0';p.style.fontSize='13px';
+    if(m.h){p.innerHTML='<a href="'+m.h+'" style="color:var(--cyan)">'+t(m.n)+'</a>'}
+    else{p.innerHTML='🔌 <b>'+t(m.n)+'</b> <span class="muted">('+t('elec.mod.elec')+')</span>'}
+    box.appendChild(p);
+  });
+}/* ---------- Sprach-Installation (Panel) ---------- */
+$('langSelect').addEventListener('change',()=>pickLang($('langSelect').value));
+$('btnInstallLang').addEventListener('click',()=>$('langFile').click());
+$('btnExportLang').addEventListener('click',()=>{
+  const tpl={code:'xx',name:'Meine Sprache',messages:{}};
+  Object.keys(I18N.de).forEach(k=>{tpl.messages[k]=I18N.de[k]});
+  downloadJSON(tpl,'physlab-xx.json');
+});
+$('langFile').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  try{
+    const pack=JSON.parse(await f.text());
+    if(!pack.code||!pack.name||typeof pack.messages!=='object')throw 0;
+    EXTERNAL_LANGS[pack.code]=pack;
+    try{localStorage.setItem('physicsLabExternalLangs',JSON.stringify(EXTERNAL_LANGS))}catch(err){}
+    refreshLangOptions();applyLang(pack.code);langStatus(t('lang.installed'),'ok');
+  }catch(err){langStatus(t('lang.invalid'),'err')}
+  e.target.value='';
+});
+/* ---------- Animationsschleife ---------- */
+let circOff=0,serOff=0,parOff1=0,parOff2=0,rescOff=0;
+function animLoop(ts){
+  const dt=Math.min(0.05,(ts-(AN.last||ts))/1000);AN.last=ts;AN.t+=dt;
+  const I=waterUpdate();
+  if(waterPath){
+    const wl=waterPath.getTotalLength();
+    waterOff=(waterOff+I*38*dt)%wl;
+    placeDots(waterDots,waterPath,waterOff);
+  }
+  pumpAng=(pumpAng+I*120*dt)%360;
+  const pb=$('pumpBlades');if(pb)pb.setAttribute('transform','rotate('+pumpAng.toFixed(1)+' 90 130)');
+  if(circPath){
+    const cl=circPath.getTotalLength();
+    if(CIRC_CLOSED){circOff=(circOff+90*dt)%cl;circDots.forEach(c=>c.setAttribute('opacity','1'))}
+    else{circDots.forEach(c=>c.setAttribute('opacity','0'))}
+    placeDots(circDots,circPath,cl-circOff);
+  }
+  const sp=serParUpdate();
+  if(serPath){const sl=serPath.getTotalLength();serOff=(serOff+sp.Iser*600*dt)%sl;placeDots(serDots,serPath,sl-serOff)}
+  if(parPath){
+    const pl=parPath.getTotalLength();
+    parOff1=(parOff1+(sp.U/sp.R1)*600*dt)%pl;
+    parOff2=(parOff2+(sp.U/sp.R2)*600*dt)%pl;
+    placeDots(parDots1,parPath,pl-parOff1);
+    placeDots(parDots2,parPath,pl-parOff2);
+  }
+  if(rescPath&&RESC.fixed){
+    const rl=rescPath.getTotalLength();
+    rescOff=(rescOff+120*dt)%rl;
+    rescDots.forEach(c=>c.setAttribute('opacity','1'));
+    placeDots(rescDots,rescPath,rl-rescOff);
+  }else{rescDots.forEach(c=>c.setAttribute('opacity','0'))}
+  requestAnimationFrame(animLoop);
+}
+/* ---------- Init ---------- */
+function renderAll(){
+  renderQC();renderLevelChips();renderTrChips();renderStart();renderCheat();renderLmLevels();renderMod();
+  waterUpdate();serParUpdate();devUpdate();setSwitch(CIRC_CLOSED);setTri('U');
+  if(CUR){
+    $('taskMeta').textContent=t('elec.tr.meta').replace('{l}',CUR.lv).replace('{n}',String(CUR.idx+1));
+    $('taskQ').textContent=t(CUR.q);
+  }
+  renderTrStatus();
+}
+function init(){
+  refreshLangOptions();
+  renderLangButtons();
+  renderSoundBtns();
+  if($('ckSound'))$('ckSound').checked=SOUND_ON;
+  syncNavLinks();
+  applyLang(LANG);
+  rescNew();memNew();newTask();
+  $('rescHigh').textContent=localStorage.getItem('elekRescHigh')||'0';
+  $('memHigh').textContent=localStorage.getItem('elekMemHigh')||'0';
+  requestAnimationFrame(animLoop);
+}
+init();
+</script>
+</body>
+</html>
