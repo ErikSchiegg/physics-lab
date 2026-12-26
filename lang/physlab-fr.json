@@ -1060,7 +1060,7 @@
     "elec.tr.q4a": "Deux résistances (100 Ω et 300 Ω) en série. Quelle est R_ges (Ω) ?",
     "elec.tr.q4b": "Deux résistances identiques (200 Ω chacune) en parallèle. Quelle est R_ges (Ω) ?",
     "elec.tr.q5a": "Un sèche-cheveux de 2000 W doit fonctionner avec un fusible de 10 A (230 V). Est-ce possible ? Réponds par « oui » ou « non ».",
-    "elec.tr.q5b": "Une LED (8 W) et une ampoule (60 W) brillent 5 h par jour. Combien de watts la LED économise-t-elle par jour par rapport à l'ampoule ?",
+    "elec.tr.q5b": "Une LED (8 W) et une ampoule (60 W) brillent 5 h par jour. Quelle énergie (en Wh) la LED économise-t-elle par jour par rapport à l'ampoule ?",
     "elec.tr.q5c": "Une batterie de vélo électrique a 500 Wh. Combien de temps met un chargeur de 100 W à la charger ? (heures)",
     "elec.lm.title": "🧑‍🏫 Mode prof : fiche d'exercices",
     "elec.lm.lead": "Crée une fiche imprimable en noir et blanc : exercices en page 1, corrigé en page 2.",

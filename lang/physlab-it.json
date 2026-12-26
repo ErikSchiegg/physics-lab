@@ -1060,7 +1060,7 @@
     "elec.tr.q4a": "Due resistenze (100 Ω e 300 Ω) in serie. Quanto vale R_ges (Ω)?",
     "elec.tr.q4b": "Due resistenze uguali (200 Ω ciascuna) in parallelo. Quanto vale R_ges (Ω)?",
     "elec.tr.q5a": "Un phon da 2000 W deve funzionare con un fusibile da 10 A (230 V). È possibile? Rispondi con «sì» o «no».",
-    "elec.tr.q5b": "Un LED (8 W) e una lampadina (60 W) brillano 5 h al giorno. Quanti watt il LED risparmia al giorno rispetto alla lampadina?",
+    "elec.tr.q5b": "Un LED (8 W) e una lampadina (60 W) brillano 5 h al giorno. Quanta energia (in Wh) il LED risparmia al giorno rispetto alla lampadina?",
     "elec.tr.q5c": "Una batteria di bici elettrica ha 500 Wh. Quanto tempo impiega un caricatore da 100 W a caricarla? (ore)",
     "elec.lm.title": "🧑‍🏫 Modalità prof: scheda di esercizi",
     "elec.lm.lead": "Crea una scheda stampabile in bianco e nero: esercizi a pagina 1, soluzioni a pagina 2.",

@@ -327,7 +327,7 @@ input[type=number]:focus,input[type=text]:focus,select:focus{border-color:var(--
       <b data-i18n="elec.g1.I.t">Stromstärke I (Ampere, A)</b>
       <p class="muted" data-i18n="elec.g1.I.d">Die Stromstärke sagt, wie viele Ladungen pro Sekunde durch einen Leiter queren – vergleichbar mit der Wassermenge pro Sekunde in einem Rohr. Gemessen wird sie in Ampere (A).</p>
       <div class="fx">Einheit: Ampere (A) · 1 mA = 0,001 A · I = U / R</div>
-      <small data-i18n="elec.g1.I.ex">Beispiel: Ein dünnes Rohr liefert weniger Liter pro Sekunde als ein dickes – gleiche Pumpe, andererfluss.</small>
+      <small data-i18n="elec.g1.I.ex">Beispiel: Ein dünnes Rohr liefert weniger Liter pro Sekunde als ein dickes – gleiche Pumpe, anderer Fluss.</small>
     </div>
     <div class="rule">
       <b data-i18n="elec.g1.R.t">Widerstand R (Ohm, Ω)</b>
@@ -776,7 +776,7 @@ de: {
   'elec.g1.U.ex':'Beispiel: Ohne Pumpe steht das Wasser still – ohne Batterie fließt kein Strom.',
   'elec.g1.I.t':'Stromstärke I (Ampere, A)',
   'elec.g1.I.d':'Die Stromstärke sagt, wie viele Ladungen pro Sekunde durch einen Leiter queren – vergleichbar mit der Wassermenge pro Sekunde in einem Rohr. Gemessen wird sie in Ampere (A).',
-  'elec.g1.I.ex':'Beispiel: Ein dünnes Rohr liefert weniger Liter pro Sekunde als ein dickes – gleiche Pumpe, andererfluss.',
+  'elec.g1.I.ex':'Beispiel: Ein dünnes Rohr liefert weniger Liter pro Sekunde als ein dickes – gleiche Pumpe, anderer Fluss.',
   'elec.g1.R.t':'Widerstand R (Ohm, Ω)',
   'elec.g1.R.d':'Der Widerstand ist die Engstelle im Rohr: Er bremst den Fluss der Ladungen. Je größer R, desto kleiner der Strom bei gleicher Spannung. Einheit: Ohm (Ω).',
   'elec.g1.R.ex':'Beispiel: Knickst du den Gartenschlauch zusammen, wird weniger Wasser herauskommen – das ist ein größerer Widerstand.',
@@ -852,7 +852,7 @@ de: {
   'elec.tr.q4a':'Zwei Widerstände (100 Ω und 300 Ω) in Reihe. Wie groß ist R_ges (Ω)?',
   'elec.tr.q4b':'Zwei gleiche Widerstände (je 200 Ω) parallel. Wie groß ist R_ges (Ω)?',
   'elec.tr.q5a':'Ein Föhn mit 2000 W soll an einer 10-A-Sicherung (230 V) laufen. Passt das? Antworte mit „ja“ oder „nein“.',
-  'elec.tr.q5b':'Eine LED (8 W) und eine Glühlampe (60 W) leuchten je 5 h pro Tag. Wie viel Watt spart die LED pro Tag gegenüber der Glühlampe?',
+  'elec.tr.q5b':'Eine LED (8 W) und eine Glühlampe (60 W) leuchten je 5 h pro Tag. Wie viel Energie (in Wh) spart die LED pro Tag gegenüber der Glühlampe?',
   'elec.tr.q5c':'Ein E-Bike-Akku hat 500 Wh. Wie lange lädt ihn ein Ladegerät mit 100 W? (Stunden)',
   'elec.lm.title':'🧑‍🏫 Lehrer-Modus: Übungszettel',
   'elec.lm.lead':'Erstellt ein druckbares Schwarz-Weiß-Arbeitsblatt: Aufgaben auf Seite 1, Lösungsblatt auf Seite 2.',
@@ -1035,7 +1035,7 @@ de: {
   'elec.tr.q4a':'Two resistors (100 Ω and 300 Ω) in series. How large is R_total (Ω)?',
   'elec.tr.q4b':'Two equal resistors (200 Ω each) in parallel. How large is R_total (Ω)?',
   'elec.tr.q5a':'A 2000 W hair dryer should run on a 10 A fuse (230 V). Is that OK? Answer "yes" or "no".',
-  'elec.tr.q5b':'An LED (8 W) and an incandescent lamp (60 W) each shine 5 h per day. How many watts does the LED save per day compared to the lamp?',
+  'elec.tr.q5b':'An LED (8 W) and an incandescent lamp (60 W) each shine 5 h per day. How much energy (in Wh) does the LED save per day compared to the lamp?',
   'elec.tr.q5c':'An e-bike battery holds 500 Wh. How long does a 100 W charger take to charge it? (hours)',
   'elec.lm.title':'🧑‍🏫 Teacher Mode: Worksheet',
   'elec.lm.lead':'Creates a printable black-and-white worksheet: tasks on page 1, solution sheet on page 2.',
@@ -1373,7 +1373,8 @@ function rescRenderOpts(){
 }
 function rescNew(){
   RESC.idx=ri(0,4);RESC.fixed=false;
-  RESC_FAULTS.forEach(f=>f.apply());
+  RESC_FAULTS.forEach(f=>f.fix());
+  RESC_FAULTS[RESC.idx].apply();
   $('rescGlow').setAttribute('opacity','0');
   $('rescFil').setAttribute('stroke','var(--dim)');
   $('rescState').textContent=t('elec.sp1.st'+(RESC.idx+1));
@@ -1479,7 +1480,7 @@ const TASKS={
  4:[{q:'elec.tr.q4a',ans:400,tol:1,unit:'Ω'},
     {q:'elec.tr.q4b',ans:100,tol:1,unit:'Ω'}],
  5:[{q:'elec.tr.q5a',ans:'ja',bool:true},
-    {q:'elec.tr.q5b',ans:[52,260],tol:1,unit:'W'},
+    {q:'elec.tr.q5b',ans:260,tol:1,unit:'Wh'},
     {q:'elec.tr.q5c',ans:5,tol:0.05,unit:'h'}]
 };
 let CUR=null,TRPOS={};
@@ -1605,7 +1606,6 @@ function sheetTasks(n){
 }
 function taskSol(t){
   if(t.bool)return LANG==='en'?'yes':'ja';
-  if(Array.isArray(t.ans))return LANG==='en'?'52 W (or 260 Wh/day)':'52 W (bzw. 260 Wh/Tag)';
   return fmtNum(t.ans,2)+(t.unit?' '+t.unit:'');
 }
 function buildSheet(){

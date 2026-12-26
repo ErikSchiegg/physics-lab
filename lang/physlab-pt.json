@@ -1060,7 +1060,7 @@
     "elec.tr.q4a": "Duas resistências (100 Ω e 300 Ω) em série. Qual é R_ges (Ω)?",
     "elec.tr.q4b": "Duas resistências iguais (200 Ω cada) em paralelo. Qual é R_ges (Ω)?",
     "elec.tr.q5a": "Um secador de 2000 W deve funcionar com um fusível de 10 A (230 V). É possível? Responde com «sim» ou «não».",
-    "elec.tr.q5b": "Um LED (8 W) e uma lâmpada (60 W) acendem 5 h por dia. Quantos watts o LED poupa por dia em comparação com a lâmpada?",
+    "elec.tr.q5b": "Um LED (8 W) e uma lâmpada (60 W) acendem 5 h por dia. Quanta energia (em Wh) o LED poupa por dia em comparação com a lâmpada?",
     "elec.tr.q5c": "Uma bateria de bicicleta elétrica tem 500 Wh. Quanto tempo demora um carregador de 100 W a carregá-la? (horas)",
     "elec.lm.title": "🧑‍🏫 Modo professor: ficha de exercícios",
     "elec.lm.lead": "Cria uma folha de trabalho imprimível a preto e branco: exercícios na página 1, soluções na página 2.",
