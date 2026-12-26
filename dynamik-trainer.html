@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#08131c">
+<meta name="color-scheme" content="dark">
+<title>Physics Lab – Dynamik-Trainer</title>
+<meta name="description" content="Interaktiver Offline-Trainer zur Dynamik des Massepunktes: Kraft, Impuls, Arbeit, Wirkungsgrad, Energien & Leistung (Grundschule bis Mittelschule, DMK/DPK) in 8 Sprachen.">
+<meta property="og:title" content="Physics Lab – Dynamik-Trainer">
+<meta property="og:description" content="Kraft & Newton, Impuls & Kraftstoß, Arbeit, Energieerhaltung, Leistung & Wirkungsgrad – adaptiv in 5 Stufen, mit Schnellcheck und Tippsystem.">
+<meta property="og:type" content="website">
+<style>
+:root{
+  --bg:#08131c;--bg2:#0f1e2b;--bg3:#172c3d;--border:#27455c;
+  --fg:#e8f1f6;--dim:#8fa9bd;
+  --green:#3fb950;--green2:#56d364;--blue:#58a6ff;--purple:#bc8cff;
+  --orange:#f0883e;--yellow:#d29922;--red:#f85149;--pink:#ff7b9c;
+  --teal:#39d2c0;--gold:#e3b341;
+  --amber:#ffb454;--cyan:#4fd6e0;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,"DejaVu Sans Mono",monospace
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:
+    radial-gradient(1100px 560px at 88% -10%,rgba(79,214,224,.10),transparent 60%),
+    radial-gradient(900px 520px at -10% 110%,rgba(255,180,84,.08),transparent 60%),
+    var(--bg);
+  color:var(--fg);font-family:var(--mono);font-size:15px;line-height:1.55;
+  display:flex;min-height:100vh;min-height:100dvh
+}
+a{color:var(--blue);text-decoration:none}
+::selection{background:rgba(79,214,224,.35)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--bg3);border-radius:6px}
+#sidebar{
+  width:250px;min-width:250px;
+  background:linear-gradient(180deg,var(--bg2),#0a1722);
+  border-right:1px solid var(--border);
+  padding:18px 12px;position:sticky;top:0;height:100vh;height:100dvh;
+  overflow-y:auto;transition:margin-left .25s
+}
+#sidebar.hidden{margin-left:-250px}
+#sidebar h1{
+  font-size:18px;margin-bottom:4px;
+  background:linear-gradient(90deg,var(--cyan),var(--teal),var(--amber),var(--gold));
+  -webkit-background-clip:text;background-clip:text;color:transparent
+}
+#sidebar .sub{font-size:11px;color:var(--dim);margin-bottom:14px}
+.lang-toggle{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.lang-toggle button{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.15;
+  flex:1 1 56px;min-width:52px;background:var(--bg3);border:1px solid var(--border);color:var(--dim);
+  font-family:var(--mono);font-size:14px;font-weight:bold;padding:9px 6px;
+  border-radius:8px;cursor:pointer;transition:all .15s
+}
+.lang-toggle .lflag{font-size:17px;line-height:1}
+.lang-toggle button span:not(.lflag){font-size:12px}
+.lang-toggle button:hover{color:var(--fg);border-color:var(--cyan)}
+.lang-toggle button.active{
+  border-color:var(--cyan);color:var(--cyan);
+  background:linear-gradient(135deg,#123240,#10222e);
+  box-shadow:0 0 0 1px rgba(79,214,224,.35)
+}
+.lang-panel{margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.lang-panel label{display:block;font-size:11px;color:var(--dim);margin-bottom:6px}
+.lang-panel select{width:100%;margin-bottom:8px;background:var(--bg3);border:1px solid var(--border);color:var(--fg);font-family:var(--mono);font-size:13px;padding:7px 8px;border-radius:8px}
+.lang-panel .row{display:flex;gap:6px;flex-wrap:nowrap}
+.lang-panel button{flex:1;padding:7px 6px;background:var(--bg3);border:1px solid var(--border);color:var(--fg);font-family:var(--mono);font-size:12px;border-radius:8px;cursor:pointer;transition:all .15s}
+.lang-panel button:hover{border-color:var(--cyan);color:var(--cyan)}
+.lang-panel input{display:none}
+.snd-toggle{display:flex;gap:6px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.snd-toggle button{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:6px;
+  background:var(--bg3);border:1px solid var(--border);color:var(--dim);
+  font-family:var(--mono);font-size:12px;padding:8px 6px;border-radius:8px;cursor:pointer;transition:all .15s
+}
+.snd-toggle button:hover{color:var(--fg);border-color:var(--amber)}
+.nav-link{
+  display:block;width:100%;text-align:left;
+  background:none;border:1px solid transparent;border-left:3px solid transparent;
+  color:var(--fg);font-family:var(--mono);font-size:13px;
+  padding:9px 12px;border-radius:6px;margin-bottom:4px;transition:all .15s;cursor:pointer
+}
+.nav-link:hover{background:var(--bg3);color:var(--na,var(--cyan));border-left-color:var(--na,var(--cyan))}
+.nav-link.home{background:var(--bg3);border-color:var(--border);border-left-color:var(--amber);color:var(--amber)}
+.nav-link.active{background:var(--bg3);border-color:var(--border);border-left-color:var(--orange);color:var(--orange)}
+.nav-link.soon{opacity:.55;cursor:default}
+.nav-link.soon:hover{background:none;color:var(--fg)}
+#hamburger{
+  position:fixed;top:12px;left:12px;z-index:50;
+  background:var(--bg3);border:1px solid var(--border);color:var(--amber);
+  font-size:18px;border-radius:8px;padding:8px 13px;cursor:pointer
+}
+main{flex:1;padding:28px 34px;max-width:1120px;min-width:0}
+h2{color:var(--amber);font-size:22px;margin-bottom:6px}
+h2::before{content:"$ ";color:var(--dim)}
+h3.blk{color:var(--cyan);font-size:16px;margin:26px 0 10px}
+h3.blk::before{content:"## ";color:var(--dim)}
+.lead{color:var(--dim);margin-bottom:24px;max-width:780px}
+.page{display:none}
+.page.active{display:block}
+.muted{color:var(--dim);font-size:13px}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:16px}
+.rule{border-left:3px solid var(--cyan);padding:10px 14px;margin:10px 0;background:var(--bg2);border-radius:0 10px 10px 0}
+.rule b{color:var(--cyan)}
+.rule .fx{font-size:17px;color:var(--gold);margin:6px 0}
+.rule small{color:var(--dim)}
+.dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:16px}
+.dbox{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px}
+.dbox h3{font-size:12px;color:var(--dim);margin-bottom:10px;text-transform:uppercase;letter-spacing:.06em}
+.totals{display:flex;gap:22px;flex-wrap:wrap}
+.totals .tv{font-size:26px;font-weight:bold;color:var(--cyan)}
+.totals .tl{font-size:11px;color:var(--dim)}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
+.badge{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px;opacity:.45;filter:grayscale(.7);transition:all .2s}
+.badge.on{opacity:1;filter:none;border-color:var(--gold);box-shadow:0 0 12px rgba(227,179,65,.15)}
+.badge .bi{font-size:20px}
+.badge .bn{font-size:12px;font-weight:bold;margin-top:4px}
+.badge .bd{font-size:10px;color:var(--dim)}
+.pbar{height:6px;background:var(--bg3);border:1px solid var(--border);border-radius:4px;overflow:hidden;margin-top:8px}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--amber));border-radius:4px;transition:width .3s}
+.chip{background:var(--bg3);border:1px solid var(--border);color:var(--dim);font-family:var(--mono);font-size:12px;padding:7px 12px;border-radius:20px;cursor:pointer;transition:all .15s}
+.chip:hover{border-color:var(--cyan);color:var(--fg)}
+.chip.on{border-color:var(--cyan);color:var(--cyan);background:linear-gradient(135deg,#123240,#10222e)}
+.chip .cl{display:block;font-size:10px;color:var(--dim);margin-top:2px;max-width:180px}
+.chip.on .cl{color:var(--cyan)}
+/* ===== Textaufgaben ===== */
+.wbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.wprog{flex:1;min-width:140px;margin-top:0}
+.wstep{margin-top:16px;padding-top:14px;border-top:1px dashed var(--border)}
+.wstep h4{font-size:13px;color:var(--teal);margin:0 0 8px;font-weight:bold}
+.wstep.locked{opacity:.4;pointer-events:none}
+.wfb{margin-top:8px;font-size:13px;min-height:18px}
+.wfb.ok{color:var(--green2)}
+.wfb.no{color:var(--red)}
+.wunit{font-family:var(--mono);font-size:14px;color:var(--dim)}
+.wsol{display:none;margin-top:12px;background:var(--bg3);border:1px solid var(--teal);border-radius:10px;padding:12px 14px;font-size:13px}
+.wsol.show{display:block}
+.wsol b{color:var(--teal)}
+.wsol div{margin:3px 0}
+.wsvg{width:100%;max-width:430px;margin:10px 0;display:block}
+.btn{background:var(--bg3);border:1px solid var(--border);color:var(--fg);font-family:var(--mono);font-size:13px;font-weight:bold;padding:10px 16px;border-radius:8px;cursor:pointer;transition:all .15s}
+.btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn.primary{border-color:var(--amber);color:var(--amber);background:linear-gradient(135deg,#2b2013,#1d1a12)}
+.btn.primary:hover{border-color:var(--gold);color:var(--gold)}
+.btn.small{font-size:12px;padding:7px 12px;font-weight:normal}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input[type=range]{width:100%;accent-color:var(--cyan);margin:10px 0}
+input[type=number],input[type=text],select{background:var(--bg3);border:1px solid var(--border);color:var(--fg);font-family:var(--mono);font-size:14px;padding:9px 12px;border-radius:8px;outline:none}
+input[type=number]:focus,select:focus{border-color:var(--cyan)}
+.qc-item{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.qc-item .q{font-size:14px;margin-bottom:10px}
+.qc-item .fb{display:none;margin-top:10px;font-size:12px;color:var(--dim);border-left:3px solid var(--teal);padding-left:10px}
+.qc-item.done .fb{display:block}
+.qc-item.right{border-color:var(--green)}
+.qc-item.wrong{border-color:var(--red)}
+.task-q{font-size:19px;margin:14px 0;color:var(--fg);word-break:break-word}
+.task-in{font-size:17px;min-width:180px}
+.feedback{margin-top:12px;font-size:14px;min-height:24px}
+.feedback.ok{color:var(--green2)}
+.feedback.no{color:var(--red)}
+.hintbox{margin-top:10px;font-size:13px;color:var(--yellow);border-left:3px solid var(--yellow);padding-left:10px;display:none}
+.hintbox.show{display:block}
+.cheat{margin-top:22px}
+.cheat summary{cursor:pointer;color:var(--purple);font-size:14px;font-weight:bold}
+.cheat ul{margin:10px 0 0 20px;font-size:13px;color:var(--dim)}
+.cheat li{margin:5px 0}
+.cheat b{color:var(--fg)}
+.snd-toggle button.on{border-color:var(--amber);color:var(--amber)}
+.lm-lbl{font-size:11px;color:var(--dim);min-width:86px}
+.lm-ck{display:inline-flex;gap:8px;align-items:center;color:var(--dim);font-size:12px;cursor:pointer;margin-right:16px}
+.lm-ck input{accent-color:var(--cyan);width:15px;height:15px}
+#printSheet{display:none}
+#quicknav{
+  display:none;position:fixed;left:0;right:0;bottom:0;z-index:45;
+  background:var(--bg2);border-top:1px solid var(--border);
+  padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+  grid-template-columns:repeat(4,1fr);gap:6px
+}
+#quicknav button{
+  background:var(--bg3);border:1px solid var(--border);color:var(--dim);
+  font-family:var(--mono);font-size:11px;padding:8px 4px;border-radius:8px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:2px
+}
+#quicknav button .qn-i{font-size:16px}
+#quicknav button.active{border-color:var(--amber);color:var(--amber)}
+.anim-grid{display:grid;grid-template-columns:1fr;gap:14px}
+.anim-grid.side{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+@media(max-width:900px){.anim-grid.side{grid-template-columns:1fr}}
+.anim-box{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:12px}
+.anim-box h4{font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.anim-box canvas{width:100%;display:block;background:#0a1722;border:1px solid var(--border);border-radius:8px}
+.live{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin-top:10px}
+.live .lv{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:8px 10px}
+.live .lk{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
+.live .lval{font-size:15px;font-weight:bold;color:var(--cyan)}
+.live .lval.am{color:var(--amber)}
+.live .lval.gr{color:var(--green2)}
+.ebar{margin-top:10px}
+.ebar .eb-k{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-bottom:3px}
+.ebar .eb-k b{font-weight:bold}
+.ebar .eb-track{height:14px;background:var(--bg3);border:1px solid var(--border);border-radius:7px;overflow:hidden}
+.ebar .eb-track i{display:block;height:100%;border-radius:7px;transition:width .12s linear}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--dim);margin-top:8px}
+.legend .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
+@media(max-width:820px){
+  #quicknav{display:grid}
+  body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+  #sidebar{
+    position:fixed;z-index:40;height:100dvh;width:272px;min-width:272px;
+    padding:calc(58px + env(safe-area-inset-top)) 12px env(safe-area-inset-bottom);
+    box-shadow:8px 0 24px rgba(0,0,0,.55)
+  }
+  #sidebar.hidden{margin-left:-272px}
+  main{padding:calc(64px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
+}
+@media print{
+  @page{margin:14mm}
+  html,body{display:block!important;background:#fff!important;color:#000!important;height:auto!important;min-height:0!important}
+  body>*{display:none!important}
+  body>#printSheet{display:block!important}
+  #printSheet{font-family:Georgia,"Times New Roman",serif;font-size:12pt;line-height:1.45;color:#000}
+  #printSheet .ps-head{border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:14px}
+  #printSheet .ps-title{font-size:17pt;font-weight:bold}
+  #printSheet .ps-topic{font-size:12pt;margin-top:2px}
+  #printSheet .ps-meta{margin-top:10px;font-size:11.5pt}
+  #printSheet .ps-meta span{margin-right:26px}
+  #printSheet ol.ps-tasks{columns:2;column-gap:16mm;margin:6px 0 0 0;padding-left:0;list-style:none;counter-reset:psn}
+  #printSheet ol.ps-tasks li{break-inside:avoid;margin:0 0 13px 0;padding-left:26px;position:relative;font-size:12.5pt}
+  #printSheet ol.ps-tasks li::before{counter-increment:psn;content:counter(psn) ".";position:absolute;left:0;font-weight:bold}
+  #printSheet .ps-write{display:inline-block;min-width:52mm;border-bottom:1px solid #000;height:1em;margin-left:6px}
+  #printSheet .ps-solutions{break-before:page}
+  #printSheet .ps-sol-title{font-size:14pt;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;margin-bottom:10px}
+  #printSheet ol.ps-sollist{columns:2;column-gap:16mm;margin:0;padding-left:22px;font-size:11pt}
+  #printSheet ol.ps-sollist li{margin-bottom:5px;break-inside:avoid}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.sb-logo{margin-top:18px;padding-top:14px;border-top:1px solid var(--border);text-align:center}
+.sb-logo img{max-width:130px;width:72%;height:auto;filter:invert(1);opacity:.85;display:inline-block}
+.gfig{background:#0a1722;border:1px solid var(--border);border-radius:10px;padding:12px;margin:14px 0;text-align:center}
+.gfig svg{width:100%;height:auto;max-width:640px;display:inline-block}
+.gfig figcaption{font-size:12px;color:var(--dim);margin-top:6px}
+</style>
+</head>
+<body>
+<button id="hamburger" title="Menü umschalten" aria-label="Menü umschalten">☰</button>
+<nav id="sidebar">
+  <h1>Physics Lab</h1>
+  <div class="sub" data-i18n="dyn.app.sub">Dynamik · DMK/DPK · Offline · v1.0</div>
+  <div class="lang-toggle" id="langToggle" role="group" aria-label="Sprache / Language"></div>
+  <div class="lang-panel"><label for="langSelect" data-i18n="ui.language">Sprache</label><select id="langSelect" class="ui"><option value="de">Deutsch</option><option value="en">English</option></select><div class="row"><button class="ui" id="btnInstallLang" data-i18n="ui.install">＋ Sprache installieren</button><button class="ui" id="btnExportLang" data-i18n="ui.exportLang">⇩ Vorlage</button></div><input id="langFile" type="file" accept="application/json,.json"></div>
+  <div class="snd-toggle" role="group" aria-label="Sound">
+    <button type="button" id="btnSndOn" class="on" data-i18n="snd.on">🔊 Sound an</button>
+    <button type="button" id="btnSndOff" data-i18n="snd.off">🔇 Sound aus</button>
+  </div>
+  <a class="nav-link home" href="./index.html" data-i18n="nav.home">🏠 Übersicht</a>
+  <button class="nav-link active" type="button" data-page="start" style="--na:var(--amber)" data-i18n="nav.start">🚀 Start</button>
+  <button class="nav-link" type="button" data-page="grundlagen" style="--na:var(--cyan)" data-i18n="nav.grundlagen">📚 Grundlagen</button>
+  <button class="nav-link" type="button" data-page="trainer" style="--na:var(--green2)" data-i18n="nav.trainer">🎯 Trainer</button>
+  <button class="nav-link" type="button" data-page="word" style="--na:var(--teal)" data-i18n="nav.word">📝 Textaufgaben</button>
+  <button class="nav-link" type="button" data-page="info" style="--na:var(--purple)" data-i18n="nav.info">ℹ️ Info</button>
+  <a class="nav-link" href="./si-einheiten-trainer.html" style="--na:var(--cyan)" data-i18n="nav.si">📏 SI-Einheiten</a>
+  <a class="nav-link" href="./kinematik-trainer.html" style="--na:var(--blue)" data-i18n="nav.kin">🏃 Kinematik</a>
+  <span class="nav-link active" style="--na:var(--orange)" data-i18n="nav.dyn">🧲 Dynamik &amp; Kräfte</span>
+  <span class="nav-link soon" style="--na:var(--gold)" data-i18n="nav.en">⚡ Energie &amp; Leistung</span>
+  <span class="nav-link soon" style="--na:var(--yellow)" data-i18n="nav.el">🔌 Elektrizität</span>
+  <div class="sb-logo">
+    <img src="./Logoohnetext.png" alt="Physics Lab" loading="lazy">
+  </div>
+</nav>
+<main>
+<!-- ================= SEITE START ================= -->
+<section class="page active" id="page-start" aria-labelledby="st-h2">
+  <h2 id="st-h2" data-i18n="dyn.st.h2">./dynamik --start</h2>
+  <p class="lead" data-i18n="dyn.st.lead">Willkommen im Dynamik-Trainer! Hier lernst du Kraft & Newton, Impuls, Arbeit, Energieerhaltung, Leistung und Wirkungsgrad – Schritt für Schritt, adaptiv und mit Sound-Feedback.</p>
+
+  <div class="dash">
+    <div class="dbox">
+      <h3 data-i18n="dyn.st.dash.title">📈 Dein Fortschritt</h3>
+      <div class="totals">
+        <div><div class="tv" id="stSolved">0</div><div class="tl" data-i18n="dyn.st.solved">Aufgaben gelöst</div></div>
+        <div><div class="tv" id="stAcc">0 %</div><div class="tl" data-i18n="dyn.st.acc">Trefferquote</div></div>
+        <div><div class="tv" id="stStreak">0</div><div class="tl" data-i18n="dyn.st.streak">Aktuelle Serie</div></div>
+        <div><div class="tv" id="stLevel">1</div><div class="tl" data-i18n="dyn.st.level">Level (1–5)</div></div>
+      </div>
+      <div class="pbar"><i id="stLevelBar" style="width:0%"></i></div>
+    </div>
+    <div class="dbox">
+      <h3 data-i18n="badges.title">🏅 Abzeichen</h3>
+      <div class="badges" id="badgeGrid"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 class="blk" style="margin-top:0" data-i18n="dyn.st.lvsel">Stufe wählen</h3>
+    <p class="muted" data-i18n="dyn.st.autohint">Auto passt die Schwierigkeit anhand deiner Trefferquote an.</p>
+    <div class="row" id="levelChips" style="margin:12px 0" role="group" aria-label="Level"></div>
+    <button class="btn primary" type="button" id="btnStart" data-i18n="dyn.st.start">▶ Training starten</button>
+  </div>
+</section>
+<!-- ================= SEITE GRUNDLAGEN ================= -->
+<section class="page" id="page-grundlagen" aria-labelledby="gr-h2">
+  <h2 id="gr-h2" data-i18n="dyn.gr.h2">./dynamik --grundlagen</h2>
+  <p class="lead" data-i18n="dyn.gr.lead">Die wichtigsten Grundlagen der Dynamik: Kraft und Newton, Impuls & Kraftstoß, Arbeit und Energieerhaltung sowie Leistung & Wirkungsgrad – mit zwei interaktiven Animationen und Schnellcheck.</p>
+
+  <h3 class="blk" data-i18n="dyn.g1.title">Kraft &amp; Newtonsches Grundgesetz</h3>
+  <div class="card">
+    <div class="rule">
+      <b data-i18n="dyn.g1.f.t">Die Kraft</b>
+      <p class="muted" data-i18n="dyn.g1.f.d">Kräfte sind Stöße, Züge oder Drucke auf Körper. Sie können Ruhe, Bewegung, Richtung oder Form von Körpern verändern – messen tut man sie in Newton (N).</p>
+      <div class="fx">1 N = 1 kg · m/s²</div>
+      <small data-i18n="dyn.g1.f.ex">Beispiel: Ein Apfel mit ca. 100 g Gewicht zieht mit etwa 1 N an der Waage.</small>
+    </div>
+    <div class="rule">
+      <b data-i18n="dyn.g1.newton.t">Newtonsches Grundgesetz (Aktivitätsgesetz)</b>
+      <p class="muted" data-i18n="dyn.g1.newton.d">Die Beschleunigung eines Körpers ist direkt proportional zur resultierenden Kraft und umgekehrt proportional zu seiner Masse. Ohne resultierende Kraft (Gleichgewicht) bleibt die Bewegung unverändert.</p>
+      <div class="fx">F_res = m · a &nbsp;·&nbsp; a = F_res / m</div>
+      <small data-i18n="dyn.g1.newton.ex">Beispiel: 5 kg · 2 m/s² → F = 10 N. Dieselbe Kraft auf 10 kg ergibt nur noch 1 m/s².</small>
+    </div>
+    <div class="rule">
+      <b data-i18n="dyn.g1.weight.t">Gewichtskraft</b>
+      <p class="muted" data-i18n="dyn.g1.weight.d">Die Anziehungskraft der Erde auf einen Körper heißt Gewichtskraft. Sie wächst mit der Masse – die Erdbeschleunigung ist g ≈ 9,81 m/s² (im Trainer: g = 10 m/s² für einfache Zahlen).</p>
+      <div class="fx">F_G = m · g</div>
+      <small data-i18n="dyn.g1.weight.ex">Beispiel: 20 kg · 10 m/s² → F_G = 200 N. Auf dem Mond wäre es nur etwa ⅓ davon.</small>
+    </div>
+    <div class="rule">
+      <b data-i18n="dyn.g1.friction.t">Reibung</b>
+      <p class="muted" data-i18n="dyn.g1.friction.d">Gegenüberliegende Oberflächen hemmen einander: Die Reibungskraft wirkt immer entgegengesetzt zur Bewegung und vermindert die resultierende Kraft. Sie macht Bewegung „teurer“ – sie wird in Wärme umgesetzt.</p>
+      <div class="fx">F_res = F_antrieb − F_reib</div>
+      <small data-i18n="dyn.g1.friction.ex">Beispiel: 60 N Schub − 20 N Reibung → F_res = 40 N für m = 8 kg → a = 5 m/s².</small>
+    </div>
+  </div>
+  <h3 class="blk" data-i18n="dyn.a1.title">Kraft &amp; Bewegung – Animation</h3>
+  <p class="muted" data-i18n="dyn.a1.p1">Ein Block liegt auf einer waagerechten Bahn. Stelle Kraft F und Masse m ein – und beobachte, wie sich resultierende Kraft, Beschleunigung, Geschwindigkeit und Weg entwickeln. Optional kannst du Reibung zuschalten.</p>
+  <div class="card">
+    <div class="anim-box">
+      <h4 data-i18n="dyn.a1.track">Block auf der Bahn</h4>
+      <canvas id="cvForce" width="640" height="240" aria-label="Animation: Block auf waagerechter Bahn"></canvas>
+      <div class="row" style="margin-top:10px">
+        <button class="btn primary small" type="button" id="btnF1Play" data-i18n="dyn.a1.play">▶ Start</button>
+        <button class="btn small" type="button" id="btnF1Pause" data-i18n="dyn.a1.pause">⏸ Pause</button>
+        <button class="btn small" type="button" id="btnF1Reset" data-i18n="dyn.a1.reset">↻ Reset</button>
+        <label class="lm-ck" style="margin:0 0 0 8px"><input type="checkbox" id="ckFriction"> <span data-i18n="dyn.a1.frOn">mit Reibung</span></label>
+      </div>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--amber)"></span><span data-i18n="dyn.a1.legF">Kraft F (gelb) / Reibung (rot)</span></span>
+        <span><span class="dot" style="background:var(--cyan)"></span><span data-i18n="dyn.a1.legV">Geschwindigkeit v (cyan)</span></span>
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <div style="flex:1;min-width:200px">
+        <label class="muted" for="slF" data-i18n="dyn.a1.F">Kraft F (N)</label>
+        <input type="range" id="slF" min="0" max="100" step="1" value="40">
+      </div>
+      <div style="flex:1;min-width:200px">
+        <label class="muted" for="slM" data-i18n="dyn.a1.m">Masse m (kg)</label>
+        <input type="range" id="slM" min="1" max="20" step="1" value="8">
+      </div>
+      <div style="flex:1;min-width:200px" id="wrapFr">
+        <label class="muted" for="slFr" data-i18n="dyn.a1.Fr">Reibungskraft F_R (N)</label>
+        <input type="range" id="slFr" min="0" max="40" step="1" value="10">
+      </div>
+    </div>
+    <div class="live">
+      <div class="lv"><div class="lk" data-i18n="dyn.a1.Fres">Resultierende Kraft</div><div class="lval am" id="lvFres">30 N</div></div>
+      <div class="lv"><div class="lk" data-i18n="dyn.a1.a">Beschleunigung a</div><div class="lval am" id="lvA1">3,8 m/s²</div></div>
+      <div class="lv"><div class="lk" data-i18n="dyn.a1.v">Geschwindigkeit v(t)</div><div class="lval" id="lvV1">0,0 m/s</div></div>
+      <div class="lv"><div class="lk" data-i18n="dyn.a1.s">Weg s(t)</div><div class="lval" id="lvS1">0,0 m</div></div>
+      <div class="lv"><div class="lk" data-i18n="dyn.a1.t">Zeit t</div><div class="lval" id="lvT1">0,0 s</div></div>
+    </div>
+    <p class="muted" style="margin-top:10px" data-i18n="dyn.a1.hint">Tipp: Stelle erst die Kraft ein, dann die Masse – und beobachte, wie a = F_res / m steigt oder sinkt. Mit Reibung bleibt der Block stehen, bis F &gt; F_R ist.</p>
+  </div>
+
+  <h3 class="blk" data-i18n="dyn.g2.title">Impuls &amp; Kraftstoß</h3>
+  <div class="card">
+    <div class="rule">
+      <b data-i18n="dyn.g2.p.t">Der Impuls</b>
+      <p class="muted" data-i18n="dyn.g2.p.d">Der Impuls (Bewegungsgröße) eines Körpers ist das Produkt aus Masse und Geschwindigkeit. Er misst, wie „schwer“ es ist, einen bewegten Körper zu stoppen.</p>
+      <div class="fx">p = m · v &nbsp;·&nbsp; Einheit: kg·m/s (auch N·s)</div>
+      <small data-i18n="dyn.g2.p.ex">Beispiel: Fahrrad 20 kg · 5 m/s → p = 100 kg·m/s. Ein ruhender LKW hat trotz grosser Masse den Impuls 0.</small>
+    </div>
+    <div class="rule">
+      <b data-i18n="dyn.g2.stoss.t">Kraftstoß</b>
+      <p class="muted" data-i18n="dyn.g2.stoss.d">Eine Kraft, die über eine Zeit wirkt, ändert den Impuls: der Kraftstoß F · t entspricht genau der Impulsänderung m · Δv.</p>
+      <div class="fx">F · t = Δp = m · Δv</div>
+      <small data-i18n="dyn.g2.stoss.ex">Beispiel: Bremsen mit 4000 N über 2 s → Kraftstoß 8000 N·s → der Impuls eines 800-kg-Autos sinkt um 10 m/s.</small>
+    </div>
+    <div class="rule">
+      <b data-i18n="dyn.g2.erh.t">Impulserhaltung</b>
+      <p class="muted" data-i18n="dyn.g2.erh.d">Bei Stößen und Explosionen bleibt der gesamte Impuls des Systems erhalten – wenn keine äussere Kraft wirkt. Darum kennt man beim Rückstoß einer Schrotflinte die Impulse von Kugel und Waffe gleich gross.</p>
+      <div class="fx">Σp_vor = Σp_nach</div>
+      <small data-i18n="dyn.g2.erh.ex">Beispiel: 2 kg · 3 m/s trifft 1 kg Ruhe → nach dem Stoss: 9 kg·m/s auf 3 kg → 3 m/s gemeinsam.</small>
+    </div>
+  </div>
+
+  <h3 class="blk" data-i18n="dyn.g3.title">Arbeit, Energien &amp; Energieerhaltung</h3>
+  <div class="card">
+    <div class="rule">
+      <b data-i18n="dyn.g3.w.t">Die Arbeit</b>
+      <p class="muted" data-i18n="dyn.g3.w.d">Wird ein Körper mit einer Kraft über einen Weg verschoben, verrichtet die Kraft Arbeit. Die Einheit ist das Joule (J). Steht die Kraft senkrecht zum Weg, wird keine Arbeit verrichtet.</p>
+      <div class="fx">W = F · s &nbsp;·&nbsp; 1 J = 1 N · m</div>
+      <small data-i18n="dyn.g3.w.ex">Beispiel: 30 N über 4 m → W = 120 J. Ein Wagen, der auf der Stelle steht, leistet trotz Zugkraft 0 J Arbeit.</small>
+    </div>
+    <div class="rule">
+      <b data-i18n="dyn.g3.ek.t">Kinetische Energie</b>
+      <p class="muted" data-i18n="dyn.g3.ek.d">Ein bewegter Körper besitzt kinetische Energie. Sie wächst quadratisch mit der Geschwindigkeit – bei doppeltem Tempo ist also viermal so viel Energie im Spiel (und viermal so lang die Bremsstrecke).</p>
+      <div class="fx">E_kin = ½ · m · v²</div>
+      <small data-i18n="dyn.g3.ek.ex">Beispiel: 800-kg-Auto · 10 m/s → E_kin = ½ · 800 · 100 = 40 000 J = 40 kJ.</small>
+    </div>
+    <div class="rule">
+      <b data-i18n="dyn.g3.ep.t">Lagenenergie (potentielle Energie)</b>
+      <p class="muted" data-i18n="dyn.g3.ep.d">Ein Körper hat in der Höhe gespeicherte Energie: Je höher und schwerer, desto mehr Lageenergie. Sie wird frei, wenn der Körper fällt – und in Bewegung (kinetische Energie) umgewandelt.</p>
+      <div class="fx">E_pot = m · g · h</div>
+      <small data-i18n="dyn.g3.ep.ex">Beispiel: 2 kg auf 5 m Höhe → E_pot = 2 · 10 · 5 = 100 J. Unten ist daraus (ohne Reibung) E_kin = 100 J → v = 10 m/s.</small>
+    </div>
+    <div class="rule">
+      <b data-i18n="dyn.g3.erh.t">Energieerhaltungssatz</b>
+      <p class="muted" data-i18n="dyn.g3.erh.d">Energie entsteht nicht und vergeht nicht – sie wandelt sich nur um. In einem geschlossenen System bleibt die Gesamtsumme aus Lage- und kinetischer Energie konstant.</p>
+      <div class="fx">E_ges = E_pot + E_kin = konstant</div>
+      <small data-i18n="dyn.g3.erh.ex">Beispiel: Im Tal der Schanze ist die ganze Lageenergie in Bewegung umgesetzt – die Animation zeigt es live!</small>
+    </div>
+  </div>
+  <h3 class="blk" data-i18n="dyn.a2.title">Energieerhaltung – Animation</h3>
+  <p class="muted" data-i18n="dyn.a2.p1">Ein Massepunkt gleitet reibungsfrei eine geschwungene Bahn hinunter und wieder hoch. Stelle Starthöhe und Masse ein und beobachte die drei Live-Balken: Lageenergie (gelb), kinetische Energie (cyan) und die Gesamtsumme (grün) bleibt konstant.</p>
+  <div class="card">
+    <div class="anim-grid side">
+      <div class="anim-box">
+        <h4 data-i18n="dyn.a2.track">Geschwungene Bahn (reibungsfrei)</h4>
+        <canvas id="cvCoaster" width="640" height="300" aria-label="Animation: Energieerhaltung auf geschwungener Bahn"></canvas>
+        <div class="row" style="margin-top:10px">
+          <button class="btn primary small" type="button" id="btnF2Play" data-i18n="dyn.a2.play">▶ Start</button>
+          <button class="btn small" type="button" id="btnF2Pause" data-i18n="dyn.a2.pause">⏸ Pause</button>
+          <button class="btn small" type="button" id="btnF2Reset" data-i18n="dyn.a2.reset">↻ Reset</button>
+        </div>
+      </div>
+      <div class="anim-box">
+        <h4 data-i18n="dyn.a2.live">Energie-Balken (live)</h4>
+        <div class="ebar">
+          <div class="eb-k"><span><span class="dot" style="background:var(--amber)"></span><span data-i18n="dyn.a2.epot">Lageenergie E_pot</span></span><b id="ebPotVal" style="color:var(--amber)">0 J</b></div>
+          <div class="eb-track"><i id="ebPot" style="width:0%;background:var(--amber)"></i></div>
+        </div>
+        <div class="ebar">
+          <div class="eb-k"><span><span class="dot" style="background:var(--cyan)"></span><span data-i18n="dyn.a2.ekin">Kinetische Energie E_kin</span></span><b id="ebKinVal" style="color:var(--cyan)">0 J</b></div>
+          <div class="eb-track"><i id="ebKin" style="width:0%;background:var(--cyan)"></i></div>
+        </div>
+        <div class="ebar">
+          <div class="eb-k"><span><span class="dot" style="background:var(--green)"></span><span data-i18n="dyn.a2.edges">Gesamt E_ges</span></span><b id="ebGesVal" style="color:var(--green2)">0 J</b></div>
+          <div class="eb-track"><i id="ebGes" style="width:100%;background:var(--green)"></i></div>
+        </div>
+        <div class="live" style="margin-top:12px">
+          <div class="lv"><div class="lk" data-i18n="dyn.a2.v">Tempo |v|</div><div class="lval" id="lvA2V">0,0 m/s</div></div>
+          <div class="lv"><div class="lk" data-i18n="dyn.a2.hcur">aktuelle Höhe h</div><div class="lval" id="lvA2H">0,0 m</div></div>
+        </div>
+        <p class="muted" style="margin-top:12px" data-i18n="dyn.a2.hint">Tipp: Erhöhe die Starthöhe – die Gesamtsumme (grün) wächst, aber E_pot und E_kin addieren sich das ganze Spiel über zur selben Summe.</p>
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <div style="flex:1;min-width:220px">
+        <label class="muted" for="slH" data-i18n="dyn.a2.h">Starthöhe h (m)</label>
+        <input type="range" id="slH" min="1" max="10" step="0.5" value="6">
+      </div>
+      <div style="flex:1;min-width:220px">
+        <label class="muted" for="slM2" data-i18n="dyn.a2.m">Masse m (kg)</label>
+        <input type="range" id="slM2" min="1" max="20" step="1" value="4">
+      </div>
+    </div>
+  </div>
+
+  <h3 class="blk" data-i18n="dyn.g4.title">Leistung &amp; Wirkungsgrad</h3>
+  <div class="card">
+    <div class="rule">
+      <b data-i18n="dyn.g4.P.t">Die Leistung</b>
+      <p class="muted" data-i18n="dyn.g4.P.d">Leistung sagt, wie viel Arbeit pro Sekunde verrichtet wird. Die Einheit ist das Watt (W): 1 W = 1 J/s. Ein Motor mit 100 W verrichtet in 10 s 1000 J Arbeit.</p>
+      <div class="fx">P = W / t &nbsp;·&nbsp; P = F · v</div>
+      <small data-i18n="dyn.g4.P.ex">Beispiel: 600 J in 3 s → P = 200 W. Ein Radfahrer mit 300 W über 10 s → W = 3000 J.</small>
+    </div>
+    <div class="rule">
+      <b data-i18n="dyn.g4.eta.t">Der Wirkungsgrad</b>
+      <p class="muted" data-i18n="dyn.g4.eta.d">Keine Maschine wandelt zugeführte Energie vollständig in nutzbare Arbeit um – ein Teil geht (fast immer) als Wärme verloren. Der Wirkungsgrad vergleicht abgegebene und zugeführte Energie.</p>
+      <div class="fx">η = P_ab / P_zu · 100 % &nbsp;(bzw. E_ab / E_zu)</div>
+      <small data-i18n="dyn.g4.eta.ex">Beispiel: Glühlampe 60 W → 3 W Licht, 57 W Wärme → η ≈ 5 %. Elektroauto ≈ 85 %, Benzinmotor ≈ 25–35 %.</small>
+    </div>
+    <div class="rule">
+      <b data-i18n="dyn.g4.alltag.t">Aus dem Alltag</b>
+      <p class="muted" data-i18n="dyn.g4.alltag.d">Warum Leistung wichtig ist: Ein Bergsteiger, der 600 J Arbeit in 10 Minuten verrichtet, leistet nur 1 W – der Berglift schafft dieselbe Arbeit in 10 s mit 60 W. Gleiche Arbeit, andere Zeit, andere Leistung.</p>
+      <div class="fx">1 kW = 1000 W &nbsp;·&nbsp; 1 PS ≈ 735 W</div>
+      <small data-i18n="dyn.g4.alltag.ex">Beispiel: Ein Föhn mit 1000 W, 5 Minuten eingeschaltet → 300 000 J = 0,083 kWh.</small>
+    </div>
+  </div>
+
+  <figure class="gfig">
+    <svg viewBox="0 0 640 200" role="img" aria-label="F antrieb minus F R equals F res">
+      <line x1="40" y1="150" x2="600" y2="150" stroke="var(--dim)" stroke-width="2"/>
+      <rect x="270" y="100" width="100" height="50" rx="6" fill="var(--bg3)" stroke="var(--border)" stroke-width="2"/>
+      <text x="320" y="130" font-size="14" fill="var(--fg)" text-anchor="middle">m</text>
+      <line x1="370" y1="125" x2="470" y2="125" stroke="var(--amber)" stroke-width="4"/>
+      <path d="M 470 125 L 452 117 L 452 133 Z" fill="var(--amber)"/>
+      <text x="478" y="118" font-size="13" fill="var(--amber)">F_antrieb</text>
+      <line x1="270" y1="125" x2="190" y2="125" stroke="var(--red)" stroke-width="4"/>
+      <path d="M 190 125 L 208 117 L 208 133 Z" fill="var(--red)"/>
+      <text x="120" y="118" font-size="13" fill="var(--red)">F_R</text>
+      <line x1="320" y1="70" x2="420" y2="70" stroke="var(--teal)" stroke-width="4"/>
+      <path d="M 420 70 L 402 62 L 402 78 Z" fill="var(--teal)"/>
+      <text x="428" y="66" font-size="13" fill="var(--teal)">F_res</text>
+      <line x1="320" y1="70" x2="320" y2="98" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <text x="300" y="52" font-size="13" fill="var(--fg)">F_res = F_antrieb − F_R</text>
+      <text x="200" y="185" font-size="11" fill="var(--dim)">F_antrieb &gt; F_R → a &gt; 0 · F_antrieb = F_R → a = 0</text>
+    </svg>
+    <figcaption>F_res = F_antrieb − F_R · a = F_res / m</figcaption>
+  </figure>
+  <figure class="gfig">
+    <svg viewBox="0 0 640 240" role="img" aria-label="W equals F times s as rectangle area">
+      <defs>
+        <pattern id="gfigHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="8" stroke="var(--cyan)" stroke-width="2" opacity=".55"/>
+        </pattern>
+      </defs>
+      <g stroke="var(--dim)" stroke-width="1.5">
+        <line x1="80" y1="190" x2="560" y2="190"/><line x1="80" y1="190" x2="80" y2="40"/>
+      </g>
+      <g fill="var(--dim)" font-size="12">
+        <text x="565" y="205">s</text><text x="60" y="46">F</text><text x="66" y="205">0</text>
+      </g>
+      <rect x="80" y="70" width="360" height="120" fill="url(#gfigHatch)" stroke="var(--cyan)" stroke-width="1.5"/>
+      <line x1="80" y1="70" x2="440" y2="70" stroke="var(--amber)" stroke-width="3"/>
+      <line x1="440" y1="70" x2="440" y2="190" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <text x="240" y="60" font-size="13" fill="var(--amber)" text-anchor="middle">F = const</text>
+      <text x="440" y="212" font-size="13" fill="var(--fg)" text-anchor="middle">s</text>
+      <text x="260" y="135" font-size="15" fill="var(--cyan)" text-anchor="middle">W = F · s</text>
+      <text x="260" y="158" font-size="12" fill="var(--dim)" text-anchor="middle">1 N·m = 1 J</text>
+    </svg>
+    <figcaption>W = F · s · 1 N·m = 1 J</figcaption>
+  </figure>
+  <figure class="gfig">
+    <svg viewBox="0 0 640 230" role="img" aria-label="P zu splits into P ab and P loss">
+      <rect x="30" y="80" width="150" height="60" rx="8" fill="var(--bg3)" stroke="var(--cyan)" stroke-width="2"/>
+      <text x="105" y="106" font-size="14" fill="var(--fg)" text-anchor="middle">P_zu</text>
+      <text x="105" y="126" font-size="12" fill="var(--dim)" text-anchor="middle">100 %</text>
+      <rect x="250" y="80" width="140" height="60" rx="8" fill="var(--bg3)" stroke="var(--border)" stroke-width="2"/>
+      <text x="320" y="116" font-size="14" fill="var(--fg)" text-anchor="middle">η</text>
+      <line x1="180" y1="110" x2="242" y2="110" stroke="var(--cyan)" stroke-width="3"/>
+      <path d="M 242 110 L 228 103 L 228 117 Z" fill="var(--cyan)"/>
+      <line x1="390" y1="95" x2="470" y2="60" stroke="var(--teal)" stroke-width="3"/>
+      <path d="M 470 60 L 458 72 L 453 61 Z" fill="var(--teal)"/>
+      <line x1="390" y1="125" x2="470" y2="165" stroke="var(--red)" stroke-width="3"/>
+      <path d="M 470 165 L 453 163 L 458 153 Z" fill="var(--red)"/>
+      <text x="480" y="58" font-size="13" fill="var(--teal)">P_ab</text>
+      <text x="480" y="176" font-size="13" fill="var(--red)">P_verlust</text>
+      <text x="480" y="96" font-size="12" fill="var(--dim)">η = P_ab / P_zu</text>
+      <text x="400" y="118" font-size="12" fill="var(--dim)">P_zu = P_ab + P_verlust</text>
+      <text x="320" y="212" font-size="12" fill="var(--dim)" text-anchor="middle">P_ab &lt; P_zu · η &lt; 1</text>
+    </svg>
+    <figcaption>η = P_ab / P_zu · P_zu = P_ab + P_verlust</figcaption>
+  </figure>
+  <h3 class="blk" data-i18n="dyn.g5.title">✅ Schnellcheck – 8 Basisfragen</h3>
+  <p class="muted" data-i18n="dyn.g5.lead">Kurz prüfen: Bist du bereit für das Training?</p>
+  <div class="card">
+    <div id="qcList"></div>
+    <div class="row" style="margin-top:10px">
+      <span class="muted" id="qcScore"></span>
+      <button class="btn small" type="button" id="btnQcReset" data-i18n="qc.retry">↻ Nochmal</button>
+    </div>
+  </div>
+</section>
+<!-- ================= SEITE TRAINER ================= -->
+<section class="page" id="page-trainer" aria-labelledby="tr-h2">
+  <h2 id="tr-h2" data-i18n="dyn.tr.h2">./dynamik --trainer</h2>
+  <p class="lead" data-i18n="dyn.tr.lead">Adaptives Training: 5 Stufen mit 3 Tipp-Staffeln. Drei Treffer in Folge heben dich eine Stufe, zwei Fehler in Folge senken sie wieder.</p>
+  <div class="card" id="taskCard">
+    <div class="row" style="justify-content:space-between">
+      <span class="muted" id="trLevelLabel">Level 1</span>
+      <span class="muted" id="trStreak">🔥 0</span>
+    </div>
+    <div class="task-q" id="taskQ"></div>
+    <div class="row">
+      <input type="text" id="taskInput" class="task-in" placeholder="?" aria-label="Antwort" autocomplete="off" inputmode="decimal">
+      <button class="btn primary" type="button" id="btnCheck" data-i18n="tr.check">✓ Prüfen</button>
+      <button class="btn small" type="button" id="btnHint" data-i18n="tr.hint">💡 Tipp</button>
+      <button class="btn small" type="button" id="btnNew" data-i18n="tr.new">↻ Neue Aufgabe</button>
+    </div>
+    <div class="hintbox" id="hintBox"></div>
+    <div class="feedback" id="feedback" role="status"></div>
+  </div>
+
+  <details class="cheat card" id="cheatBox">
+    <summary data-i18n="dyn.cheat.title">📋 Spickzettel – die wichtigsten Formeln</summary>
+    <ul id="cheatList"></ul>
+  </details>
+
+  <div class="card" style="margin-top:22px">
+    <h3 class="blk" data-i18n="lm.title">🖨️ Lehrer-Modus · Arbeitsblatt drucken</h3>
+    <p class="muted" data-i18n="lm.lead">Erstellt ein druckfertiges Arbeitsblatt mit den Aufgaben des gewählten Levels – inklusive Lösungen.</p>
+    <div class="row" style="margin-top:12px">
+      <span class="lm-lbl" data-i18n="lm.level">Stufe</span>
+      <select id="lmLevel"></select>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <span class="lm-lbl" data-i18n="lm.count">Anzahl</span>
+      <input type="number" id="lmCount" min="4" max="24" value="8" style="width:90px">
+    </div>
+    <div class="row" style="margin-top:12px">
+      <label class="lm-ck"><input type="checkbox" id="lmName" checked> <span data-i18n="lm.name">Name &amp; Datum</span></label>
+      <label class="lm-ck"><input type="checkbox" id="lmSolutions"> <span data-i18n="lm.solutions">Lösungen</span></label>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn primary" type="button" id="btnLmPrint" data-i18n="lm.print">🖨️ Drucken</button>
+      <button class="btn" type="button" id="btnLmPreview" data-i18n="lm.preview">👁 Vorschau</button>
+    </div>
+  </div>
+</section>
+<!-- ================= SEITE TEXTAUFGABEN ================= -->
+<section class="page" id="page-word" aria-labelledby="word-h2">
+  <h2 id="word-h2" data-i18n="dyn.word.h2">./dynamik --textaufgaben</h2>
+  <p class="lead" data-i18n="dyn.word.lead">Neun Textaufgaben aus dem Alltag – in drei Stufen: richtige Formel wählen, Einheiten umrechnen (Achtung, gemischte Einheiten!), dann das Ergebnis berechnen. Gelöste Aufgaben werden lokal gespeichert.</p>
+  <div class="wbar">
+    <span class="muted" id="wordSolved" data-i18n="dyn.word.solved">Gelöst: 0 / 9</span>
+    <div class="pbar wprog"><i id="wordBar" style="width:0%"></i></div>
+    <button class="btn small" type="button" id="wordReset" data-i18n="dyn.word.reset">↻ Zurücksetzen</button>
+  </div>
+  <div class="row" id="wordChips" style="margin-bottom:14px" role="group" aria-label="Filter"></div>
+  <div class="card" id="wordCard"></div>
+  <div class="row" style="justify-content:space-between">
+    <button class="btn small" type="button" id="wordPrev" data-i18n="dyn.word.prev">← Vorherige</button>
+    <button class="btn small" type="button" id="wordNext" data-i18n="dyn.word.next">Nächste →</button>
+  </div>
+</section>
+<!-- ================= SEITE INFO ================= -->
+<section class="page" id="page-info" aria-labelledby="info-h2">
+  <h2 id="info-h2" data-i18n="dyn.info.h2">./dynamik --info</h2>
+  <p class="lead" data-i18n="dyn.info.lead">Alles Wichtige zum Dynamik-Trainer: Didaktik, Bedienung und Datenschutz.</p>
+
+  <h3 class="blk" data-i18n="info.ped.title">🎓 Didaktik (DMK/DPK &amp; Sek I)</h3>
+  <p class="muted" data-i18n="dyn.info.ped.p1">Der Trainer folgt dem Lehrplan der Sekundarstufe I (DMK/DPK, Schweiz): Kraft und resultierende Kraft, Newtonsches Grundgesetz F = m · a, Gewichtskraft, Reibung, Impuls und Kraftstoß, Arbeit sowie die Energien (kinetisch, potentiell) mit Energieerhaltung, dazu Leistung und Wirkungsgrad. Das adaptive Stufensystem passt sich dem Können an: Drei Treffer in Folge heben dich eine Stufe, zwei Fehler in Folge senken sie wieder. Jede Aufgabe hat drei Tipp-Staffeln und einen Spickzettel.</p>
+
+  <h3 class="blk" data-i18n="info.how.title">🕹️ Bedienung</h3>
+  <ul class="muted" style="margin-left:20px">
+    <li data-i18n="info.how.1">Auf der Startseite ein Level wählen (oder „Auto" für adaptiv) und „Training starten" drücken.</li>
+    <li data-i18n="info.how.2">Antwort eintippen und mit ✓ Prüfen oder Enter bestätigen. Bei Fehlern helfen die 3 Tipp-Staffeln (💡).</li>
+    <li data-i18n="dyn.info.how.3">In den Grundlagen warten zwei interaktive Animationen und ein Schnellcheck mit 8 Fragen; der Lehrer-Modus druckt ein Arbeitsblatt.</li>
+    <li data-i18n="info.how.4">Sprache und Sound lassen sich im Menü wechseln – auch offline.</li>
+  </ul>
+
+  <h3 class="blk" data-i18n="info.priv.title">🔒 Datenschutz</h3>
+  <p class="muted" data-i18n="info.priv.p1">Alle Daten (Fortschritt, Sprache, Sound) bleiben in deinem Browser (localStorage). Es gibt keine Server, keine Cookies und keine Werbung. Die App funktioniert vollständig offline als einzige HTML-Datei.</p>
+
+  <h3 class="blk" data-i18n="info.credits.title">📚 Quellen &amp; Lizenz</h3>
+  <p class="muted" data-i18n="dyn.info.credits.p1">Basierend auf den Lehrplänen DMK/DPK für die Sekundarstufe I (Dynamik des Massepunktes). Freie Nutzung im Unterricht. Teil des Physics Lab.</p>
+</section>
+</main>
+<!-- ================= MOBIL-SCHNELLNAV ================= -->
+<nav id="quicknav" aria-label="Seiten">
+  <button type="button" data-page="start" class="active"><span class="qn-i">🚀</span><span data-i18n="nav.start">Start</span></button>
+  <button type="button" data-page="grundlagen"><span class="qn-i">📚</span><span data-i18n="nav.grundlagen">Grundlagen</span></button>
+  <button type="button" data-page="trainer"><span class="qn-i">🎯</span><span data-i18n="nav.trainer">Trainer</span></button>
+  <button type="button" data-page="word"><span class="qn-i">📝</span><span data-i18n="nav.word">Textaufgaben</span></button>
+  <button type="button" data-page="info"><span class="qn-i">ℹ️</span><span data-i18n="nav.info">Info</span></button>
+</nav>
+
+<div id="printSheet"></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(String(id).replace(/^#/,''));
+const I18N={
+de:{
+'dyn.app.sub':'Dynamik · DMK/DPK · Offline · v1.0',
+'dyn.app.title':'Dynamik-Trainer',
+'ui.language':'Sprache','ui.install':'＋ Sprache installieren','ui.exportLang':'⇩ Vorlage',
+'snd.on':'🔊 Sound an','snd.off':'🔇 Sound aus',
+'lang.installed':'Sprache installiert ✓','lang.invalid':'Ungültige Sprachdatei!','lang.loaded':'Sprache: {n}',
+'nav.home':'🏠 Übersicht','nav.start':'🚀 Start','nav.grundlagen':'📚 Grundlagen','nav.trainer':'🎯 Trainer','nav.word':'📝 Textaufgaben','nav.info':'ℹ️ Info',
+'nav.si':'📏 SI-Einheiten','nav.kin':'🏃 Kinematik','nav.dyn':'🧲 Dynamik & Kräfte','nav.en':'⚡ Energie & Leistung (bald)','nav.el':'🔌 Elektrizität (bald)',
+'badges.title':'🏅 Abzeichen',
+'b1.n':'Erste Schritte','b1.d':'Erste Aufgabe gelöst',
+'b2.n':'Serie','b2.d':'5 Treffer in Folge',
+'b3.n':'Fleißig','b3.d':'50 Aufgaben gelöst',
+'b4.n':'Fortgeschritten','b4.d':'5 Aufgaben auf Stufe 3+',
+'b5.n':'Dynamik-Champion','b5.d':'Stufe 5 erreicht',
+'b6.n':'Schnellcheck','b6.d':'Schnellcheck bestanden (≥6/8)',
+'b7.n':'Multilingual','b7.d':'In 2+ Sprachen trainiert',
+'fb.ok':'✓ Richtig!','fb.no':'✗ Leider falsch.','fb.correct':'Richtig wäre: {a}','fb.good':'Sehr gut!',
+'fb.hint1':'💡 Tipp 1','fb.hint2':'💡 Tipp 2','fb.hint3':'💡 Tipp 3','fb.nohint':'Keine Tipps mehr.',
+'qc.true':'✓ Wahr','qc.false':'✗ Falsch','qc.retry':'↻ Nochmal','qc.score':'Punkte: {n} / 8',
+'qc.pass':'✓ Bestanden! Du kannst jetzt trainieren.','qc.fail':'✗ Noch nicht bestanden (≥6 von 8). Schau in die Grundlagen!',
+'tr.check':'✓ Prüfen','tr.hint':'💡 Tipp','tr.new':'↻ Neue Aufgabe',
+'lm.title':'🖨️ Lehrer-Modus · Arbeitsblatt drucken','lm.lead':'Erstellt ein druckfertiges Arbeitsblatt mit den Aufgaben des gewählten Levels – inklusive Lösungen.',
+'lm.level':'Stufe','lm.count':'Anzahl','lm.name':'Name & Datum','lm.solutions':'Lösungen','lm.print':'🖨️ Drucken','lm.preview':'👁 Vorschau',
+'dyn.lm.tasks':'Aufgaben','dyn.lm.date':'Datum',
+'info.ped.title':'🎓 Didaktik (DMK/DPK & Sek I)',
+'info.how.title':'🕹️ Bedienung',
+'info.how.1':'Auf der Startseite ein Level wählen (oder „Auto" für adaptiv) und „Training starten" drücken.',
+'info.how.2':'Antwort eintippen und mit ✓ Prüfen oder Enter bestätigen. Bei Fehlern helfen die 3 Tipp-Staffeln (💡).',
+'info.how.4':'Sprache und Sound lassen sich im Menü wechseln – auch offline.',
+'info.priv.title':'🔒 Datenschutz',
+'info.priv.p1':'Alle Daten (Fortschritt, Sprache, Sound) bleiben in deinem Browser (localStorage). Es gibt keine Server, keine Cookies und keine Werbung. Die App funktioniert vollständig offline als einzige HTML-Datei.',
+'info.credits.title':'📚 Quellen & Lizenz',
+'dyn.st.h2':'./dynamik --start',
+'dyn.st.lead':'Willkommen im Dynamik-Trainer! Hier lernst du Kraft & Newton, Impuls, Arbeit, Energieerhaltung, Leistung und Wirkungsgrad – Schritt für Schritt, adaptiv und mit Sound-Feedback.',
+'dyn.st.dash.title':'📈 Dein Fortschritt','dyn.st.solved':'Aufgaben gelöst','dyn.st.acc':'Trefferquote','dyn.st.streak':'Aktuelle Serie','dyn.st.level':'Level (1–5)',
+'dyn.st.lvsel':'Stufe wählen','dyn.st.autohint':'Auto passt die Schwierigkeit anhand deiner Trefferquote an.','dyn.st.start':'▶ Training starten',
+'dyn.lvl.auto':'Auto',
+'dyn.lvl.1':'Kraft-Basics','dyn.lvl.2':'F = m · a','dyn.lvl.3':'Impuls','dyn.lvl.4':'Arbeit & Energie','dyn.lvl.5':'Profi',
+'dyn.lvl.1d':'Einheiten von Kraft, Arbeit und Leistung erkennen',
+'dyn.lvl.2d':'F = m · a · Gewichtskraft F_G = m · g · Reibung',
+'dyn.lvl.3d':'Impuls p = m · v und Kraftstoß F · t = m · Δv',
+'dyn.lvl.4d':'W = F · s · E_kin = ½·m·v² · E_pot = m·g·h · Energieerhaltung',
+'dyn.lvl.5d':'Leistung, Wirkungsgrad und gemischte Aufgaben',
+'dyn.gr.h2':'./dynamik --grundlagen',
+'dyn.gr.lead':'Die wichtigsten Grundlagen der Dynamik: Kraft und Newton, Impuls & Kraftstoß, Arbeit und Energieerhaltung sowie Leistung & Wirkungsgrad – mit zwei interaktiven Animationen und Schnellcheck.',
+'dyn.g1.title':'Kraft & Newtonsches Grundgesetz',
+'dyn.g1.f.t':'Die Kraft','dyn.g1.f.d':'Kräfte sind Stöße, Züge oder Drucke auf Körper. Sie können Ruhe, Bewegung, Richtung oder Form von Körpern verändern – messen tut man sie in Newton (N).','dyn.g1.f.ex':'Beispiel: Ein Apfel mit ca. 100 g Gewicht zieht mit etwa 1 N an der Waage.',
+'dyn.g1.newton.t':'Newtonsches Grundgesetz (Aktivitätsgesetz)','dyn.g1.newton.d':'Die Beschleunigung eines Körpers ist direkt proportional zur resultierenden Kraft und umgekehrt proportional zu seiner Masse. Ohne resultierende Kraft (Gleichgewicht) bleibt die Bewegung unverändert.','dyn.g1.newton.ex':'Beispiel: 5 kg · 2 m/s² → F = 10 N. Dieselbe Kraft auf 10 kg ergibt nur noch 1 m/s².',
+'dyn.g1.weight.t':'Gewichtskraft','dyn.g1.weight.d':'Die Anziehungskraft der Erde auf einen Körper heißt Gewichtskraft. Sie wächst mit der Masse – die Erdbeschleunigung ist g ≈ 9,81 m/s² (im Trainer: g = 10 m/s² für einfache Zahlen).','dyn.g1.weight.ex':'Beispiel: 20 kg · 10 m/s² → F_G = 200 N. Auf dem Mond wäre es nur etwa ⅓ davon.',
+'dyn.g1.friction.t':'Reibung','dyn.g1.friction.d':'Gegenüberliegende Oberflächen hemmen einander: Die Reibungskraft wirkt immer entgegengesetzt zur Bewegung und vermindert die resultierende Kraft. Sie macht Bewegung „teurer" – sie wird in Wärme umgesetzt.','dyn.g1.friction.ex':'Beispiel: 60 N Schub − 20 N Reibung → F_res = 40 N für m = 8 kg → a = 5 m/s².',
+'dyn.a1.title':'Kraft & Bewegung – Animation',
+'dyn.a1.p1':'Ein Block liegt auf einer waagerechten Bahn. Stelle Kraft F und Masse m ein – und beobachte, wie sich resultierende Kraft, Beschleunigung, Geschwindigkeit und Weg entwickeln. Optional kannst du Reibung zuschalten.',
+'dyn.a1.track':'Block auf der Bahn','dyn.a1.play':'▶ Start','dyn.a1.pause':'⏸ Pause','dyn.a1.reset':'↻ Reset',
+'dyn.a1.frOn':'mit Reibung','dyn.a1.legF':'Kraft F (gelb) / Reibung (rot)','dyn.a1.legV':'Geschwindigkeit v (cyan)',
+'dyn.a1.F':'Kraft F (N)','dyn.a1.m':'Masse m (kg)','dyn.a1.Fr':'Reibungskraft F_R (N)',
+'dyn.a1.Fres':'Resultierende Kraft','dyn.a1.a':'Beschleunigung a','dyn.a1.v':'Geschwindigkeit v(t)','dyn.a1.s':'Weg s(t)','dyn.a1.t':'Zeit t',
+'dyn.a1.hint':'Tipp: Stelle erst die Kraft ein, dann die Masse – und beobachte, wie a = F_res / m steigt oder sinkt. Mit Reibung bleibt der Block stehen, bis F > F_R ist.',
+'dyn.g2.title':'Impuls & Kraftstoß',
+'dyn.g2.p.t':'Der Impuls','dyn.g2.p.d':'Der Impuls (Bewegungsgröße) eines Körpers ist das Produkt aus Masse und Geschwindigkeit. Er misst, wie „schwer" es ist, einen bewegten Körper zu stoppen.','dyn.g2.p.ex':'Beispiel: Fahrrad 20 kg · 5 m/s → p = 100 kg·m/s. Ein ruhender LKW hat trotz grosser Masse den Impuls 0.',
+'dyn.g2.stoss.t':'Kraftstoß','dyn.g2.stoss.d':'Eine Kraft, die über eine Zeit wirkt, ändert den Impuls: der Kraftstoß F · t entspricht genau der Impulsänderung m · Δv.','dyn.g2.stoss.ex':'Beispiel: Bremsen mit 4000 N über 2 s → Kraftstoß 8000 N·s → der Impuls eines 800-kg-Autos sinkt um 10 m/s.',
+'dyn.g2.erh.t':'Impulserhaltung','dyn.g2.erh.d':'Bei Stößen und Explosionen bleibt der gesamte Impuls des Systems erhalten – wenn keine äussere Kraft wirkt. Darum kennt man beim Rückstoß einer Schrotflinte die Impulse von Kugel und Waffe gleich gross.','dyn.g2.erh.ex':'Beispiel: 2 kg · 3 m/s trifft 1 kg Ruhe → nach dem Stoss: 9 kg·m/s auf 3 kg → 3 m/s gemeinsam.',
+'dyn.g3.title':'Arbeit, Energien & Energieerhaltung',
+'dyn.g3.w.t':'Die Arbeit','dyn.g3.w.d':'Wird ein Körper mit einer Kraft über einen Weg verschoben, verrichtet die Kraft Arbeit. Die Einheit ist das Joule (J). Steht die Kraft senkrecht zum Weg, wird keine Arbeit verrichtet.','dyn.g3.w.ex':'Beispiel: 30 N über 4 m → W = 120 J. Ein Wagen, der auf der Stelle steht, leistet trotz Zugkraft 0 J Arbeit.',
+'dyn.g3.ek.t':'Kinetische Energie','dyn.g3.ek.d':'Ein bewegter Körper besitzt kinetische Energie. Sie wächst quadratisch mit der Geschwindigkeit – bei doppeltem Tempo ist also viermal so viel Energie im Spiel (und viermal so lang die Bremsstrecke).','dyn.g3.ek.ex':'Beispiel: 800-kg-Auto · 10 m/s → E_kin = ½ · 800 · 100 = 40 000 J = 40 kJ.',
+'dyn.g3.ep.t':'Lagenenergie (potentielle Energie)','dyn.g3.ep.d':'Ein Körper hat in der Höhe gespeicherte Energie: Je höher und schwerer, desto mehr Lageenergie. Sie wird frei, wenn der Körper fällt – und in Bewegung (kinetische Energie) umgewandelt.','dyn.g3.ep.ex':'Beispiel: 2 kg auf 5 m Höhe → E_pot = 2 · 10 · 5 = 100 J. Unten ist daraus (ohne Reibung) E_kin = 100 J → v = 10 m/s.',
+'dyn.g3.erh.t':'Energieerhaltungssatz','dyn.g3.erh.d':'Energie entsteht nicht und vergeht nicht – sie wandelt sich nur um. In einem geschlossenen System bleibt die Gesamtsumme aus Lage- und kinetischer Energie konstant.','dyn.g3.erh.ex':'Beispiel: Im Tal der Schanze ist die ganze Lageenergie in Bewegung umgesetzt – die Animation zeigt es live!',
+'dyn.a2.title':'Energieerhaltung – Animation',
+'dyn.a2.p1':'Ein Massepunkt gleitet reibungsfrei eine geschwungene Bahn hinunter und wieder hoch. Stelle Starthöhe und Masse ein und beobachte die drei Live-Balken: Lageenergie (gelb), kinetische Energie (cyan) und die Gesamtsumme (grün) bleibt konstant.',
+'dyn.a2.track':'Geschwungene Bahn (reibungsfrei)','dyn.a2.play':'▶ Start','dyn.a2.pause':'⏸ Pause','dyn.a2.reset':'↻ Reset',
+'dyn.a2.live':'Energie-Balken (live)','dyn.a2.epot':'Lageenergie E_pot','dyn.a2.ekin':'Kinetische Energie E_kin','dyn.a2.edges':'Gesamt E_ges',
+'dyn.a2.v':'Tempo |v|','dyn.a2.hcur':'aktuelle Höhe h',
+'dyn.a2.hint':'Tipp: Erhöhe die Starthöhe – die Gesamtsumme (grün) wächst, aber E_pot und E_kin addieren sich das ganze Spiel über zur selben Summe.',
+'dyn.a2.h':'Starthöhe h (m)','dyn.a2.m':'Masse m (kg)',
+'dyn.g4.title':'Leistung & Wirkungsgrad',
+'dyn.g4.P.t':'Die Leistung','dyn.g4.P.d':'Leistung sagt, wie viel Arbeit pro Sekunde verrichtet wird. Die Einheit ist das Watt (W): 1 W = 1 J/s. Ein Motor mit 100 W verrichtet in 10 s 1000 J Arbeit.','dyn.g4.P.ex':'Beispiel: 600 J in 3 s → P = 200 W. Ein Radfahrer mit 300 W über 10 s → W = 3000 J.',
+'dyn.g4.eta.t':'Der Wirkungsgrad','dyn.g4.eta.d':'Keine Maschine wandelt zugeführte Energie vollständig in nutzbare Arbeit um – ein Teil geht (fast immer) als Wärme verloren. Der Wirkungsgrad vergleicht abgegebene und zugeführte Energie.','dyn.g4.eta.ex':'Beispiel: Glühlampe 60 W → 3 W Licht, 57 W Wärme → η ≈ 5 %. Elektroauto ≈ 85 %, Benzinmotor ≈ 25–35 %.',
+'dyn.g4.alltag.t':'Aus dem Alltag','dyn.g4.alltag.d':'Warum Leistung wichtig ist: Ein Bergsteiger, der 600 J Arbeit in 10 Minuten verrichtet, leistet nur 1 W – der Berglift schafft dieselbe Arbeit in 10 s mit 60 W. Gleiche Arbeit, andere Zeit, andere Leistung.','dyn.g4.alltag.ex':'Beispiel: Ein Föhn mit 1000 W, 5 Minuten eingeschaltet → 300 000 J = 0,083 kWh.',
+'dyn.g5.title':'✅ Schnellcheck – 8 Basisfragen','dyn.g5.lead':'Kurz prüfen: Bist du bereit für das Training?',
+'dyn.tr.h2':'./dynamik --trainer',
+'dyn.tr.lead':'Adaptives Training: 5 Stufen mit 3 Tipp-Staffeln. Drei Treffer in Folge heben dich eine Stufe, zwei Fehler in Folge senken sie wieder.',
+'dyn.cheat.title':'📋 Spickzettel – die wichtigsten Formeln',
+'dyn.cheat.1':'<b>Newtonsches Grundgesetz:</b> F_res = m · a · a = F_res / m',
+'dyn.cheat.2':'<b>Gewichtskraft:</b> F_G = m · g (im Trainer: g = 10 m/s²)',
+'dyn.cheat.3':'<b>Reibung:</b> F_res = F_antrieb − F_reib',
+'dyn.cheat.4':'<b>Impuls:</b> p = m · v',
+'dyn.cheat.5':'<b>Kraftstoß:</b> F · t = Δp = m · Δv',
+'dyn.cheat.6':'<b>Arbeit:</b> W = F · s',
+'dyn.cheat.7':'<b>Kinetische Energie:</b> E_kin = ½ · m · v²',
+'dyn.cheat.8':'<b>Lagenenergie:</b> E_pot = m · g · h',
+'dyn.cheat.9':'<b>Leistung:</b> P = W / t = F · v · Einheit: Watt (W = J/s)',
+'dyn.cheat.10':'<b>Wirkungsgrad:</b> η = P_ab / P_zu (bzw. E_ab / E_zu)',
+'dyn.info.h2':'./dynamik --info',
+'dyn.info.lead':'Alles Wichtige zum Dynamik-Trainer: Didaktik, Bedienung und Datenschutz.',
+'dyn.info.ped.p1':'Der Trainer folgt dem Lehrplan der Sekundarstufe I (DMK/DPK, Schweiz): Kraft und resultierende Kraft, Newtonsches Grundgesetz F = m · a, Gewichtskraft, Reibung, Impuls und Kraftstoß, Arbeit sowie die Energien (kinetisch, potentiell) mit Energieerhaltung, dazu Leistung und Wirkungsgrad. Das adaptive Stufensystem passt sich dem Können an: Drei Treffer in Folge heben dich eine Stufe, zwei Fehler in Folge senken sie wieder. Jede Aufgabe hat drei Tipp-Staffeln und einen Spickzettel.',
+'dyn.info.how.3':'In den Grundlagen warten zwei interaktive Animationen und ein Schnellcheck mit 8 Fragen; der Lehrer-Modus druckt ein Arbeitsblatt.',
+'dyn.info.credits.p1':'Basierend auf den Lehrplänen DMK/DPK für die Sekundarstufe I (Dynamik des Massepunktes). Freie Nutzung im Unterricht. Teil des Physics Lab.',
+'dyn.qc.q1':'Die Einheit der Kraft ist das Newton (N).',
+'dyn.qc.q2':'Ohne resultierende Kraft (F_res = 0) beschleunigt ein Körper nicht.',
+'dyn.qc.q3':'Die Gewichtskraft wird in Kilogramm gemessen.',
+'dyn.qc.q4':'Die Arbeit W = F · s wird in Watt gemessen.',
+'dyn.qc.q5':'Bei doppelter Geschwindigkeit wird die kinetische Energie ebenfalls doppelt so gross.',
+'dyn.qc.q6':'Ein ruhender Körper hat den Impuls 0.',
+'dyn.qc.q7':'Leistung ist Arbeit pro Zeit.',
+'dyn.qc.q8':'Der Wirkungsgrad einer Maschine kann 120 % betragen.',
+'dyn.qc.fb1':'Richtig: 1 N = 1 kg · m/s².','dyn.qc.fb2':'Richtig: Ohne F_res bleibt die Bewegung unverändert (a = 0).',
+'dyn.qc.fb3':'Falsch: Die Gewichtskraft ist eine Kraft – gemessen wird sie in Newton (N).',
+'dyn.qc.fb4':'Falsch: Arbeit wird in Joule (J) gemessen – Watt (W) ist Leistung.',
+'dyn.qc.fb5':'Falsch: E_kin wächst quadratisch mit v – bei doppeltem v ist sie viermal so gross.',
+'dyn.qc.fb6':'Richtig: p = m · v = m · 0 = 0.','dyn.qc.fb7':'Richtig: P = W / t, Einheit Watt.','dyn.qc.fb8':'Falsch: η ist immer ≤ 100 % – ein Teil der Energie geht als Wärme verloren.',
+'dyn.q.l1a':'Welche Einheit hat die Kraft?','dyn.q.l1b':'Welche Einheit hat die Arbeit?','dyn.q.l1c':'Welche Einheit hat die Leistung?','dyn.q.l1d':'m = 5 kg, a = 2 m/s² → F = ? N',
+'dyn.q.l2a':'F = 50 N, m = 10 kg → a = ? m/s²','dyn.q.l2b':'m = 3 kg, a = 4 m/s² → F = ? N','dyn.q.l2c':'Gewichtskraft: m = 7 kg, g = 10 m/s² → F_G = ? N','dyn.q.l2d':'F_G = 50 N, g = 10 m/s² → m = ? kg','dyn.q.l2e':'F_antrieb = 80 N, F_reib = 30 N → F_res = ? N','dyn.q.l2f':'F_res = 60 N, m = 6 kg → a = ? m/s²',
+'dyn.q.l3a':'p = m · v: m = 4 kg, v = 3 m/s → p = ? kg·m/s','dyn.q.l3b':'m = 5 kg, v = 6 m/s → p = ? kg·m/s','dyn.q.l3c':'Δp = 40 kg·m/s in t = 4 s → F = ? N','dyn.q.l3d':'F = 20 N wirkt t = 3 s → Δp = ? N·s','dyn.q.l3e':'m = 2 kg, Δv = 5 m/s → Δp = ? kg·m/s','dyn.q.l3f':'p = 60 kg·m/s, m = 6 kg → v = ? m/s',
+'dyn.q.l4a':'W = F · s: F = 30 N, s = 4 m → W = ? J','dyn.q.l4b':'W = 200 J, s = 10 m → F = ? N','dyn.q.l4c':'E_kin = ½·m·v²: m = 2 kg, v = 3 m/s → E_kin = ? J','dyn.q.l4d':'E_pot = m·g·h: m = 3 kg, h = 5 m, g = 10 m/s² → E_pot = ? J','dyn.q.l4e':'E_pot = m·g·h: m = 4 kg, h = 10 m, g = 10 m/s² → E_pot = ? J','dyn.q.l4f':'E_ges = 100 J, E_pot = 40 J → E_kin = ? J',
+'dyn.q.l5a':'P = W / t: W = 600 J, t = 3 s → P = ? W','dyn.q.l5b':'P = F · v: F = 20 N, v = 5 m/s → P = ? W','dyn.q.l5c':'Motor mit P = 2000 W, t = 10 s → W = ? J','dyn.q.l5d':'P_zu = 500 W, P_ab = 400 W → Wirkungsgrad η = ? %','dyn.q.l5e':'E_pot = 100 J wird vollständig in E_kin umgesetzt: m = 2 kg → v = ? m/s','dyn.q.l5f':'Auto m = 800 kg, v = 20 m/s → E_kin = ? J',
+'dyn.h.l1a':'Kraft = Newton (N); 1 N = 1 kg · m/s².','dyn.h.l1b':'Arbeit/Energie = Joule (J); 1 J = 1 N · m.','dyn.h.l1c':'Leistung = Watt (W); 1 W = 1 J/s.','dyn.h.l1d':'F = m · a = 5 · 2.',
+'dyn.h.l2a':'a = F / m = 50 / 10.','dyn.h.l2b':'F = m · a = 3 · 4.','dyn.h.l2c':'F_G = m · g = 7 · 10.','dyn.h.l2d':'m = F_G / g = 50 / 10.','dyn.h.l2e':'F_res = 80 − 30.','dyn.h.l2f':'a = F_res / m = 60 / 6.',
+'dyn.h.l3a':'p = m · v = 4 · 3.','dyn.h.l3b':'p = m · v = 5 · 6.','dyn.h.l3c':'F = Δp / t = 40 / 4.','dyn.h.l3d':'Δp = F · t = 20 · 3.','dyn.h.l3e':'Δp = m · Δv = 2 · 5.','dyn.h.l3f':'v = p / m = 60 / 6.',
+'dyn.h.l4a':'W = F · s = 30 · 4.','dyn.h.l4b':'F = W / s = 200 / 10.','dyn.h.l4c':'E_kin = ½ · 2 · 3².','dyn.h.l4d':'E_pot = 3 · 10 · 5.','dyn.h.l4e':'E_pot = 4 · 10 · 10.','dyn.h.l4f':'E_kin = E_ges − E_pot = 100 − 40.',
+'dyn.h.l5a':'P = W / t = 600 / 3.','dyn.h.l5b':'P = F · v = 20 · 5.','dyn.h.l5c':'W = P · t = 2000 · 10.','dyn.h.l5d':'η = P_ab / P_zu · 100 = 400 / 500 · 100.','dyn.h.l5e':'½ · 2 · v² = 100 → v² = 100.','dyn.h.l5f':'E_kin = ½ · 800 · 20² = 400 · 400.',
+'dyn.ans.n':'N','dyn.ans.j':'J','dyn.ans.w':'W','dyn.ans.p':'p','dyn.ans.m':'m','dyn.ans.s':'s','dyn.ans.ms':'m/s','dyn.ans.ms2':'m/s²',
+'dyn.word.h2':'./dynamik --textaufgaben',
+'dyn.word.lead':'Neun Textaufgaben aus dem Alltag – in drei Stufen: richtige Formel wählen, Einheiten umrechnen (Achtung, gemischte Einheiten!), dann das Ergebnis berechnen. Gelöste Aufgaben werden lokal gespeichert.',
+'dyn.word.solved':'Gelöst: {n} / 9',
+'dyn.word.all':'Alle','dyn.word.easy':'Leicht','dyn.word.mid':'Mittel','dyn.word.hard':'Schwer',
+'dyn.word.prev':'← Vorherige','dyn.word.next':'Nächste →',
+'dyn.word.st1':'Schritt 1 – Richtige Formel wählen',
+'dyn.word.st2':'Schritt 2 – Einheit umrechnen (Stolperstein!)',
+'dyn.word.st3':'Schritt 3 – Einsetzen & berechnen',
+'dyn.word.check':'✓ Prüfen','dyn.word.hint':'💡 Tipp',
+'dyn.word.okF':'✓ Formel korrekt! Schritt 2 ist jetzt freigeschaltet.',
+'dyn.word.noF':'✗ Das passt nicht zu der Situation. Lies noch einmal genau, was gesucht ist.',
+'dyn.word.okC':'✓ Umrechnung korrekt! Schritt 3 ist jetzt freigeschaltet.',
+'dyn.word.noC':'✗ Noch nicht – nutze den Tipp-Button und überlege: In wie viele Einheiten der Ziel-Einheit passt der gegebene Wert?',
+'dyn.word.okA':'✓ Richtig gelöst! Musterlösung:',
+'dyn.word.noA':'✗ Noch nicht – der Tipp sagt dir, welcher Rechenschritt fehlt.',
+'dyn.word.lock2':'🔒 Schritt 2 ist gesperrt – wähle zuerst die richtige Formel.',
+'dyn.word.lock3':'🔒 Schritt 3 ist gesperrt – rechne zuerst die Einheit korrekt um.',
+'dyn.word.given':'Gegeben','dyn.word.searched':'Gesucht','dyn.word.formula':'Formel','dyn.word.insert':'Einsetzen','dyn.word.result':'Ergebnis',
+'dyn.word.reset':'↻ Fortschritt zurücksetzen',
+'dyn.word.alldone':'🏆 Alle 9 Textaufgaben gelöst – stark!',
+'dyn.word.w1.t':'Einkaufswagen schieben',
+'dyn.word.w1.s':'Du schiebst einen Einkaufswagen mit der Masse m = 2000 g und beschleunigst ihn mit a = 2 m/s². Welche Kraft F wirkt?',
+'dyn.word.w1.ch':'1 kg = 1000 g – also teile 2000 durch 1000.',
+'dyn.word.w1.wh':'Rechne F = m · a mit m = 2 kg (nach der Umrechnung!) und a = 2 m/s².',
+'dyn.word.w2.t':'Kiste anheben',
+'dyn.word.w2.s':'Du hebst eine Kiste mit der Kraft F = 40 N senkrecht um s = 250 cm nach oben. Welche Arbeit W wird verrichtet?',
+'dyn.word.w2.ch':'1 m = 100 cm – also teile 250 durch 100.',
+'dyn.word.w2.wh':'Setze W = F · s mit F = 40 N und s = 2,5 m (nach der Umrechnung) ein.',
+'dyn.word.w3.t':'Gewichtskraft eines Pakets',
+'dyn.word.w3.s':'Ein Paket hat die Masse m = 500 g. Mit g = 10 m/s² ist seine Gewichtskraft F_G = ?',
+'dyn.word.w3.ch':'1 kg = 1000 g – also teile 500 durch 1000.',
+'dyn.word.w3.wh':'Rechne F_G = m · g mit m = 0,5 kg (nach der Umrechnung) und g = 10 m/s².',
+'dyn.word.w4.t':'Federweg in der Feinmechanik',
+'dyn.word.w4.s':'Eine Feder wird mit F = 200 N um s = 50 mm zusammengedrückt. Welche Arbeit W wird dabei verrichtet?',
+'dyn.word.w4.ch':'1 m = 1000 mm – also teile 50 durch 1000.',
+'dyn.word.w4.wh':'Setze W = F · s mit F = 200 N und s = 0,05 m (nach der Umrechnung) ein.',
+'dyn.word.w5.t':'Fahrrad-Impuls',
+'dyn.word.w5.s':'Ein Fahrrad mit Gesamtmasse m = 20 kg fährt mit v = 18 km/h. Wie groß ist der Impuls p?',
+'dyn.word.w5.ch':'1 km/h = 1000 m / 3600 s – also teile 18 durch 3,6.',
+'dyn.word.w5.wh':'Rechne p = m · v mit m = 20 kg und v = 5 m/s (nach der Umrechnung).',
+'dyn.word.w6.t':'Aufzug-Leistung',
+'dyn.word.w6.s':'Ein Aufzug verrichtet beim Einebene-Fahren die Arbeit W = 12000 J in t = 1 min. Wie groß ist die Leistung P?',
+'dyn.word.w6.ch':'1 min = 60 s.',
+'dyn.word.w6.wh':'Rechne P = W / t mit W = 12000 J und t = 60 s (nach der Umrechnung).',
+'dyn.word.w7.t':'Reibung und Beschleunigung',
+'dyn.word.w7.s':'Ein Antrieb zieht einen Block mit F = 0,08 kN über eine Ebene. Die Reibung beträgt F_R = 20 N, die Masse m = 12 kg. Mit welcher Beschleunigung a bewegt sich der Block?',
+'dyn.word.w7.ch':'1 kN = 1000 N – also multipliziere 0,08 mit 1000.',
+'dyn.word.w7.wh':'Berechne erst F_res = F − F_R = 80 − 20 = 60 N, dann a = F_res / m = 60 / 12.',
+'dyn.word.w8.t':'Brems-Energie',
+'dyn.word.w8.s':'Ein Auto mit m = 1000 kg fährt mit v = 36 km/h. Beim Bremsen wird die gesamte kinetische Energie in Wärme umgewandelt. Wie groß ist E_kin?',
+'dyn.word.w8.ch':'1 km/h = 1000 m / 3600 s – also teile 36 durch 3,6.',
+'dyn.word.w8.wh':'Setze E_kin = ½ · m · v² mit m = 1000 kg und v = 10 m/s (nach der Umrechnung) ein.',
+'dyn.word.w9.t':'E-Bike-Motor & Wirkungsgrad',
+'dyn.word.w9.s':'Ein E-Bike-Motor bekommt die Leistung P_zu = 0,5 kW und gibt davon P_ab = 400 W als Nutzleistung ab. Wie groß ist der Wirkungsgrad η in Prozent?',
+'dyn.word.w9.ch':'1 kW = 1000 W – also multipliziere 0,5 mit 1000.',
+'dyn.word.w9.wh':'Rechne η = P_ab / P_zu mit P_zu = 500 W (nach der Umrechnung) und P_ab = 400 W, dann mit 100 multiplizieren.'
+},
+en:{
+'dyn.app.sub':'Dynamics · DMK/DPK · Offline · v1.0',
+'dyn.app.title':'Dynamics Trainer',
+'ui.language':'Language','ui.install':'＋ Install language','ui.exportLang':'⇩ Template',
+'snd.on':'🔊 Sound on','snd.off':'🔇 Sound off',
+'lang.installed':'Language installed ✓','lang.invalid':'Invalid language file!','lang.loaded':'Language: {n}',
+'nav.home':'🏠 Overview','nav.start':'🚀 Start','nav.grundlagen':'📚 Basics','nav.trainer':'🎯 Trainer','nav.word':'📝 Word Problems','nav.info':'ℹ️ Info',
+'nav.si':'📏 SI Units','nav.kin':'🏃 Kinematics','nav.dyn':'🧲 Dynamics & Forces','nav.en':'⚡ Energy & Power (soon)','nav.el':'🔌 Electricity (soon)',
+'badges.title':'🏅 Badges',
+'b1.n':'First Steps','b1.d':'First task solved',
+'b2.n':'Streak','b2.d':'5 hits in a row',
+'b3.n':'Hard Worker','b3.d':'50 tasks solved',
+'b4.n':'Advanced','b4.d':'5 tasks on level 3+',
+'b5.n':'Dynamics Champion','b5.d':'Reached level 5',
+'b6.n':'Quick Check','b6.d':'Passed quick check (≥6/8)',
+'b7.n':'Multilingual','b7.d':'Trained in 2+ languages',
+'fb.ok':'✓ Correct!','fb.no':'✗ Wrong, sorry.','fb.correct':'The answer is: {a}','fb.good':'Well done!',
+'fb.hint1':'💡 Hint 1','fb.hint2':'💡 Hint 2','fb.hint3':'💡 Hint 3','fb.nohint':'No more hints.',
+'qc.true':'✓ True','qc.false':'✗ False','qc.retry':'↻ Try again','qc.score':'Score: {n} / 8',
+'qc.pass':'✓ Passed! You are ready to train.','qc.fail':'✗ Not passed yet (≥6 of 8). Review the basics!',
+'tr.check':'✓ Check','tr.hint':'💡 Hint','tr.new':'↻ New task',
+'lm.title':'🖨️ Teacher Mode · Print Worksheet','lm.lead':'Creates a printable worksheet with tasks for the selected level – including solutions.',
+'lm.level':'Level','lm.count':'Count','lm.name':'Name & date','lm.solutions':'Solutions','lm.print':'🖨️ Print','lm.preview':'👁 Preview',
+'dyn.lm.tasks':'Tasks','dyn.lm.date':'Date',
+'info.ped.title':'🎓 Teaching Approach (DMK/DPK & Sek I)',
+'info.how.title':'🕹️ How to Use',
+'info.how.1':'Choose a level on the start page (or "Auto" for adaptive) and press "Start training".',
+'info.how.2':'Type your answer and press ✓ Check or Enter. The 3-stage hints (💡) help when you are wrong.',
+'info.how.4':'Language and sound can be changed in the menu – even offline.',
+'info.priv.title':'🔒 Privacy',
+'info.priv.p1':'All data (progress, language, sound) stays in your browser (localStorage). There are no servers, no cookies and no ads. The app works fully offline as a single HTML file.',
+'info.credits.title':'📚 Sources & Licence',
+'dyn.st.h2':'./dynamics --start',
+'dyn.st.lead':'Welcome to the Dynamics Trainer! Learn force & Newton, momentum, work, conservation of energy, power and efficiency – step by step, adaptive and with sound feedback.',
+'dyn.st.dash.title':'📈 Your Progress','dyn.st.solved':'Tasks solved','dyn.st.acc':'Accuracy','dyn.st.streak':'Current streak','dyn.st.level':'Level (1–5)',
+'dyn.st.lvsel':'Choose level','dyn.st.autohint':'Auto adapts the difficulty to your accuracy.','dyn.st.start':'▶ Start training',
+'dyn.lvl.auto':'Auto',
+'dyn.lvl.1':'Force Basics','dyn.lvl.2':'F = m · a','dyn.lvl.3':'Momentum','dyn.lvl.4':'Work & Energy','dyn.lvl.5':'Pro',
+'dyn.lvl.1d':'Recognise the units of force, work and power',
+'dyn.lvl.2d':'F = m · a · weight F_G = m · g · friction',
+'dyn.lvl.3d':'Momentum p = m · v and impulse F · t = m · Δv',
+'dyn.lvl.4d':'W = F · s · E_kin = ½·m·v² · E_pot = m·g·h · conservation of energy',
+'dyn.lvl.5d':'Power, efficiency and mixed tasks',
+'dyn.gr.h2':'./dynamics --basics',
+'dyn.gr.lead':'The key basics of dynamics: force and Newton, momentum & impulse, work and conservation of energy, plus power & efficiency – with two interactive animations and a quick check.',
+'dyn.g1.title':'Force & Newton\'s Law',
+'dyn.g1.f.t':'Force','dyn.g1.f.d':'Forces are pushes, pulls or presses on bodies. They can change the rest, motion, direction or shape of bodies – they are measured in newtons (N).','dyn.g1.f.ex':'Example: An apple of about 100 g pulls on the scale with about 1 N.',
+'dyn.g1.newton.t':'Newton\'s Law (Law of Acceleration)','dyn.g1.newton.d':'The acceleration of a body is directly proportional to the net force and inversely proportional to its mass. Without a net force (equilibrium) the motion does not change.','dyn.g1.newton.ex':'Example: 5 kg · 2 m/s² → F = 10 N. The same force on 10 kg gives only 1 m/s².',
+'dyn.g1.weight.t':'Weight','dyn.g1.weight.d':'The attraction of the Earth on a body is called its weight. It grows with the mass – the gravitational acceleration is g ≈ 9.81 m/s² (in this trainer: g = 10 m/s² for simple numbers).','dyn.g1.weight.ex':'Example: 20 kg · 10 m/s² → F_G = 200 N. On the Moon it would be only about ⅓ of that.',
+'dyn.g1.friction.t':'Friction','dyn.g1.friction.d':'Surfaces in contact resist each other: the friction force always acts opposite to the motion and reduces the net force. It makes motion "more expensive" – it is converted into heat.','dyn.g1.friction.ex':'Example: 60 N thrust − 20 N friction → F_res = 40 N for m = 8 kg → a = 5 m/s².',
+'dyn.a1.title':'Force & Motion – Animation',
+'dyn.a1.p1':'A block sits on a level track. Set the force F and the mass m – and watch how the net force, acceleration, velocity and distance develop. You can optionally switch on friction.',
+'dyn.a1.track':'Block on the track','dyn.a1.play':'▶ Start','dyn.a1.pause':'⏸ Pause','dyn.a1.reset':'↻ Reset',
+'dyn.a1.frOn':'with friction','dyn.a1.legF':'Force F (yellow) / friction (red)','dyn.a1.legV':'Velocity v (cyan)',
+'dyn.a1.F':'Force F (N)','dyn.a1.m':'Mass m (kg)','dyn.a1.Fr':'Friction force F_R (N)',
+'dyn.a1.Fres':'Net force','dyn.a1.a':'Acceleration a','dyn.a1.v':'Velocity v(t)','dyn.a1.s':'Distance s(t)','dyn.a1.t':'Time t',
+'dyn.a1.hint':'Tip: Set the force first, then the mass – and watch how a = F_res / m grows or shrinks. With friction the block stays put until F > F_R.',
+'dyn.g2.title':'Momentum & Impulse',
+'dyn.g2.p.t':'Momentum','dyn.g2.p.d':'The momentum of a body is the product of its mass and velocity. It measures how "hard" it is to stop a moving body.','dyn.g2.p.ex':'Example: Bike 20 kg · 5 m/s → p = 100 kg·m/s. A parked truck has momentum 0 despite its large mass.',
+'dyn.g2.stoss.t':'Impulse','dyn.g2.stoss.d':'A force acting over a time changes the momentum: the impulse F · t corresponds exactly to the momentum change m · Δv.','dyn.g2.stoss.ex':'Example: Braking with 4000 N over 2 s → impulse 8000 N·s → the momentum of an 800-kg car drops by 10 m/s.',
+'dyn.g2.erh.t':'Conservation of Momentum','dyn.g2.erh.d':'In collisions and explosions the total momentum of the system is conserved – as long as no external force acts. That is why the momenta of shot and shotgun are equal and opposite at recoil.','dyn.g2.erh.ex':'Example: 2 kg · 3 m/s hits 1 kg at rest → after impact: 9 kg·m/s on 3 kg → 3 m/s together.',
+'dyn.g3.title':'Work, Energy & Conservation of Energy',
+'dyn.g3.w.t':'Work','dyn.g3.w.d':'When a body is moved by a force over a distance, the force does work. The unit is the joule (J). If the force is perpendicular to the distance, no work is done.','dyn.g3.w.ex':'Example: 30 N over 4 m → W = 120 J. A car standing still does 0 J of work despite its pulling force.',
+'dyn.g3.ek.t':'Kinetic Energy','dyn.g3.ek.d':'A moving body possesses kinetic energy. It grows with the square of the speed – at double the speed four times as much energy is involved (and four times the braking distance).','dyn.g3.ek.ex':'Example: 800-kg car · 10 m/s → E_kin = ½ · 800 · 100 = 40 000 J = 40 kJ.',
+'dyn.g3.ep.t':'Gravitational Potential Energy','dyn.g3.ep.d':'A body has stored energy due to its height: the higher and heavier, the more potential energy. It is released when the body falls – and converted into motion (kinetic energy).','dyn.g3.ep.ex':'Example: 2 kg at 5 m height → E_pot = 2 · 10 · 5 = 100 J. At the bottom this becomes (without friction) E_kin = 100 J → v = 10 m/s.',
+'dyn.g3.erh.t':'Conservation of Energy','dyn.g3.erh.d':'Energy is neither created nor destroyed – it is only converted. In a closed system the total of potential and kinetic energy stays constant.','dyn.g3.erh.ex':'Example: In the valley of the roller coaster all potential energy has turned into motion – the animation shows it live!',
+'dyn.a2.title':'Conservation of Energy – Animation',
+'dyn.a2.p1':'A point mass glides frictionlessly down a curved track and back up. Set the start height and the mass and watch the three live bars: potential energy (yellow), kinetic energy (cyan) – and their total (green) stays constant.',
+'dyn.a2.track':'Curved track (frictionless)','dyn.a2.play':'▶ Start','dyn.a2.pause':'⏸ Pause','dyn.a2.reset':'↻ Reset',
+'dyn.a2.live':'Energy bars (live)','dyn.a2.epot':'Potential energy E_pot','dyn.a2.ekin':'Kinetic energy E_kin','dyn.a2.edges':'Total E_total',
+'dyn.a2.v':'Speed |v|','dyn.a2.hcur':'current height h',
+'dyn.a2.hint':'Tip: Increase the start height – the total (green) grows, but E_pot and E_kin always add up to the same total.',
+'dyn.a2.h':'Start height h (m)','dyn.a2.m':'Mass m (kg)',
+'dyn.g4.title':'Power & Efficiency',
+'dyn.g4.P.t':'Power','dyn.g4.P.d':'Power says how much work is done per second. The unit is the watt (W): 1 W = 1 J/s. A 100 W motor does 1000 J of work in 10 s.','dyn.g4.P.ex':'Example: 600 J in 3 s → P = 200 W. A cyclist with 300 W over 10 s → W = 3000 J.',
+'dyn.g4.eta.t':'Efficiency','dyn.g4.eta.d':'No machine converts the supplied energy completely into useful work – part of it is (almost always) lost as heat. Efficiency compares the output with the input.','dyn.g4.eta.ex':'Example: Light bulb 60 W → 3 W light, 57 W heat → η ≈ 5 %. Electric car ≈ 85 %, petrol engine ≈ 25–35 %.',
+'dyn.g4.alltag.t':'Everyday Life','dyn.g4.alltag.d':'Why power matters: A climber doing 600 J of work over 10 minutes produces only 1 W – the chairlift does the same work in 10 s with 60 W. Same work, different time, different power.','dyn.g4.alltag.ex':'Example: A 1000 W hair dryer running for 5 minutes → 300 000 J = 0.083 kWh.',
+'dyn.g5.title':'✅ Quick Check – 8 Basic Questions','dyn.g5.lead':'Short check: are you ready to train?',
+'dyn.tr.h2':'./dynamics --trainer',
+'dyn.tr.lead':'Adaptive training: 5 levels with 3-stage hints. Three hits in a row raise your level, two misses in a row lower it.',
+'dyn.cheat.title':'📋 Cheat Sheet – the most important formulas',
+'dyn.cheat.1':'<b>Newton\'s Law:</b> F_res = m · a · a = F_res / m',
+'dyn.cheat.2':'<b>Weight:</b> F_G = m · g (in this trainer: g = 10 m/s²)',
+'dyn.cheat.3':'<b>Friction:</b> F_res = F_drive − F_friction',
+'dyn.cheat.4':'<b>Momentum:</b> p = m · v',
+'dyn.cheat.5':'<b>Impulse:</b> F · t = Δp = m · Δv',
+'dyn.cheat.6':'<b>Work:</b> W = F · s',
+'dyn.cheat.7':'<b>Kinetic energy:</b> E_kin = ½ · m · v²',
+'dyn.cheat.8':'<b>Potential energy:</b> E_pot = m · g · h',
+'dyn.cheat.9':'<b>Power:</b> P = W / t = F · v · unit: watt (W = J/s)',
+'dyn.cheat.10':'<b>Efficiency:</b> η = P_out / P_in (or E_out / E_in)',
+'dyn.info.h2':'./dynamics --info',
+'dyn.info.lead':'Everything important about the Dynamics Trainer: teaching approach, how to use it and privacy.',
+'dyn.info.ped.p1':'The trainer follows the lower secondary curriculum (DMK/DPK, Switzerland): force and net force, Newton\'s law F = m · a, weight, friction, momentum and impulse, work and the energies (kinetic, potential) with conservation of energy, plus power and efficiency. The adaptive level system adjusts to your ability: three hits in a row raise a level, two misses in a row lower it. Every task has a 3-stage hint system and a cheat sheet.',
+'dyn.info.how.3':'The basics page has two interactive animations and a quick check with 8 questions; teacher mode prints a worksheet.',
+'dyn.info.credits.p1':'Based on the DMK/DPK lower secondary curricula (dynamics of the point mass). Free to use in class. Part of Physics Lab.',
+'dyn.qc.q1':'The unit of force is the newton (N).',
+'dyn.qc.q2':'Without a net force (F_res = 0) a body does not accelerate.',
+'dyn.qc.q3':'Weight is measured in kilograms.',
+'dyn.qc.q4':'Work W = F · s is measured in watts.',
+'dyn.qc.q5':'At double the speed the kinetic energy is also exactly double.',
+'dyn.qc.q6':'A body at rest has momentum 0.',
+'dyn.qc.q7':'Power is work per time.',
+'dyn.qc.q8':'The efficiency of a machine can be 120 %.',
+'dyn.qc.fb1':'True: 1 N = 1 kg · m/s².','dyn.qc.fb2':'True: without F_res the motion does not change (a = 0).',
+'dyn.qc.fb3':'False: weight is a force – it is measured in newtons (N).',
+'dyn.qc.fb4':'False: work is measured in joules (J) – watts (W) measure power.',
+'dyn.qc.fb5':'False: E_kin grows with the square of v – at double v it is four times as large.',
+'dyn.qc.fb6':'True: p = m · v = m · 0 = 0.','dyn.qc.fb7':'True: P = W / t, unit watt.','dyn.qc.fb8':'False: η is always ≤ 100 % – part of the energy is lost as heat.',
+'dyn.q.l1a':'Which unit measures force?','dyn.q.l1b':'Which unit measures work?','dyn.q.l1c':'Which unit measures power?','dyn.q.l1d':'m = 5 kg, a = 2 m/s² → F = ? N',
+'dyn.q.l2a':'F = 50 N, m = 10 kg → a = ? m/s²','dyn.q.l2b':'m = 3 kg, a = 4 m/s² → F = ? N','dyn.q.l2c':'Weight: m = 7 kg, g = 10 m/s² → F_G = ? N','dyn.q.l2d':'F_G = 50 N, g = 10 m/s² → m = ? kg','dyn.q.l2e':'F_drive = 80 N, F_friction = 30 N → F_res = ? N','dyn.q.l2f':'F_res = 60 N, m = 6 kg → a = ? m/s²',
+'dyn.q.l3a':'p = m · v: m = 4 kg, v = 3 m/s → p = ? kg·m/s','dyn.q.l3b':'m = 5 kg, v = 6 m/s → p = ? kg·m/s','dyn.q.l3c':'Δp = 40 kg·m/s in t = 4 s → F = ? N','dyn.q.l3d':'F = 20 N acts for t = 3 s → Δp = ? N·s','dyn.q.l3e':'m = 2 kg, Δv = 5 m/s → Δp = ? kg·m/s','dyn.q.l3f':'p = 60 kg·m/s, m = 6 kg → v = ? m/s',
+'dyn.q.l4a':'W = F · s: F = 30 N, s = 4 m → W = ? J','dyn.q.l4b':'W = 200 J, s = 10 m → F = ? N','dyn.q.l4c':'E_kin = ½·m·v²: m = 2 kg, v = 3 m/s → E_kin = ? J','dyn.q.l4d':'E_pot = m·g·h: m = 3 kg, h = 5 m, g = 10 m/s² → E_pot = ? J','dyn.q.l4e':'E_pot = m·g·h: m = 4 kg, h = 10 m, g = 10 m/s² → E_pot = ? J','dyn.q.l4f':'E_total = 100 J, E_pot = 40 J → E_kin = ? J',
+'dyn.q.l5a':'P = W / t: W = 600 J, t = 3 s → P = ? W','dyn.q.l5b':'P = F · v: F = 20 N, v = 5 m/s → P = ? W','dyn.q.l5c':'Motor with P = 2000 W, t = 10 s → W = ? J','dyn.q.l5d':'P_in = 500 W, P_out = 400 W → efficiency η = ? %','dyn.q.l5e':'E_pot = 100 J is fully converted into E_kin: m = 2 kg → v = ? m/s','dyn.q.l5f':'Car m = 800 kg, v = 20 m/s → E_kin = ? J',
+'dyn.h.l1a':'Force = newton (N); 1 N = 1 kg · m/s².','dyn.h.l1b':'Work/energy = joule (J); 1 J = 1 N · m.','dyn.h.l1c':'Power = watt (W); 1 W = 1 J/s.','dyn.h.l1d':'F = m · a = 5 · 2.',
+'dyn.h.l2a':'a = F / m = 50 / 10.','dyn.h.l2b':'F = m · a = 3 · 4.','dyn.h.l2c':'F_G = m · g = 7 · 10.','dyn.h.l2d':'m = F_G / g = 50 / 10.','dyn.h.l2e':'F_res = 80 − 30.','dyn.h.l2f':'a = F_res / m = 60 / 6.',
+'dyn.h.l3a':'p = m · v = 4 · 3.','dyn.h.l3b':'p = m · v = 5 · 6.','dyn.h.l3c':'F = Δp / t = 40 / 4.','dyn.h.l3d':'Δp = F · t = 20 · 3.','dyn.h.l3e':'Δp = m · Δv = 2 · 5.','dyn.h.l3f':'v = p / m = 60 / 6.',
+'dyn.h.l4a':'W = F · s = 30 · 4.','dyn.h.l4b':'F = W / s = 200 / 10.','dyn.h.l4c':'E_kin = ½ · 2 · 3².','dyn.h.l4d':'E_pot = 3 · 10 · 5.','dyn.h.l4e':'E_pot = 4 · 10 · 10.','dyn.h.l4f':'E_kin = E_total − E_pot = 100 − 40.',
+'dyn.h.l5a':'P = W / t = 600 / 3.','dyn.h.l5b':'P = F · v = 20 · 5.','dyn.h.l5c':'W = P · t = 2000 · 10.','dyn.h.l5d':'η = P_out / P_in · 100 = 400 / 500 · 100.','dyn.h.l5e':'½ · 2 · v² = 100 → v² = 100.','dyn.h.l5f':'E_kin = ½ · 800 · 20² = 400 · 400.',
+'dyn.ans.n':'N','dyn.ans.j':'J','dyn.ans.w':'W','dyn.ans.p':'p','dyn.ans.m':'m','dyn.ans.s':'s','dyn.ans.ms':'m/s','dyn.ans.ms2':'m/s²',
+'dyn.word.h2':'./dynamik --wordproblems',
+'dyn.word.lead':'Nine everyday word problems – in three steps: pick the right formula, convert the units (careful, mixed units!), then calculate the result. Solved problems are saved locally.',
+'dyn.word.solved':'Solved: {n} / 9',
+'dyn.word.all':'All','dyn.word.easy':'Easy','dyn.word.mid':'Medium','dyn.word.hard':'Hard',
+'dyn.word.prev':'← Previous','dyn.word.next':'Next →',
+'dyn.word.st1':'Step 1 – Choose the right formula',
+'dyn.word.st2':'Step 2 – Convert the unit (trap!)',
+'dyn.word.st3':'Step 3 – Substitute & calculate',
+'dyn.word.check':'✓ Check','dyn.word.hint':'💡 Hint',
+'dyn.word.okF':'✓ Correct formula! Step 2 is now unlocked.',
+'dyn.word.noF':'✗ That does not fit the situation. Read once more what is being asked.',
+'dyn.word.okC':'✓ Correct conversion! Step 3 is now unlocked.',
+'dyn.word.noC':'✗ Not yet – use the hint button and think: how many target units fit into the given value?',
+'dyn.word.okA':'✓ Correct! Model solution:',
+'dyn.word.noA':'✗ Not yet – the hint tells you which calculation step is missing.',
+'dyn.word.lock2':'🔒 Step 2 is locked – choose the right formula first.',
+'dyn.word.lock3':'🔒 Step 3 is locked – convert the unit correctly first.',
+'dyn.word.given':'Given','dyn.word.searched':'Wanted','dyn.word.formula':'Formula','dyn.word.insert':'Substitute','dyn.word.result':'Result',
+'dyn.word.reset':'↻ Reset progress',
+'dyn.word.alldone':'🏆 All 9 word problems solved – great!',
+'dyn.word.w1.t':'Pushing a shopping cart',
+'dyn.word.w1.s':'You push a shopping cart with mass m = 2000 g and accelerate it with a = 2 m/s². Which force F acts?',
+'dyn.word.w1.ch':'1 kg = 1000 g – so divide 2000 by 1000.',
+'dyn.word.w1.wh':'Calculate F = m · a with m = 2 kg (after converting!) and a = 2 m/s².',
+'dyn.word.w2.t':'Lifting a box',
+'dyn.word.w2.s':'You lift a box with force F = 40 N vertically by s = 250 cm. How much work W is done?',
+'dyn.word.w2.ch':'1 m = 100 cm – so divide 250 by 100.',
+'dyn.word.w2.wh':'Substitute W = F · s with F = 40 N and s = 2.5 m (after converting).',
+'dyn.word.w3.t':'Weight of a package',
+'dyn.word.w3.s':'A package has mass m = 500 g. With g = 10 m/s², its weight force F_G = ?',
+'dyn.word.w3.ch':'1 kg = 1000 g – so divide 500 by 1000.',
+'dyn.word.w3.wh':'Calculate F_G = m · g with m = 0.5 kg (after converting) and g = 10 m/s².',
+'dyn.word.w4.t':'Spring travel in precision mechanics',
+'dyn.word.w4.s':'A spring is compressed by s = 50 mm using F = 200 N. How much work W is done?',
+'dyn.word.w4.ch':'1 m = 1000 mm – so divide 50 by 1000.',
+'dyn.word.w4.wh':'Substitute W = F · s with F = 200 N and s = 0.05 m (after converting).',
+'dyn.word.w5.t':'Bike momentum',
+'dyn.word.w5.s':'A bicycle with total mass m = 20 kg rides at v = 18 km/h. How large is the momentum p?',
+'dyn.word.w5.ch':'1 km/h = 1000 m / 3600 s – so divide 18 by 3.6.',
+'dyn.word.w5.wh':'Calculate p = m · v with m = 20 kg and v = 5 m/s (after converting).',
+'dyn.word.w6.t':'Elevator power',
+'dyn.word.w6.s':'An elevator does work W = 12000 J in t = 1 min while moving one floor. How large is the power P?',
+'dyn.word.w6.ch':'1 min = 60 s.',
+'dyn.word.w6.wh':'Calculate P = W / t with W = 12000 J and t = 60 s (after converting).',
+'dyn.word.w7.t':'Friction and acceleration',
+'dyn.word.w7.s':'A drive pulls a block with F = 0.08 kN across a surface. Friction is F_R = 20 N, mass m = 12 kg. With which acceleration a does the block move?',
+'dyn.word.w7.ch':'1 kN = 1000 N – so multiply 0.08 by 1000.',
+'dyn.word.w7.wh':'First calculate F_res = F − F_R = 80 − 20 = 60 N, then a = F_res / m = 60 / 12.',
+'dyn.word.w8.t':'Braking energy',
+'dyn.word.w8.s':'A car with m = 1000 kg drives at v = 36 km/h. When braking, all kinetic energy is converted into heat. How large is E_kin?',
+'dyn.word.w8.ch':'1 km/h = 1000 m / 3600 s – so divide 36 by 3.6.',
+'dyn.word.w8.wh':'Substitute E_kin = ½ · m · v² with m = 1000 kg and v = 10 m/s (after converting).',
+'dyn.word.w9.t':'E-bike motor & efficiency',
+'dyn.word.w9.s':'An e-bike motor receives P_zu = 0.5 kW and delivers P_ab = 400 W of useful power. How large is the efficiency η in percent?',
+'dyn.word.w9.ch':'1 kW = 1000 W – so multiply 0.5 by 1000.',
+'dyn.word.w9.wh':'Calculate η = P_ab / P_zu with P_zu = 500 W (after converting) and P_ab = 400 W, then multiply by 100.'
+}
+};
+const EXTERNAL_LANGS=JSON.parse(localStorage.getItem('physicsLabExternalLangs')||'{}');
+const LANG_PREFIX='physlab';
+const PRESET_LANGS=[
+{code:'de',name:'Deutsch',flag:'🇩🇪',builtin:true},
+{code:'en',name:'English',flag:'🇺🇸',builtin:true},
+{code:'fr',name:'Français',flag:'🇫🇷',file:`./lang/${LANG_PREFIX}-fr.json`},
+{code:'it',name:'Italiano',flag:'🇮🇹',file:`./lang/${LANG_PREFIX}-it.json`},
+{code:'es',name:'Español',flag:'🇪🇸',file:`./lang/${LANG_PREFIX}-es.json`},
+{code:'uk',name:'Українська',label:'УКР',flag:'🇺🇦',file:`./lang/${LANG_PREFIX}-uk.json`},
+{code:'pt',name:'Português (Brasil)',label:'PT',flag:'🇧🇷',file:`./lang/${LANG_PREFIX}-pt.json`},
+{code:'ja',name:'日本語',label:'日本語',flag:'🇯🇵',file:`./lang/${LANG_PREFIX}-ja.json`}
+];
+function renderLangButtons(){const box=$('langToggle');if(!box)return;box.innerHTML='';const extra=Object.keys(EXTERNAL_LANGS).filter(c=>!PRESET_LANGS.some(p=>p.code===c)).map(c=>({code:c,name:(EXTERNAL_LANGS[c]&&(EXTERNAL_LANGS[c].name||EXTERNAL_LANGS[c]._name))||c.toUpperCase()}));PRESET_LANGS.concat(extra).forEach(p=>{const b=document.createElement('button');b.type='button';b.dataset.lang=p.code;const txt=p.label||p.code.toUpperCase();b.innerHTML=(p.flag?'<span class="lflag" aria-hidden="true">'+p.flag+'</span>':'')+'<span>'+txt+'</span>';b.title=p.name;if(p.code===LANG)b.classList.add('active');b.addEventListener('click',()=>pickLang(p.code));box.appendChild(b)})}
+async function pickLang(code){if(code==='de'||code==='en'||EXTERNAL_LANGS[code]){applyLang(code);return}const p=PRESET_LANGS.find(x=>x.code===code);if(!p||!p.file)return;try{const res=await fetch(p.file);if(!res.ok)throw 0;const pack=await res.json();if(!pack.code||!pack.name||typeof pack.messages!=='object')throw 0;EXTERNAL_LANGS[pack.code]=pack;try{localStorage.setItem('physicsLabExternalLangs',JSON.stringify(EXTERNAL_LANGS))}catch(e){}refreshLangOptions();applyLang(pack.code);langStatus(t('lang.installed'),'ok')}catch(e){langStatus(t('lang.invalid'),'err')}}
+const URL_LANG=new URLSearchParams(location.search).get('lang');
+let LANG=URL_LANG||localStorage.getItem('physicsLabLang');
+if(LANG!=='de'&&LANG!=='en'&&!EXTERNAL_LANGS[LANG])LANG='de';
+function t(key){return (I18N[LANG]&&I18N[LANG][key])||(EXTERNAL_LANGS[LANG]&&EXTERNAL_LANGS[LANG].messages&&EXTERNAL_LANGS[LANG].messages[key])||I18N.de[key]||key}
+function syncNavLinks() {
+  document.querySelectorAll('a[href$=".html"], a[href*=".html?"]').forEach(a => {
+    const raw = a.getAttribute('href');
+    if (!raw || /^(https?:|mailto:|#)/i.test(raw)) return;
+    const url = new URL(raw, location.href);
+    url.searchParams.set('lang', LANG);
+    a.setAttribute('href', url.pathname.split('/').pop() + url.search + url.hash);
+  });
+}
+function applyLang(l){
+  LANG=(l==='de'||l==='en'||EXTERNAL_LANGS[l])?l:'de';
+  try{localStorage.setItem('physicsLabLang',LANG)}catch(e){}
+  usedLangsAdd(LANG);
+  document.documentElement.lang=LANG;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const k=el.dataset.i18n;
+    const s=(I18N[LANG]&&I18N[LANG][k])||(EXTERNAL_LANGS[LANG]&&EXTERNAL_LANGS[LANG].messages&&EXTERNAL_LANGS[LANG].messages[k]);
+    if(s)el.innerHTML=s;
+  });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>{
+    const k=el.dataset.i18nPh;
+    const s=(I18N[LANG]&&I18N[LANG][k])||(EXTERNAL_LANGS[LANG]&&EXTERNAL_LANGS[LANG].messages&&EXTERNAL_LANGS[LANG].messages[k]);
+    if(s)el.placeholder=s;
+  });
+  renderDyn();
+  renderLangButtons();
+  renderStart();
+  syncNavLinks();
+}
+function refreshLangOptions(){const sel=$('langSelect');if(!sel)return;sel.innerHTML='';const mk=(code,label)=>{const o=document.createElement('option');o.value=code;o.textContent=label;sel.appendChild(o)};mk('de','Deutsch');mk('en','English');Object.keys(EXTERNAL_LANGS).forEach(c=>mk(c,EXTERNAL_LANGS[c].name||c));sel.value=LANG}
+function downloadJSON(obj,name){const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},100)}
+function langStatus(msg,kind){let p=$('langStatus');if(!p){p=document.createElement('p');p.id='langStatus';p.style.marginTop='8px';p.style.fontSize='12px';document.querySelector('.lang-panel').appendChild(p)}p.textContent=msg;p.style.color=kind==='err'?'var(--red)':'var(--green2)';setTimeout(()=>{if(p.textContent===msg)p.textContent=''},5000)}
+const USED_LANGS_KEY='physicsLabUsedLangs';
+function usedLangsGet(){let a=null;try{a=JSON.parse(localStorage.getItem(USED_LANGS_KEY)||'null')}catch(e){}return Array.isArray(a)?a.filter(x=>typeof x==='string'&&x):[]}
+function usedLangsAdd(code){if(!code)return;const a=usedLangsGet();if(a.indexOf(code)<0){a.push(code);try{localStorage.setItem(USED_LANGS_KEY,JSON.stringify(a))}catch(e){}}}
+/* ===== Sound: Web-Audio-Synthesizer mit globalem Mute ===== */
+let SOUND_ON=localStorage.getItem('physicsLabSound')!=='off';
+let audioCtx=null;
+function playSound(ok){
+  if(!SOUND_ON)return;
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    const t0=audioCtx.currentTime;
+    const notes=ok?[523.25,659.25,783.99]:[392,311.13];
+    notes.forEach((f,i)=>{
+      const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+      o.type=ok?'sine':'triangle';o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,t0+i*0.09);
+      g.gain.exponentialRampToValueAtTime(0.18,t0+i*0.09+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,t0+i*0.09+0.16);
+      o.connect(g);g.connect(audioCtx.destination);
+      o.start(t0+i*0.09);o.stop(t0+i*0.09+0.18);
+    });
+  }catch(e){}
+}
+function renderSoundBtns(){const on=$('btnSndOn'),off=$('btnSndOff');if(!on||!off)return;on.classList.toggle('on',SOUND_ON);off.classList.toggle('on',!SOUND_ON)}
+/* ===== Seiten-Navigation ===== */
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const sec=$('page-'+name);if(sec)sec.classList.add('active');
+  document.querySelectorAll('#sidebar .nav-link[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
+  document.querySelectorAll('#quicknav button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
+  if(window.innerWidth<=820)$('sidebar').classList.add('hidden');
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+$('hamburger').addEventListener('click',()=>$('sidebar').classList.toggle('hidden'));
+/* ===== Schnellcheck (8 Richtig/Falsch) ===== */
+const QC_DATA=[
+  {n:1,a:true},{n:2,a:true},{n:3,a:false},{n:4,a:false},
+  {n:5,a:false},{n:6,a:true},{n:7,a:true},{n:8,a:false}
+];
+/* ===== Aufgaben (Antworten sprachenneutral) ===== */
+const TASKS={
+1:[
+ {q:'dyn.q.l1a',ans:'N',alt:['newton','n'],h2:'dyn.h.l1a',cheat:1},
+ {q:'dyn.q.l1b',ans:'J',alt:['joule','j','nm'],h2:'dyn.h.l1b',cheat:6},
+ {q:'dyn.q.l1c',ans:'W',alt:['watt','w'],h2:'dyn.h.l1c',cheat:9},
+ {q:'dyn.q.l1d',ans:'10',h2:'dyn.h.l1d',cheat:1}],
+2:[
+ {q:'dyn.q.l2a',ans:'5',h2:'dyn.h.l2a',cheat:1},
+ {q:'dyn.q.l2b',ans:'12',h2:'dyn.h.l2b',cheat:1},
+ {q:'dyn.q.l2c',ans:'70',h2:'dyn.h.l2c',cheat:2},
+ {q:'dyn.q.l2d',ans:'5',h2:'dyn.h.l2d',cheat:2},
+ {q:'dyn.q.l2e',ans:'50',h2:'dyn.h.l2e',cheat:3},
+ {q:'dyn.q.l2f',ans:'10',h2:'dyn.h.l2f',cheat:1}],
+3:[
+ {q:'dyn.q.l3a',ans:'12',h2:'dyn.h.l3a',cheat:4},
+ {q:'dyn.q.l3b',ans:'30',h2:'dyn.h.l3b',cheat:4},
+ {q:'dyn.q.l3c',ans:'10',h2:'dyn.h.l3c',cheat:5},
+ {q:'dyn.q.l3d',ans:'60',h2:'dyn.h.l3d',cheat:5},
+ {q:'dyn.q.l3e',ans:'10',h2:'dyn.h.l3e',cheat:5},
+ {q:'dyn.q.l3f',ans:'10',h2:'dyn.h.l3f',cheat:4}],
+4:[
+ {q:'dyn.q.l4a',ans:'120',h2:'dyn.h.l4a',cheat:6},
+ {q:'dyn.q.l4b',ans:'20',h2:'dyn.h.l4b',cheat:6},
+ {q:'dyn.q.l4c',ans:'9',h2:'dyn.h.l4c',cheat:7},
+ {q:'dyn.q.l4d',ans:'150',h2:'dyn.h.l4d',cheat:8},
+ {q:'dyn.q.l4e',ans:'400',h2:'dyn.h.l4e',cheat:8},
+ {q:'dyn.q.l4f',ans:'60',h2:'dyn.h.l4f',cheat:7}],
+5:[
+ {q:'dyn.q.l5a',ans:'200',h2:'dyn.h.l5a',cheat:9},
+ {q:'dyn.q.l5b',ans:'100',h2:'dyn.h.l5b',cheat:9},
+ {q:'dyn.q.l5c',ans:'20000',alt:['20000','20 000','2e4'],h2:'dyn.h.l5c',cheat:9},
+ {q:'dyn.q.l5d',ans:'80',alt:['80%'],h2:'dyn.h.l5d',cheat:10},
+ {q:'dyn.q.l5e',ans:'10',h2:'dyn.h.l5e',cheat:7},
+ {q:'dyn.q.l5f',ans:'160000',alt:['160000','160 000','1.6e5'],h2:'dyn.h.l5f',cheat:7}]
+};
+const STORE_KEY='dynamikTrainerV1';
+function loadTrainer(){let d=null;try{d=JSON.parse(localStorage.getItem(STORE_KEY)||'null')}catch(e){}return d&&typeof d==='object'?d:{total:0,ok:0,best:0,streak:0,miss:0,level:1,hi3:0,qcPass:false}}
+function saveTrainer(d){try{localStorage.setItem(STORE_KEY,JSON.stringify(d))}catch(e){}}
+let CUR=null,HINTS=0,LAST_Q='';
+function normAns(s){return String(s).trim().replace(/\s+/g,'').replace(',','.')}
+function answerOk(task,raw){
+  const n=normAns(raw);
+  const cands=[task.ans].concat(task.alt||[]).map(x=>normAns(x));
+  if(task.cs)return cands.indexOf(n)>=0;
+  const ln=n.toLowerCase();
+  return cands.map(x=>x.toLowerCase()).indexOf(ln)>=0;
+}
+function newTask(){
+  const pool=TASKS[effLevel()]||TASKS[1];
+  let task=pool[Math.floor(Math.random()*pool.length)];
+  let guard=0;
+  while(pool.length>1&&task.q===LAST_Q&&guard++<10)task=pool[Math.floor(Math.random()*pool.length)];
+  CUR=task;LAST_Q=task.q;HINTS=0;
+  $('#taskQ').textContent=t(task.q);
+  $('#taskInput').value='';
+  $('#taskInput').disabled=false;
+  $('#hintBox').classList.remove('show');$('#hintBox').textContent='';
+  $('#feedback').className='feedback';$('#feedback').textContent='';
+  $('#trLevelLabel').textContent=t('dyn.lvl.'+effLevel());
+  $('#trStreak').textContent='🔥 '+(loadTrainer().streak||0);
+  $('#btnHint').disabled=false;
+  $('#taskInput').focus();
+}
+function showHint(){
+  if(!CUR)return;
+  HINTS++;
+  const hb=$('#hintBox');
+  hb.classList.add('show');
+  if(HINTS===1)hb.textContent=t('fb.hint1')+': '+t('dyn.cheat.'+CUR.cheat);
+  else if(HINTS===2)hb.textContent=t('fb.hint2')+': '+t(CUR.h2);
+  else if(HINTS===3)hb.textContent=t('fb.hint3')+': '+t('fb.correct').replace('{a}',CUR.ans);
+  else{hb.textContent=t('fb.nohint');$('#btnHint').disabled=true}
+}
+function checkAnswer(){
+  if(!CUR)return;
+  const raw=$('#taskInput').value;
+  if(!raw.trim())return;
+  const d=loadTrainer();
+  const ok=answerOk(CUR,raw);
+  d.total++;
+  const fb=$('#feedback');
+  if(ok){
+    d.ok++;d.streak=(d.streak||0)+1;d.miss=0;
+    if(effLevel()>=3)d.hi3=(d.hi3||0)+1;
+    if(d.streak>=3&&d.level<5){d.level++;d.streak=0}
+    d.best=Math.max(d.best||0,d.streak);
+    fb.className='feedback ok';
+    fb.textContent=t('fb.ok')+' '+t('fb.good');
+    playSound(true);
+    $('#taskInput').disabled=true;
+    saveTrainer(d);renderStart();
+    setTimeout(newTask,1100);
+  }else{
+    d.streak=0;d.miss=(d.miss||0)+1;
+    if(d.miss>=2&&d.level>1){d.level--;d.miss=0}
+    fb.className='feedback no';
+    fb.textContent=t('fb.no')+' '+t('fb.correct').replace('{a}',CUR.ans);
+    playSound(false);
+    saveTrainer(d);renderStart();
+  }
+  $('#trStreak').textContent='🔥 '+(loadTrainer().streak||0);
+}
+/* ===== Schnellcheck-Render ===== */
+let QC_STATE=null;
+function renderQC(){
+  const box=$('#qcList');if(!box)return;
+  if(!QC_STATE)QC_STATE=QC_DATA.map(()=>({done:false,ok:false}));
+  box.innerHTML='';
+  QC_DATA.forEach((q,i)=>{
+    const st=QC_STATE[i];
+    const div=document.createElement('div');
+    div.className='qc-item'+(st.done?(st.ok?' done right':' done wrong'):'');
+    div.innerHTML='<div class="q">'+(i+1)+'. '+t('dyn.qc.q'+q.n)+'</div>'+
+      '<div class="row"><button type="button" class="btn small'+(st.done&&st.ok?' primary':'')+'" data-qc="'+i+'" data-v="1"'+(st.done?' disabled':'')+'>'+t('qc.true')+'</button>'+
+      '<button type="button" class="btn small'+(st.done&&!st.ok?' primary':'')+'" data-qc="'+i+'" data-v="0"'+(st.done?' disabled':'')+'>'+t('qc.false')+'</button></div>'+
+      '<div class="fb">'+t('dyn.qc.fb'+q.n)+'</div>';
+    box.appendChild(div);
+  });
+  box.querySelectorAll('button[data-qc]').forEach(b=>b.addEventListener('click',()=>{
+    const i=parseInt(b.dataset.qc,10),v=b.dataset.v==='1';
+    QC_STATE[i]={done:true,ok:v===QC_DATA[i].a};
+    playSound(QC_STATE[i].ok);
+    const done=QC_STATE.filter(s=>s.done).length;
+    const ok=QC_STATE.filter(s=>s.done&&s.ok).length;
+    $('#qcScore').textContent=t('qc.score').replace('{n}',ok)+(done===8?(ok>=6?' · '+t('qc.pass'):' · '+t('qc.fail')):'');
+    if(done===8&&ok>=6)saveQC(true);
+    renderQC();
+  }));
+}
+/* ===== Level-Chips ===== */
+let SEL_LEVEL=parseInt(localStorage.getItem('dynTrainerLevel')||'0',10)||0;
+function renderLevelChips(){
+  const box=$('#levelChips');if(!box)return;
+  box.innerHTML='';
+  const mk=(val,label,desc)=>{
+    const b=document.createElement('button');
+    b.type='button';b.className='chip'+(SEL_LEVEL===val?' on':'');
+    b.innerHTML=label+(desc?'<span class="cl">'+desc+'</span>':'');
+    b.addEventListener('click',()=>{SEL_LEVEL=val;try{localStorage.setItem('dynTrainerLevel',String(val))}catch(e){}renderLevelChips();renderLmLevels()});
+    box.appendChild(b);
+  };
+  mk(0,t('dyn.lvl.auto'),t('dyn.st.autohint'));
+  for(let l=1;l<=5;l++)mk(l,t('dyn.lvl.'+l),t('dyn.lvl.'+l+'d'));
+}
+function renderLmLevels(){
+  const sel=$('#lmLevel');if(!sel)return;
+  const cur=sel.value;sel.innerHTML='';
+  for(let l=1;l<=5;l++){const o=document.createElement('option');o.value=String(l);o.textContent=t('dyn.lvl.'+l);sel.appendChild(o)}
+  if(cur)sel.value=cur;
+}
+/* ===== adaptive Level-Logik ===== */
+function effLevel(){
+  if(SEL_LEVEL>0)return SEL_LEVEL;
+  const d=loadTrainer();
+  return d.level||1;
+}
+/* ===== Startseiten-Statistik & Badges ===== */
+function saveQC(pass){const d=loadTrainer();if(pass)d.qcPass=true;saveTrainer(d)}
+function renderStart(){
+  const d=loadTrainer();
+  const acc=d.total>0?Math.round(d.ok/d.total*100):0;
+  const set=(id,v)=>{const el=$(id);if(el)el.textContent=v};
+  set('stSolved',d.total||0);set('stAcc',acc+'%');set('stStreak',d.best||0);set('stLevel',(d.level||1)+' / 5');
+  const bar=$('#stLevelBar');if(bar)bar.style.width=Math.round((d.level||1)/5*100)+'%';
+  const grid=$('#badgeGrid');
+  if(grid){
+    const ul=usedLangsGet();
+    const flags=[
+      {k:'b1',on:(d.total||0)>=1},{k:'b2',on:(d.best||0)>=5},{k:'b3',on:(d.total||0)>=50},
+      {k:'b4',on:(d.hi3||0)>=5},{k:'b5',on:(d.level||1)>=5},{k:'b6',on:!!d.qcPass},{k:'b7',on:ul.length>=2}
+    ];
+    grid.innerHTML=flags.map(f=>{
+      const ic=f.on?'🏅':'🔒';
+      return '<div class="badge'+(f.on?' on':'')+'"><span class="bi">'+ic+'</span><b>'+t(f.k+'.n')+'</b><small>'+t(f.k+'.d')+'</small></div>';
+    }).join('');
+  }
+}
+/* ===== Textaufgaben: 9 Alltagssituationen, 3 Stufen (Formel → Umrechnung → Ergebnis) ===== */
+const WORDS=[
+{n:1,lv:1,opts:['F = m · a','W = F · s','p = m · v'],ok:0,cv:{q:'m = 2000 g = ? kg',val:2},ans:4,unit:'N',
+ sol:{g:'m = 2 kg, a = 2 m/s²',s:'F = ?',f:'F = m · a',e:'F = 2 · 2',r:'F = 4 N'}},
+{n:2,lv:1,opts:['W = F · s','F = m · a','P = W / t'],ok:0,cv:{q:'s = 250 cm = ? m',val:2.5},ans:100,unit:'J',
+ sol:{g:'F = 40 N, s = 2.5 m',s:'W = ?',f:'W = F · s',e:'W = 40 · 2.5',r:'W = 100 J'}},
+{n:3,lv:1,opts:['F_G = m · g','F = m · a','p = m · v'],ok:0,cv:{q:'m = 500 g = ? kg',val:0.5},ans:5,unit:'N',
+ sol:{g:'m = 0.5 kg, g = 10 m/s²',s:'F_G = ?',f:'F_G = m · g',e:'F_G = 0.5 · 10',r:'F_G = 5 N'}},
+{n:4,lv:2,opts:['W = F · s','W = F / s','F = W · s'],ok:0,cv:{q:'s = 50 mm = ? m',val:0.05},ans:10,unit:'J',
+ sol:{g:'F = 200 N, s = 0.05 m',s:'W = ?',f:'W = F · s',e:'W = 200 · 0.05',r:'W = 10 J'}},
+{n:5,lv:2,opts:['p = m · v','p = F · t','p = m · a'],ok:0,cv:{q:'v = 18 km/h = ? m/s',val:5},ans:100,unit:'kg·m/s',
+ sol:{g:'m = 20 kg, v = 5 m/s',s:'p = ?',f:'p = m · v',e:'p = 20 · 5',r:'p = 100 kg·m/s'}},
+{n:6,lv:2,opts:['P = W / t','P = W · t','P = F · s'],ok:0,cv:{q:'t = 1 min = ? s',val:60},ans:200,unit:'W',
+ sol:{g:'W = 12000 J, t = 60 s',s:'P = ?',f:'P = W / t',e:'P = 12000 / 60',r:'P = 200 W'}},
+{n:7,lv:3,opts:['a = (F − F_R) / m','a = F / m','a = F · m'],ok:0,cv:{q:'F = 0.08 kN = ? N',val:80},ans:5,unit:'m/s²',
+ sol:{g:'F = 80 N, F_R = 20 N, m = 12 kg',s:'a = ?',f:'F_res = F − F_R; a = F_res / m',e:'F_res = 60 N; a = 60 / 12',r:'a = 5 m/s²'}},
+{n:8,lv:3,opts:['E_kin = ½ · m · v²','E_kin = m · v','E_kin = ½ · m · v'],ok:0,cv:{q:'v = 36 km/h = ? m/s',val:10},ans:50000,unit:'J',
+ sol:{g:'m = 1000 kg, v = 10 m/s',s:'E_kin = ?',f:'E_kin = ½ · m · v²',e:'E_kin = ½ · 1000 · 100',r:'E_kin = 50000 J'}},
+{n:9,lv:3,opts:['η = P_ab / P_zu','η = P_zu / P_ab','η = P_ab · P_zu'],ok:0,cv:{q:'P_zu = 0.5 kW = ? W',val:500},ans:80,unit:'%',
+ sol:{g:'P_zu = 500 W, P_ab = 400 W',s:'η = ?',f:'η = P_ab / P_zu',e:'η = 400 / 500',r:'η = 80 %'}}
+];
+/* ===== Textaufgaben: Inline-SVG-Illustrationen (Cyan/Amber-Stil) ===== */
+const WORD_SVGS={
+1:'<svg class="wsvg" viewBox="0 0 360 170" role="img" aria-label="Einkaufswagen mit Kraftpfeil"><defs><marker id="w1a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--amber)"/></marker><marker id="w1b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cyan)"/></marker></defs><line x1="20" y1="142" x2="345" y2="142" stroke="var(--dim)" stroke-width="2"/><path d="M125 72 L152 122 L262 122 L288 72 Z" fill="none" stroke="var(--cyan)" stroke-width="3"/><line x1="125" y1="72" x2="100" y2="56" stroke="var(--cyan)" stroke-width="3"/><circle cx="172" cy="134" r="8" fill="none" stroke="var(--fg)" stroke-width="2.5"/><circle cx="242" cy="134" r="8" fill="none" stroke="var(--fg)" stroke-width="2.5"/><line x1="295" y1="97" x2="348" y2="97" stroke="var(--amber)" stroke-width="3" marker-end="url(#w1a)"/><text x="292" y="85" fill="var(--amber)" font-size="14" font-weight="bold">F = ?</text><line x1="200" y1="52" x2="252" y2="52" stroke="var(--cyan)" stroke-width="2.5" marker-end="url(#w1b)"/><text x="182" y="42" fill="var(--cyan)" font-size="13">a = 2 m/s²</text><text x="152" y="103" fill="var(--fg)" font-size="13">m = 2000 g</text></svg>',
+2:'<svg class="wsvg" viewBox="0 0 360 170" role="img" aria-label="Kiste mit Kraft- und Maßpfeil"><defs><marker id="w2a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--amber)"/></marker><marker id="w2b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--teal)"/></marker></defs><line x1="30" y1="142" x2="330" y2="142" stroke="var(--dim)" stroke-width="2"/><rect x="115" y="82" width="95" height="60" rx="4" fill="none" stroke="var(--cyan)" stroke-width="3"/><text x="130" y="117" fill="var(--fg)" font-size="13">Kiste</text><line x1="162" y1="72" x2="162" y2="26" stroke="var(--amber)" stroke-width="3" marker-end="url(#w2a)"/><text x="172" y="42" fill="var(--amber)" font-size="14" font-weight="bold">F = 40 N</text><line x1="255" y1="142" x2="255" y2="82" stroke="var(--teal)" stroke-width="2" marker-end="url(#w2b)" marker-start="url(#w2b)"/><text x="263" y="116" fill="var(--teal)" font-size="13">s = 250 cm</text></svg>',
+3:'<svg class="wsvg" viewBox="0 0 360 170" role="img" aria-label="Paket an Federwaage"><line x1="180" y1="6" x2="180" y2="28" stroke="var(--dim)" stroke-width="2"/><rect x="150" y="28" width="60" height="72" rx="8" fill="none" stroke="var(--cyan)" stroke-width="3"/><path d="M180 38 l8 6 l-16 8 l16 8 l-16 8 l16 8 l-16 8 l16 8 l-8 6" fill="none" stroke="var(--teal)" stroke-width="2"/><text x="216" y="66" fill="var(--dim)" font-size="12">Federwaage</text><line x1="180" y1="100" x2="180" y2="114" stroke="var(--dim)" stroke-width="2"/><rect x="140" y="114" width="80" height="46" rx="4" fill="none" stroke="var(--amber)" stroke-width="3"/><text x="152" y="142" fill="var(--fg)" font-size="13">Paket</text><text x="24" y="42" fill="var(--fg)" font-size="13">m = 500 g</text><text x="24" y="64" fill="var(--amber)" font-size="14" font-weight="bold">F_G = ?</text><text x="248" y="146" fill="var(--dim)" font-size="12">g = 10 m/s²</text></svg>',
+4:'<svg class="wsvg" viewBox="0 0 360 170" role="img" aria-label="Federzylinder mit 50 mm Maßlinie"><defs><marker id="w4a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--amber)"/></marker><marker id="w4b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--teal)"/></marker></defs><rect x="60" y="58" width="150" height="56" rx="6" fill="none" stroke="var(--cyan)" stroke-width="3"/><path d="M76 86 l12 -14 l12 14 l12 -14 l12 14 l12 -14 l12 14 l12 -14 l12 14" fill="none" stroke="var(--teal)" stroke-width="2.5"/><rect x="186" y="74" width="16" height="24" fill="var(--amber)"/><line x1="202" y1="86" x2="258" y2="86" stroke="var(--amber)" stroke-width="3" marker-end="url(#w4a)"/><text x="262" y="91" fill="var(--amber)" font-size="14" font-weight="bold">F = 200 N</text><line x1="76" y1="136" x2="186" y2="136" stroke="var(--teal)" stroke-width="2" marker-end="url(#w4b)" marker-start="url(#w4b)"/><text x="96" y="156" fill="var(--teal)" font-size="13">s = 50 mm</text><text x="66" y="46" fill="var(--dim)" font-size="12">Feder / Kolben</text></svg>',
+5:'<svg class="wsvg" viewBox="0 0 360 170" role="img" aria-label="Fahrrad mit Geschwindigkeitspfeil"><circle cx="110" cy="118" r="30" fill="none" stroke="var(--cyan)" stroke-width="3"/><circle cx="240" cy="118" r="30" fill="none" stroke="var(--cyan)" stroke-width="3"/><circle cx="110" cy="118" r="3" fill="var(--fg)"/><circle cx="240" cy="118" r="3" fill="var(--fg)"/><path d="M110 118 L155 62 L225 62 L240 118 M155 62 L175 118 L110 118 M175 118 L225 62" fill="none" stroke="var(--fg)" stroke-width="2.5"/><line x1="150" y1="58" x2="140" y2="48" stroke="var(--fg)" stroke-width="2.5"/><line x1="255" y1="52" x2="320" y2="52" stroke="var(--amber)" stroke-width="3"/><path d="M320 52 l-10 -6 v12 z" fill="var(--amber)"/><text x="252" y="40" fill="var(--amber)" font-size="14" font-weight="bold">v = 18 km/h</text><text x="96" y="166" fill="var(--dim)" font-size="13">m = 20 kg</text></svg>',
+6:'<svg class="wsvg" viewBox="0 0 360 170" role="img" aria-label="Aufzugsschacht mit Höhen- und Zeitanzeige"><rect x="60" y="20" width="120" height="130" fill="none" stroke="var(--dim)" stroke-width="2"/><line x1="60" y1="85" x2="180" y2="85" stroke="var(--dim)" stroke-width="1" stroke-dasharray="4 3"/><rect x="72" y="95" width="96" height="50" fill="none" stroke="var(--cyan)" stroke-width="3"/><rect x="104" y="105" width="32" height="20" fill="var(--bg3)" stroke="var(--dim)" stroke-width="1.5"/><line x1="220" y1="145" x2="220" y2="95" stroke="var(--amber)" stroke-width="2.5"/><path d="M220 95 l-6 10 h12 z" fill="var(--amber)"/><text x="228" y="122" fill="var(--amber)" font-size="13">W = 12000 J</text><circle cx="300" cy="55" r="24" fill="none" stroke="var(--teal)" stroke-width="2.5"/><line x1="300" y1="55" x2="300" y2="38" stroke="var(--teal)" stroke-width="2"/><line x1="300" y1="55" x2="312" y2="55" stroke="var(--teal)" stroke-width="2"/><text x="272" y="96" fill="var(--teal)" font-size="13">t = 1 min</text><text x="66" y="14" fill="var(--dim)" font-size="12">Aufzug</text></svg>',
+7:'<svg class="wsvg" viewBox="0 0 360 170" role="img" aria-label="Block mit Antriebs- und Reibungskraft"><defs><marker id="w7a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--amber)"/></marker><marker id="w7b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--red)"/></marker></defs><line x1="20" y1="130" x2="340" y2="130" stroke="var(--dim)" stroke-width="2"/><rect x="140" y="76" width="80" height="54" rx="4" fill="none" stroke="var(--cyan)" stroke-width="3"/><text x="160" y="108" fill="var(--fg)" font-size="13">m = 12 kg</text><line x1="228" y1="103" x2="300" y2="103" stroke="var(--amber)" stroke-width="3" marker-end="url(#w7a)"/><text x="238" y="92" fill="var(--amber)" font-size="14" font-weight="bold">F = 0.08 kN</text><line x1="132" y1="103" x2="62" y2="103" stroke="var(--red)" stroke-width="3" marker-end="url(#w7b)"/><text x="30" y="92" fill="var(--red)" font-size="14" font-weight="bold">F_R = 20 N</text><text x="120" y="156" fill="var(--dim)" font-size="13">a = ?</text></svg>',
+8:'<svg class="wsvg" viewBox="0 0 360 170" role="img" aria-label="Auto mit Bremsspur"><line x1="20" y1="132" x2="340" y2="132" stroke="var(--dim)" stroke-width="2"/><path d="M70 118 L85 92 L150 86 L195 92 L250 98 L262 118 Z" fill="none" stroke="var(--cyan)" stroke-width="3"/><circle cx="105" cy="120" r="12" fill="none" stroke="var(--fg)" stroke-width="2.5"/><circle cx="222" cy="120" r="12" fill="none" stroke="var(--fg)" stroke-width="2.5"/><line x1="270" y1="100" x2="330" y2="100" stroke="var(--amber)" stroke-width="3"/><path d="M330 100 l-10 -6 v12 z" fill="var(--amber)"/><text x="252" y="86" fill="var(--amber)" font-size="14" font-weight="bold">v = 36 km/h</text><path d="M40 128 q8 4 16 0 q8 -4 16 0 q8 4 16 0" fill="none" stroke="var(--red)" stroke-width="2" stroke-dasharray="5 4"/><text x="34" y="150" fill="var(--red)" font-size="12">Bremsspur</text><text x="96" y="70" fill="var(--dim)" font-size="13">m = 1000 kg</text></svg>',
+9:'<svg class="wsvg" viewBox="0 0 360 170" role="img" aria-label="Motor mit Eingangs- und Nutzleistung"><defs><marker id="w9a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cyan)"/></marker><marker id="w9b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--amber)"/></marker></defs><rect x="130" y="55" width="100" height="62" rx="8" fill="none" stroke="var(--cyan)" stroke-width="3"/><text x="152" y="90" fill="var(--fg)" font-size="14" font-weight="bold">Motor</text><line x1="40" y1="86" x2="122" y2="86" stroke="var(--cyan)" stroke-width="3" marker-end="url(#w9a)"/><text x="30" y="72" fill="var(--cyan)" font-size="13">P_zu = 0.5 kW</text><line x1="238" y1="72" x2="320" y2="72" stroke="var(--amber)" stroke-width="3" marker-end="url(#w9b)"/><text x="240" y="60" fill="var(--amber)" font-size="13">P_ab = 400 W</text><path d="M240 100 q10 -8 20 0 q10 8 20 0 q10 -8 20 0" fill="none" stroke="var(--red)" stroke-width="2"/><text x="242" y="122" fill="var(--red)" font-size="12">Wärme</text><text x="120" y="146" fill="var(--dim)" font-size="13">η = P_ab / P_zu = ?</text></svg>'
+};
+/* ===== Textaufgaben: Zustand, Filter, Rendern, Prüfung ===== */
+const WORD_STORE='dynamikWordSolvedV1';
+let WORD_LIST=[],WORD_I=0,WORD_FILTER=0;
+const WORD_PROG={};
+function wordLoad(){try{const a=JSON.parse(localStorage.getItem(WORD_STORE)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function wordSave(a){try{localStorage.setItem(WORD_STORE,JSON.stringify(a))}catch(e){}}
+function wordProg(n){if(!WORD_PROG[n])WORD_PROG[n]={f:false,c:false,a:false,hint2:false,hint3:false};return WORD_PROG[n]}
+function wordNum(s){return parseFloat(String(s).replace(/\s+/g,'').replace(',','.'))}
+function renderWordChips(){
+  const box=$('wordChips');if(!box)return;box.innerHTML='';
+  [[0,'dyn.word.all'],[1,'dyn.word.easy'],[2,'dyn.word.mid'],[3,'dyn.word.hard']].forEach(d=>{
+    const b=document.createElement('button');b.type='button';
+    b.className='chip'+(WORD_FILTER===d[0]?' on':'');b.textContent=t(d[1]);
+    b.addEventListener('click',()=>{WORD_FILTER=d[0];WORD_I=0;renderWordChips();renderWord()});
+    box.appendChild(b);
+  });
+}
+function renderWord(){
+  const box=$('wordCard');if(!box)return;
+  const solved=wordLoad();
+  const se=$('wordSolved');if(se)se.textContent=t('dyn.word.solved').replace('{n}',String(solved.length));
+  const bar=$('wordBar');if(bar)bar.style.width=Math.round(solved.length/WORDS.length*100)+'%';
+  WORD_LIST=WORDS.filter(w=>!WORD_FILTER||w.lv===WORD_FILTER);
+  if(!WORD_LIST.length)WORD_LIST=WORDS.slice();
+  if(WORD_I>=WORD_LIST.length)WORD_I=0;
+  const w=WORD_LIST[WORD_I],P=wordProg(w.n),done=solved.indexOf(w.n)>=0;
+  const lvT=w.lv===1?t('dyn.word.easy'):w.lv===2?t('dyn.word.mid'):t('dyn.word.hard');
+  let h='<div class="row" style="justify-content:space-between"><span class="muted">'+lvT+' · '+(WORD_I+1)+'/'+WORD_LIST.length+(done?' · ✓':'')+'</span><b style="font-size:15px;color:var(--fg)">'+t('dyn.word.w'+w.n+'.t')+'</b></div>';
+  h+='<p class="muted" style="margin:8px 0 4px">'+t('dyn.word.w'+w.n+'.s')+'</p>';
+  h+=WORD_SVGS[w.n]||'';
+  h+='<div class="wstep"><h4>'+t('dyn.word.st1')+'</h4><div class="row">';
+  w.opts.forEach((o,i)=>{h+='<button type="button" class="btn small'+(P.f&&i===w.ok?' primary':'')+'" data-wf="'+i+'"'+(P.f?' disabled':'')+'>'+o+'</button>'});
+  h+='</div><div class="wfb'+(P.f?' ok':'')+'" id="wordFb1">'+(P.f?t('dyn.word.okF'):'')+'</div></div>';
+  h+='<div class="wstep'+(P.f?'':' locked')+'"><h4>'+t('dyn.word.st2')+'</h4>';
+  if(!P.f){h+='<p class="muted">'+t('dyn.word.lock2')+'</p>'}
+  else{
+    h+='<div class="row"><span style="font-size:15px;font-family:var(--mono)">'+w.cv.q+'</span><input type="text" id="wordIn2" class="task-in" style="min-width:110px;font-size:15px" inputmode="decimal" autocomplete="off"><button class="btn primary small" type="button" id="wordCheck2">'+t('dyn.word.check')+'</button><button class="btn small" type="button" id="wordHint2">'+t('dyn.word.hint')+'</button></div>';
+    h+='<div class="hintbox'+(P.hint2?' show':'')+'" id="wordHintBox2">'+t('dyn.word.w'+w.n+'.ch')+'</div>';
+    h+='<div class="wfb'+(P.c?' ok':'')+'" id="wordFb2">'+(P.c?t('dyn.word.okC'):'')+'</div>';
+  }
+  h+='</div>';
+  h+='<div class="wstep'+(P.c?'':' locked')+'"><h4>'+t('dyn.word.st3')+'</h4>';
+  if(!P.c){h+='<p class="muted">'+t('dyn.word.lock3')+'</p>'}
+  else if(done){
+    h+='<div class="wfb ok">'+t('dyn.word.okA')+'</div>';
+    h+='<div class="wsol show"><div><b>'+t('dyn.word.given')+':</b> '+w.sol.g+'</div><div><b>'+t('dyn.word.searched')+':</b> '+w.sol.s+'</div><div><b>'+t('dyn.word.formula')+':</b> '+w.sol.f+'</div><div><b>'+t('dyn.word.insert')+':</b> '+w.sol.e+'</div><div><b>'+t('dyn.word.result')+':</b> '+w.sol.r+'</div></div>';
+  }
+  else{
+    h+='<div class="row"><input type="text" id="wordIn3" class="task-in" style="min-width:130px;font-size:16px" inputmode="decimal" autocomplete="off"><span class="wunit">'+w.unit+'</span><button class="btn primary small" type="button" id="wordCheck3">'+t('dyn.word.check')+'</button><button class="btn small" type="button" id="wordHint3">'+t('dyn.word.hint')+'</button></div>';
+    h+='<div class="hintbox'+(P.hint3?' show':'')+'" id="wordHintBox3">'+t('dyn.word.w'+w.n+'.wh')+'</div>';
+    h+='<div class="wfb" id="wordFb3"></div>';
+  }
+  h+='</div>';
+  if(solved.length===WORDS.length)h+='<p class="wfb ok" style="margin-top:10px">'+t('dyn.word.alldone')+'</p>';
+  box.innerHTML=h;
+  box.querySelectorAll('[data-wf]').forEach(b=>b.addEventListener('click',()=>wordCheckF(parseInt(b.dataset.wf,10))));
+  const c2=$('wordCheck2');if(c2)c2.addEventListener('click',wordCheckC);
+  const h2=$('wordHint2');if(h2)h2.addEventListener('click',()=>{P.hint2=true;const hb=$('wordHintBox2');if(hb)hb.classList.add('show')});
+  const c3=$('wordCheck3');if(c3)c3.addEventListener('click',wordCheckA);
+  const h3=$('wordHint3');if(h3)h3.addEventListener('click',()=>{P.hint3=true;const hb=$('wordHintBox3');if(hb)hb.classList.add('show')});
+  const i2=$('wordIn2');if(i2)i2.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();wordCheckC()}});
+  const i3=$('wordIn3');if(i3)i3.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();wordCheckA()}});
+}
+function wordCheckF(i){
+  const w=WORD_LIST[WORD_I],P=wordProg(w.n);if(P.f)return;
+  if(i===w.ok){P.f=true;playSound(true);renderWord()}
+  else{playSound(false);const fb=$('wordFb1');if(fb){fb.textContent=t('dyn.word.noF');fb.className='wfb no'}}
+}
+function wordCheckC(){
+  const w=WORD_LIST[WORD_I],P=wordProg(w.n);if(!P.f||P.c)return;
+  const inp=$('wordIn2');if(!inp)return;
+  const v=wordNum(inp.value);
+  if(isNaN(v)||Math.abs(v-w.cv.val)>0.011){playSound(false);const fb=$('wordFb2');if(fb){fb.textContent=t('dyn.word.noC');fb.className='wfb no'}}
+  else{P.c=true;playSound(true);renderWord()}
+}
+function wordCheckA(){
+  const w=WORD_LIST[WORD_I],P=wordProg(w.n);if(!P.c||P.a)return;
+  const inp=$('wordIn3');if(!inp)return;
+  const v=wordNum(inp.value);
+  if(isNaN(v)||Math.abs(v-w.ans)>0.011){playSound(false);const fb=$('wordFb3');if(fb){fb.textContent=t('dyn.word.noA');fb.className='wfb no'}}
+  else{
+    P.a=true;playSound(true);
+    const s=wordLoad();if(s.indexOf(w.n)<0){s.push(w.n);wordSave(s)}
+    renderWord();
+  }
+}
+/* ===== Gesamter dynamischer Aufbau (bei Sprachwechsel) ===== */
+function renderDyn(){
+  renderQC();renderLevelChips();renderLmLevels();renderStart();renderCheat();renderWordChips();renderWord();
+  f1Live();a2Live();
+  if(CUR)$('#taskQ').textContent=t(CUR.q);
+  $('#qcScore').textContent=t('qc.score').replace('{n}','0');
+}
+/* ===== Cheat-Zettel (Trainer-Karte) ===== */
+function renderCheat(){
+  const ul=$('#cheatList');if(!ul)return;
+  ul.innerHTML='';
+  for(let i=1;i<=10;i++){const li=document.createElement('li');li.innerHTML=t('dyn.cheat.'+i);ul.appendChild(li)}
+}
+/* ===== Lehrer-Modus: Arbeitsblatt drucken ===== */
+function buildSheet(withSolutions){
+  const lv=parseInt($('#lmLevel').value,10)||1;
+  const cnt=Math.min(20,Math.max(1,parseInt($('#lmCount').value,10)||10));
+  const withName=$('#lmName').checked;
+  const pool=TASKS[lv];
+  let html='<div class="ps-head"><div class="ps-title">Physics Lab · '+t('dyn.app.title')+'</div><div class="ps-topic">'+t('lm.level')+': '+t('dyn.lvl.'+lv)+' · '+t('dyn.lm.tasks')+': '+cnt+'</div>';
+  if(withName)html+='<div class="ps-meta"><span>'+t('lm.name')+': ____________________________</span><span>'+t('dyn.lm.date')+': ____________</span></div>';
+  html+='</div><ol class="ps-tasks">';
+  const qs=[];
+  for(let i=0;i<cnt;i++){const task=pool[Math.floor(Math.random()*pool.length)];qs.push(task);html+='<li>'+t(task.q)+'<span class="ps-write"></span></li>'}
+  html+='</ol>';
+  if(withSolutions){
+    html+='<div class="ps-solutions"><div class="ps-sol-title">'+t('lm.solutions')+'</div><ol class="ps-sollist">';
+    qs.forEach(task=>{html+='<li>'+t(task.q)+' → <b>'+task.ans+'</b></li>'});
+    html+='</ol></div>';
+  }
+  return html;
+}
+function printSheet(){
+  const ps=$('#printSheet');if(!ps)return;
+  ps.innerHTML=buildSheet($('#lmSolutions').checked);
+  window.print();
+}
+/* ===== Zahlenformat (sprachabhängig) ===== */
+function fmtNum(x,dec){
+  const loc=LANG==='de'?'de-CH':(LANG||'de');
+  try{return x.toLocaleString(loc,{minimumFractionDigits:dec,maximumFractionDigits:dec})}
+  catch(e){return x.toFixed(dec).replace('.',',')}
+}
+/* ===== Animation 1: Kraft & Bewegung (Block auf waagerechter Bahn) ===== */
+const F1={running:false,t:0,v:0,s:0,last:0};
+function f1Params(){
+  const F=parseFloat($('#slF').value),m=parseFloat($('#slM').value);
+  const fr=$('#ckFriction').checked?parseFloat($('#slFr').value):0;
+  return{F:F,m:m,fr:fr};
+}
+function f1Acc(){const p=f1Params();const net=p.F-p.fr;return net<=0?0:net/p.m}
+function f1Reset(keepRun){F1.t=0;F1.v=0;F1.s=0;F1.running=!!keepRun;F1.last=0;drawF1();f1Live()}
+function f1Play(){if(F1.running)return;F1.running=true;F1.last=0;F1.raf=requestAnimationFrame(f1Loop)}
+function f1Pause(){F1.running=false;if(F1.raf)cancelAnimationFrame(F1.raf);F1.raf=0}
+function f1Loop(ts){
+  if(!F1.running)return;
+  if(!F1.last)F1.last=ts;
+  let dt=(ts-F1.last)/1000;F1.last=ts;
+  if(dt>0.05)dt=0.05;
+  F1.t+=dt;
+  const a=f1Acc();
+  if(a>0||F1.v>0){F1.v+=a*dt;if(F1.v<0)F1.v=0;F1.s+=F1.v*dt}
+  drawF1();f1Live();
+  F1.raf=requestAnimationFrame(f1Loop);
+}
+function f1Live(){
+  const p=f1Params();
+  const set=(id,v)=>{const el=$(id);if(el)el.textContent=v};
+  set('lvFres',fmtNum(Math.max(0,p.F-p.fr),1)+' N');
+  set('lvA1',fmtNum(f1Acc(),2)+' m/s²');
+  set('lvV1',fmtNum(F1.v,1)+' m/s');
+  set('lvS1',fmtNum(F1.s,1)+' m');
+  set('lvT1',fmtNum(F1.t,1)+' s');
+}
+function fArrow(ctx,x,y,len,color,label){
+  if(Math.abs(len)<4)return;
+  const ex=x+len;
+  ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(ex,y);ctx.stroke();
+  const d=len>0?1:-1;
+  ctx.beginPath();ctx.moveTo(ex,y);ctx.lineTo(ex-8*d,y-5);ctx.lineTo(ex-8*d,y+5);ctx.closePath();ctx.fill();
+  if(label){ctx.font='bold 13px monospace';ctx.fillText(label,ex+(d>0?6:-20),y-8)}
+}
+function drawF1(){
+  const cv=$('#cvForce');if(!cv)return;
+  const ctx=cv.getContext('2d');if(!ctx)return;
+  const W=cv.width,H=cv.height;
+  ctx.clearRect(0,0,W,H);
+  const p=f1Params();
+  const sMax=Math.max(20,F1.s*1.15);
+  const x0=40,x1=W-30,ty=H-56;
+  const sc=(x1-x0)/sMax;
+  /* Bahn */
+  ctx.strokeStyle='#27455c';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(x0,ty);ctx.lineTo(x1,ty);ctx.stroke();
+  ctx.fillStyle='#8fa9bd';ctx.font='11px monospace';
+  const stepM=sMax>80?20:(sMax>35?10:5);
+  for(let m=0;m<=sMax;m+=stepM){
+    const x=x0+m*sc;
+    ctx.beginPath();ctx.moveTo(x,ty-4);ctx.lineTo(x,ty+4);ctx.stroke();
+    ctx.fillText(m+' m',x-8,ty+20);
+  }
+  /* Block */
+  const px=x0+Math.max(0,Math.min(sMax,F1.s))*sc;
+  const bw=44,bh=30;
+  ctx.fillStyle='#1d3a52';
+  ctx.fillRect(px-bw/2,ty-bh,bw,bh);
+  ctx.strokeStyle='#4fd6e0';ctx.lineWidth=2;
+  ctx.strokeRect(px-bw/2,ty-bh,bw,bh);
+  ctx.fillStyle='#e8f1f6';ctx.font='bold 12px monospace';
+  ctx.fillText(p.m+' kg',px-14,ty-bh/2+4);
+  /* Pfeile: F (amber, rechts), Reibung (rot, links), v (cyan, oben) */
+  fArrow(ctx,px+bw/2,ty-bh/2,Math.max(14,Math.min(140,p.F*1.4)),'#ffb454','F');
+  if($('#ckFriction').checked&&p.fr>0)fArrow(ctx,px-bw/2,ty-bh/2,-Math.max(12,Math.min(110,p.fr*1.4)),'#ff6b6b','F_R');
+  fArrow(ctx,px,ty-bh-26,Math.max(0,Math.min(150,F1.v*7)),'#4fd6e0','v');
+  /* Formel-Ecke */
+  ctx.fillStyle='#8fa9bd';ctx.font='12px monospace';
+  ctx.fillText('F_res = F − F_R = '+fmtNum(p.F,0)+' − '+fmtNum($('#ckFriction').checked?p.fr:0,0)+' = '+fmtNum(Math.max(0,p.F-p.fr),1)+' N   →   a = F_res / m = '+fmtNum(f1Acc(),2)+' m/s²',14,22);
+}
+/* ===== Animation 2: Energieerhaltung auf geschwungener Bahn ===== */
+const A2={running:false,x:0,dir:1,last:0};
+function a2H0(){return parseFloat($('#slH').value)}
+function a2M(){return parseFloat($('#slM2').value)}
+function a2TrackH(x){const h0=a2H0();return h0*Math.cos(Math.PI*x)*Math.cos(Math.PI*x)}
+function a2Slope(x){return -Math.PI*a2H0()*Math.sin(2*Math.PI*x)}
+function a2Reset(){A2.running=false;if(A2.raf)cancelAnimationFrame(A2.raf);A2.raf=0;A2.x=0;A2.dir=1;A2.last=0;drawA2();a2Live()}
+function a2Play(){if(A2.running)return;A2.running=true;A2.last=0;A2.raf=requestAnimationFrame(a2Loop)}
+function a2Pause(){A2.running=false;if(A2.raf)cancelAnimationFrame(A2.raf);A2.raf=0}
+function a2Loop(ts){
+  if(!A2.running)return;
+  if(!A2.last)A2.last=ts;
+  let dt=(ts-A2.last)/1000;A2.last=ts;
+  if(dt>0.05)dt=0.05;
+  const h0=a2H0();
+  const h=a2TrackH(A2.x);
+  const v=Math.sqrt(Math.max(0,2*10*(h0-h)));
+  const sl=Math.abs(a2Slope(A2.x));
+  const dx=(sl>1e-4?v/sl:0.6)*dt;
+  A2.x+=A2.dir*dx;
+  if(A2.x>=1){A2.x=1;A2.dir=-1}
+  if(A2.x<=0){A2.x=0;A2.dir=1}
+  drawA2();a2Live();
+  A2.raf=requestAnimationFrame(a2Loop);
+}
+function a2Live(){
+  const h0=a2H0(),m=a2M();
+  const h=a2TrackH(A2.x);
+  const Eg=m*10*h0,Ep=m*10*h,Ek=Math.max(0,Eg-Ep);
+  const v=Math.sqrt(Math.max(0,2*10*(h0-h)));
+  const set=(id,v)=>{const el=$(id);if(el)el.textContent=v};
+  const setW=(id,pct)=>{const el=$(id);if(el)el.style.width=Math.max(0,Math.min(100,pct))+'%'};
+  set('ebPotVal',fmtNum(Ep,0)+' J');setW('ebPot',Eg>0?Ep/Eg*100:0);
+  set('ebKinVal',fmtNum(Ek,0)+' J');setW('ebKin',Eg>0?Ek/Eg*100:0);
+  set('ebGesVal',fmtNum(Eg,0)+' J');setW('ebGes',100);
+  set('lvA2V',fmtNum(v,1)+' m/s');
+  set('lvA2H',fmtNum(h,1)+' m');
+}
+function drawA2(){
+  const cv=$('#cvCoaster');if(!cv)return;
+  const ctx=cv.getContext('2d');if(!ctx)return;
+  const W=cv.width,H=cv.height;
+  ctx.clearRect(0,0,W,H);
+  const h0=a2H0();
+  const x0=30,x1=W-30,groundY=H-30,topY=34;
+  const X=x=>x0+(x1-x0)*x;
+  const Y=h=>groundY-(h/h0)*(groundY-topY);
+  /* Bahnkurve */
+  ctx.strokeStyle='#4fd6e0';ctx.lineWidth=3;
+  ctx.beginPath();
+  for(let i=0;i<=120;i++){const x=i/120;if(i===0)ctx.moveTo(X(x),Y(a2TrackH(x)));else ctx.lineTo(X(x),Y(a2TrackH(x)))}
+  ctx.stroke();
+  /* Boden */
+  ctx.strokeStyle='#27455c';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(x0-10,groundY);ctx.lineTo(x1+10,groundY);ctx.stroke();
+  /* Starthöhen-Linie */
+  ctx.strokeStyle='#ffb454';ctx.lineWidth=1;ctx.setLineDash([5,5]);
+  ctx.beginPath();ctx.moveTo(x0-10,Y(h0));ctx.lineTo(x1+10,Y(h0));ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='#8fa9bd';ctx.font='11px monospace';
+  ctx.fillText('h₀ = '+fmtNum(h0,1)+' m',x1-70,Y(h0)-6);
+  /* Massepunkt */
+  const h=a2TrackH(A2.x);
+  const px=X(A2.x),py=Y(h);
+  ctx.fillStyle='#e8f1f6';
+  ctx.beginPath();ctx.arc(px,py-10,9,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#4fd6e0';ctx.lineWidth=2;ctx.stroke();
+  /* v-Pfeil tangential */
+  const v=Math.sqrt(Math.max(0,2*10*(h0-h)));
+  const sl=a2Slope(A2.x);
+  const dirX=A2.dir;
+  const vlen=Math.max(0,Math.min(90,v*4));
+  const dYdX=(-(groundY-topY)/h0)/(x1-x0)*sl;
+  const nrm=Math.sqrt(1+dYdX*dYdX);
+  const ux=dirX/nrm,uy=dirX*dYdX/nrm;
+  if(vlen>6){
+    const ex=px+ux*vlen,ey=py-10+uy*vlen;
+    ctx.strokeStyle='#4fd6e0';ctx.fillStyle='#4fd6e0';ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(px,py-10);ctx.lineTo(ex,ey);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(ex,ey);ctx.lineTo(ex-ux*9-uy*5,ey-uy*9+ux*5);ctx.lineTo(ex-ux*9+uy*5,ey-uy*9-ux*5);ctx.closePath();ctx.fill();
+  }
+  /* Formel-Ecke */
+  ctx.fillStyle='#8fa9bd';ctx.font='12px monospace';
+  ctx.fillText('E_ges = m·g·h₀ = '+fmtNum(a2M(),0)+'·10·'+fmtNum(h0,1)+' = '+fmtNum(a2M()*10*h0,0)+' J  (reibungsfrei)',14,22);
+}
+/* ===== Listener & Init ===== */
+$('btnSndOn').addEventListener('click',()=>{SOUND_ON=true;localStorage.setItem('physicsLabSound','on');renderSoundBtns();playSound(true)});
+$('btnSndOff').addEventListener('click',()=>{SOUND_ON=false;localStorage.setItem('physicsLabSound','off');renderSoundBtns()});
+$('#langSelect').addEventListener('change',e=>applyLang(e.target.value));
+$('btnInstallLang').addEventListener('click',()=>$('langFile').click());
+$('langFile').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{const j=JSON.parse(r.result);if(j&&j.code&&j.messages){EXTERNAL_LANGS[j.code]=j;refreshLangOptions();applyLang(j.code);langStatus('ok '+j.code)}}catch(err){langStatus('err')}};
+  r.readAsText(f);e.target.value='';
+});
+$('btnExportLang').addEventListener('click',()=>{const msgs=Object.assign({},I18N.de,I18N[LANG]||{},(EXTERNAL_LANGS[LANG]&&EXTERNAL_LANGS[LANG].messages)||{});downloadJSON({code:LANG,name:LANG,messages:msgs},'physlab-'+LANG+'.json')});
+/* Animation 1: Kraft & Bewegung */
+$('btnF1Play').addEventListener('click',f1Play);
+$('btnF1Pause').addEventListener('click',f1Pause);
+$('btnF1Reset').addEventListener('click',()=>f1Reset(false));
+$('#slF').addEventListener('input',()=>f1Reset(F1.running));
+$('#slM').addEventListener('input',()=>f1Reset(F1.running));
+$('#slFr').addEventListener('input',()=>f1Reset(F1.running));
+function syncFr(){const on=$('#ckFriction').checked;const w=$('#wrapFr');if(w)w.style.opacity=on?'1':'0.4';const s=$('#slFr');if(s)s.disabled=!on}
+$('#ckFriction').addEventListener('change',()=>{syncFr();f1Reset(F1.running)});
+/* Animation 2: Energieerhaltung */
+$('btnF2Play').addEventListener('click',a2Play);
+$('btnF2Pause').addEventListener('click',a2Pause);
+$('btnF2Reset').addEventListener('click',a2Reset);
+$('#slH').addEventListener('input',()=>{a2Reset()});
+$('#slM2').addEventListener('input',()=>{a2Live();drawA2()});
+/* Trainer */
+$('btnStart').addEventListener('click',()=>{showPage('trainer');newTask()});
+$('btnCheck').addEventListener('click',checkAnswer);
+$('#taskInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();checkAnswer()}});
+$('btnHint').addEventListener('click',showHint);
+$('btnNew').addEventListener('click',newTask);
+$('btnQcReset').addEventListener('click',()=>{QC_STATE=null;renderQC();$('#qcScore').textContent=t('qc.score').replace('{n}','0')});
+/* Textaufgaben: Navigation + Reset */
+$('wordPrev').addEventListener('click',()=>{WORD_I=(WORD_I-1+WORD_LIST.length)%WORD_LIST.length;renderWord()});
+$('wordNext').addEventListener('click',()=>{WORD_I=(WORD_I+1)%WORD_LIST.length;renderWord()});
+$('wordReset').addEventListener('click',()=>{wordSave([]);Object.keys(WORD_PROG).forEach(k=>delete WORD_PROG[k]);WORD_I=0;renderWord()});
+$('btnLmPrint').addEventListener('click',printSheet);
+$('btnLmPreview').addEventListener('click',()=>{
+  const w=window.open('','_blank');if(!w)return;
+  w.document.write('<html><head><title>Arbeitsblatt</title><style>body{font-family:Georgia,serif;max-width:860px;margin:2em auto;line-height:1.5}.ps-head{border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:14px}.ps-title{font-size:1.3em;font-weight:bold}.ps-topic{margin-top:2px}.ps-meta span{margin-right:26px}ol.ps-tasks{padding-left:0;list-style:none;counter-reset:psn}ol.ps-tasks li{margin:0 0 13px 0;padding-left:26px;position:relative;counter-increment:psn}ol.ps-tasks li::before{content:counter(psn) ".";position:absolute;left:0;font-weight:bold}.ps-write{display:inline-block;min-width:52mm;border-bottom:1px solid #000;margin-left:6px}.ps-solutions{margin-top:2em;border-top:1px solid #000;padding-top:8px}.ps-sol-title{font-weight:bold;margin-bottom:8px}</style></head><body>'+buildSheet($('#lmSolutions').checked)+'</body></html>');
+  w.document.close();
+});
+refreshLangOptions();
+renderSoundBtns();
+syncFr();
+applyLang(LANG);
+if(URL_LANG&&URL_LANG!=='de'&&URL_LANG!=='en'&&!EXTERNAL_LANGS[URL_LANG])pickLang(URL_LANG);
+drawF1();f1Live();drawA2();a2Live();
+if(window.innerWidth<=820)$('sidebar').classList.add('hidden');
+</script>
+</body>
+</html>

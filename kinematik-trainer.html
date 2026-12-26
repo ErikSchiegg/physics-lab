@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#08131c">
+<meta name="color-scheme" content="dark">
+<title>Physics Lab – Kinematik-Trainer</title>
+<meta name="description" content="Interaktiver Offline-Trainer zur Kinematik des Massepunktes: Geschwindigkeit, Beschleunigung, Richtungsänderung & Energie (Grundschule bis Mittelschule, DMK/DPK) in 8 Sprachen.">
+<meta property="og:title" content="Physics Lab – Kinematik-Trainer">
+<meta property="og:description" content="Gleichförmige und beschleunigte Bewegung, s-t-/v-t-Diagramme, Kreisbahn & Zentripetalbeschleunigung – adaptiv in 5 Stufen, mit Schnellcheck und Tippsystem.">
+<meta property="og:type" content="website">
+<style>
+:root{
+  --bg:#08131c;--bg2:#0f1e2b;--bg3:#172c3d;--border:#27455c;
+  --fg:#e8f1f6;--dim:#8fa9bd;
+  --green:#3fb950;--green2:#56d364;--blue:#58a6ff;--purple:#bc8cff;
+  --orange:#f0883e;--yellow:#d29922;--red:#f85149;--pink:#ff7b9c;
+  --teal:#39d2c0;--gold:#e3b341;
+  --amber:#ffb454;--cyan:#4fd6e0;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,"DejaVu Sans Mono",monospace
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:
+    radial-gradient(1100px 560px at 88% -10%,rgba(79,214,224,.10),transparent 60%),
+    radial-gradient(900px 520px at -10% 110%,rgba(255,180,84,.08),transparent 60%),
+    var(--bg);
+  color:var(--fg);font-family:var(--mono);font-size:15px;line-height:1.55;
+  display:flex;min-height:100vh;min-height:100dvh
+}
+a{color:var(--blue);text-decoration:none}
+::selection{background:rgba(79,214,224,.35)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--bg3);border-radius:6px}
+#sidebar{
+  width:250px;min-width:250px;
+  background:linear-gradient(180deg,var(--bg2),#0a1722);
+  border-right:1px solid var(--border);
+  padding:18px 12px;position:sticky;top:0;height:100vh;height:100dvh;
+  overflow-y:auto;transition:margin-left .25s
+}
+#sidebar.hidden{margin-left:-250px}
+#sidebar h1{
+  font-size:18px;margin-bottom:4px;
+  background:linear-gradient(90deg,var(--cyan),var(--teal),var(--amber),var(--gold));
+  -webkit-background-clip:text;background-clip:text;color:transparent
+}
+#sidebar .sub{font-size:11px;color:var(--dim);margin-bottom:14px}
+.lang-toggle{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.lang-toggle button{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.15;
+  flex:1 1 56px;min-width:52px;background:var(--bg3);border:1px solid var(--border);color:var(--dim);
+  font-family:var(--mono);font-size:14px;font-weight:bold;padding:9px 6px;
+  border-radius:8px;cursor:pointer;transition:all .15s
+}
+.lang-toggle .lflag{font-size:17px;line-height:1}
+.lang-toggle button span:not(.lflag){font-size:12px}
+.lang-toggle button:hover{color:var(--fg);border-color:var(--cyan)}
+.lang-toggle button.active{
+  border-color:var(--cyan);color:var(--cyan);
+  background:linear-gradient(135deg,#123240,#10222e);
+  box-shadow:0 0 0 1px rgba(79,214,224,.35)
+}
+.lang-panel{margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.lang-panel label{display:block;font-size:11px;color:var(--dim);margin-bottom:6px}
+.lang-panel select{width:100%;margin-bottom:8px;background:var(--bg3);border:1px solid var(--border);color:var(--fg);font-family:var(--mono);font-size:13px;padding:7px 8px;border-radius:8px}
+.lang-panel .row{display:flex;gap:6px;flex-wrap:nowrap}
+.lang-panel button{flex:1;padding:7px 6px;background:var(--bg3);border:1px solid var(--border);color:var(--fg);font-family:var(--mono);font-size:12px;border-radius:8px;cursor:pointer;transition:all .15s}
+.lang-panel button:hover{border-color:var(--cyan);color:var(--cyan)}
+.lang-panel input{display:none}
+.snd-toggle{display:flex;gap:6px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.snd-toggle button{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:6px;
+  background:var(--bg3);border:1px solid var(--border);color:var(--dim);
+  font-family:var(--mono);font-size:12px;padding:8px 6px;border-radius:8px;cursor:pointer;transition:all .15s
+}
+.snd-toggle button:hover{color:var(--fg);border-color:var(--amber)}
+.nav-link{
+  display:block;width:100%;text-align:left;
+  background:none;border:1px solid transparent;border-left:3px solid transparent;
+  color:var(--fg);font-family:var(--mono);font-size:13px;
+  padding:9px 12px;border-radius:6px;margin-bottom:4px;transition:all .15s;cursor:pointer
+}
+.nav-link:hover{background:var(--bg3);color:var(--na,var(--cyan));border-left-color:var(--na,var(--cyan))}
+.nav-link.home{background:var(--bg3);border-color:var(--border);border-left-color:var(--amber);color:var(--amber)}
+.nav-link.active{background:var(--bg3);border-color:var(--border);border-left-color:var(--cyan);color:var(--cyan)}
+.nav-link.soon{opacity:.55;cursor:default}
+.nav-link.soon:hover{background:none;color:var(--fg)}
+#hamburger{
+  position:fixed;top:12px;left:12px;z-index:50;
+  background:var(--bg3);border:1px solid var(--border);color:var(--amber);
+  font-size:18px;border-radius:8px;padding:8px 13px;cursor:pointer
+}
+main{flex:1;padding:28px 34px;max-width:1120px;min-width:0}
+h2{color:var(--amber);font-size:22px;margin-bottom:6px}
+h2::before{content:"$ ";color:var(--dim)}
+h3.blk{color:var(--cyan);font-size:16px;margin:26px 0 10px}
+h3.blk::before{content:"## ";color:var(--dim)}
+.lead{color:var(--dim);margin-bottom:24px;max-width:780px}
+.page{display:none}
+.page.active{display:block}
+.muted{color:var(--dim);font-size:13px}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:16px}
+.rule{border-left:3px solid var(--cyan);padding:10px 14px;margin:10px 0;background:var(--bg2);border-radius:0 10px 10px 0}
+.rule b{color:var(--cyan)}
+.rule .fx{font-size:17px;color:var(--gold);margin:6px 0}
+.rule small{color:var(--dim)}
+.dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:16px}
+.dbox{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px}
+.dbox h3{font-size:12px;color:var(--dim);margin-bottom:10px;text-transform:uppercase;letter-spacing:.06em}
+.totals{display:flex;gap:22px;flex-wrap:wrap}
+.totals .tv{font-size:26px;font-weight:bold;color:var(--cyan)}
+.totals .tl{font-size:11px;color:var(--dim)}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
+.badge{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px;opacity:.45;filter:grayscale(.7);transition:all .2s}
+.badge.on{opacity:1;filter:none;border-color:var(--gold);box-shadow:0 0 12px rgba(227,179,65,.15)}
+.badge .bi{font-size:20px}
+.badge .bn{font-size:12px;font-weight:bold;margin-top:4px}
+.badge .bd{font-size:10px;color:var(--dim);margin-top:2px}
+.pbar{height:6px;background:var(--bg3);border:1px solid var(--border);border-radius:4px;overflow:hidden;margin-top:8px}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--amber));border-radius:4px;transition:width .3s}
+.chip{background:var(--bg3);border:1px solid var(--border);color:var(--dim);font-family:var(--mono);font-size:12px;padding:7px 12px;border-radius:20px;cursor:pointer;transition:all .15s}
+.chip:hover{border-color:var(--cyan);color:var(--fg)}
+.chip.on{border-color:var(--cyan);color:var(--cyan);background:linear-gradient(135deg,#123240,#10222e)}
+.chip .cl{display:block;font-size:10px;color:var(--dim);margin-top:2px;max-width:180px}
+.chip.on .cl{color:var(--cyan)}
+.btn{background:var(--bg3);border:1px solid var(--border);color:var(--fg);font-family:var(--mono);font-size:13px;font-weight:bold;padding:10px 16px;border-radius:8px;cursor:pointer;transition:all .15s}
+.btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn.primary{border-color:var(--amber);color:var(--amber);background:linear-gradient(135deg,#2b2013,#1d1a12)}
+.btn.primary:hover{border-color:var(--gold);color:var(--gold)}
+.btn.small{font-size:12px;padding:7px 12px;font-weight:normal}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input[type=range]{width:100%;accent-color:var(--cyan);margin:10px 0}
+input[type=number],input[type=text],select{background:var(--bg3);border:1px solid var(--border);color:var(--fg);font-family:var(--mono);font-size:14px;padding:9px 12px;border-radius:8px;outline:none}
+input[type=number]:focus,select:focus{border-color:var(--cyan)}
+.slider-out{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:10px}
+.slider-out .so{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px}
+.slider-out .so .k{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
+.slider-out .so .v{font-size:15px;color:var(--amber);font-weight:bold;word-break:break-word}
+.qc-item{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.qc-item .q{font-size:14px;margin-bottom:10px}
+.qc-item .fb{display:none;margin-top:10px;font-size:12px;color:var(--dim);border-left:3px solid var(--teal);padding-left:10px}
+.qc-item.done .fb{display:block}
+.qc-item.right{border-color:var(--green)}
+.qc-item.wrong{border-color:var(--red)}
+.task-q{font-size:19px;margin:14px 0;color:var(--fg);word-break:break-word}
+.task-in{font-size:17px;min-width:180px}
+.feedback{margin-top:12px;font-size:14px;min-height:24px}
+.feedback.ok{color:var(--green2)}
+.feedback.no{color:var(--red)}
+.hintbox{margin-top:10px;font-size:13px;color:var(--yellow);border-left:3px solid var(--yellow);padding-left:10px;display:none}
+.hintbox.show{display:block}
+.cheat{margin-top:22px}
+.cheat summary{cursor:pointer;color:var(--purple);font-size:14px;font-weight:bold}
+.cheat ul{margin:10px 0 0 20px;font-size:13px;color:var(--dim)}
+.cheat li{margin:5px 0}
+.cheat b{color:var(--fg)}
+.snd-toggle button.on{border-color:var(--amber);color:var(--amber)}
+.lm-lbl{font-size:11px;color:var(--dim);min-width:86px}
+.lm-ck{display:inline-flex;gap:8px;align-items:center;color:var(--dim);font-size:12px;cursor:pointer;margin-right:16px}
+.lm-ck input{accent-color:var(--cyan);width:15px;height:15px}
+#printSheet{display:none}
+#quicknav{
+  display:none;position:fixed;left:0;right:0;bottom:0;z-index:45;
+  background:var(--bg2);border-top:1px solid var(--border);
+  padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+  grid-template-columns:repeat(4,1fr);gap:6px
+}
+#quicknav button{
+  background:var(--bg3);border:1px solid var(--border);color:var(--dim);
+  font-family:var(--mono);font-size:11px;padding:8px 4px;border-radius:8px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:2px
+}
+#quicknav button .qn-i{font-size:16px}
+#quicknav button.active{border-color:var(--amber);color:var(--amber)}
+.anim-grid{display:grid;grid-template-columns:1fr;gap:14px}
+.anim-grid.side{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+@media(max-width:900px){.anim-grid.side{grid-template-columns:1fr}}
+.anim-box{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:12px}
+.anim-box h4{font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.anim-box canvas{width:100%;display:block;background:#0a1722;border:1px solid var(--border);border-radius:8px}
+.live{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin-top:10px}
+.live .lv{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:8px 10px}
+.live .lk{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
+.live .lval{font-size:15px;font-weight:bold;color:var(--cyan)}
+.live .lval.am{color:var(--amber)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--dim);margin-top:8px}
+.legend .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
+@media(max-width:820px){
+  #quicknav{display:grid}
+  body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+  #sidebar{
+    position:fixed;z-index:40;height:100dvh;width:272px;min-width:272px;
+    padding:calc(58px + env(safe-area-inset-top)) 12px env(safe-area-inset-bottom);
+    box-shadow:8px 0 24px rgba(0,0,0,.55)
+  }
+  #sidebar.hidden{margin-left:-272px}
+  main{padding:calc(64px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
+}
+@media print{
+  @page{margin:14mm}
+  html,body{display:block!important;background:#fff!important;color:#000!important;height:auto!important;min-height:0!important}
+  body>*{display:none!important}
+  body>#printSheet{display:block!important}
+  #printSheet{font-family:Georgia,"Times New Roman",serif;font-size:12pt;line-height:1.45;color:#000}
+  #printSheet .ps-head{border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:14px}
+  #printSheet .ps-title{font-size:17pt;font-weight:bold}
+  #printSheet .ps-topic{font-size:12pt;margin-top:2px}
+  #printSheet .ps-meta{margin-top:10px;font-size:11.5pt}
+  #printSheet .ps-meta span{margin-right:26px}
+  #printSheet ol.ps-tasks{columns:2;column-gap:16mm;margin:6px 0 0 0;padding-left:0;list-style:none;counter-reset:psn}
+  #printSheet ol.ps-tasks li{break-inside:avoid;margin:0 0 13px 0;padding-left:26px;position:relative;font-size:12.5pt}
+  #printSheet ol.ps-tasks li::before{counter-increment:psn;content:counter(psn) ".";position:absolute;left:0;font-weight:bold}
+  #printSheet .ps-write{display:inline-block;min-width:52mm;border-bottom:1px solid #000;height:1em;margin-left:6px}
+  #printSheet .ps-solutions{break-before:page}
+  #printSheet .ps-sol-title{font-size:14pt;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;margin-bottom:10px}
+  #printSheet ol.ps-sollist{columns:2;column-gap:16mm;margin:0;padding-left:22px;font-size:11pt}
+  #printSheet ol.ps-sollist li{margin-bottom:5px;break-inside:avoid}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.sb-logo{margin-top:18px;padding-top:14px;border-top:1px solid var(--border);text-align:center}
+.sb-logo img{max-width:130px;width:72%;height:auto;filter:invert(1);opacity:.85;display:inline-block}
+.gfig{background:#0a1722;border:1px solid var(--border);border-radius:10px;padding:12px;margin:14px 0;text-align:center}
+.gfig svg{width:100%;height:auto;max-width:640px;display:inline-block}
+.gfig figcaption{font-size:12px;color:var(--dim);margin-top:6px}
+</style>
+</head>
+<body>
+<button id="hamburger" title="Menü umschalten" aria-label="Menü umschalten">☰</button>
+<nav id="sidebar">
+  <h1>Physics Lab</h1>
+  <div class="sub" data-i18n="kin.app.sub">Kinematik · DMK/DPK · Offline · v1.0</div>
+  <div class="lang-toggle" id="langToggle" role="group" aria-label="Sprache / Language"></div>
+  <div class="lang-panel"><label for="langSelect" data-i18n="ui.language">Sprache</label><select id="langSelect" class="ui"><option value="de">Deutsch</option><option value="en">English</option></select><div class="row"><button class="ui" id="btnInstallLang" data-i18n="ui.install">＋ Sprache installieren</button><button class="ui" id="btnExportLang" data-i18n="ui.exportLang">⇩ Vorlage</button></div><input id="langFile" type="file" accept="application/json,.json"></div>
+  <div class="snd-toggle" role="group" aria-label="Sound">
+    <button type="button" id="btnSndOn" class="on" data-i18n="snd.on">🔊 Sound an</button>
+    <button type="button" id="btnSndOff" data-i18n="snd.off">🔇 Sound aus</button>
+  </div>
+  <a class="nav-link home" href="./index.html" data-i18n="nav.home">🏠 Übersicht</a>
+  <button class="nav-link active" type="button" data-page="start" style="--na:var(--amber)" data-i18n="nav.start">🚀 Start</button>
+  <button class="nav-link" type="button" data-page="grundlagen" style="--na:var(--cyan)" data-i18n="nav.grundlagen">📚 Grundlagen</button>
+  <button class="nav-link" type="button" data-page="trainer" style="--na:var(--green2)" data-i18n="nav.trainer">🎯 Trainer</button>
+  <button class="nav-link" type="button" data-page="info" style="--na:var(--purple)" data-i18n="nav.info">ℹ️ Info</button>
+  <a class="nav-link" href="./si-einheiten-trainer.html" style="--na:var(--cyan)" data-i18n="nav.si">📏 SI-Einheiten</a>
+  <a class="nav-link" style="--na:var(--orange)" href="./dynamik-trainer.html" data-i18n="nav.dyn">🧲 Dynamik &amp; Kräfte</a>
+  <span class="nav-link soon" style="--na:var(--gold)" data-i18n="nav.en">⚡ Energie &amp; Leistung</span>
+  <span class="nav-link soon" style="--na:var(--yellow)" data-i18n="nav.el">🔌 Elektrizität</span>
+  <div class="sb-logo">
+    <img src="./Logoohnetext.png" alt="Physics Lab" loading="lazy">
+  </div>
+</nav>
+<!-- ================= SEITE START ================= -->
+<section class="page active" id="page-start" aria-labelledby="st-h2">
+  <h2 id="st-h2" data-i18n="kin.st.h2">./kinematik --start</h2>
+  <p class="lead" data-i18n="kin.st.lead">Willkommen im Kinematik-Trainer! Hier lernst du Geschwindigkeit, Beschleunigung, Richtungsänderung und Energie – Schritt für Schritt, adaptiv und mit Sound-Feedback.</p>
+
+  <div class="dash">
+    <div class="dbox">
+      <h3 data-i18n="kin.st.dash.title">📈 Dein Fortschritt</h3>
+      <div class="totals">
+        <div><div class="tv" id="stSolved">0</div><div class="tl" data-i18n="kin.st.solved">Aufgaben gelöst</div></div>
+        <div><div class="tv" id="stAcc">0 %</div><div class="tl" data-i18n="kin.st.acc">Trefferquote</div></div>
+        <div><div class="tv" id="stStreak">0</div><div class="tl" data-i18n="kin.st.streak">Aktuelle Serie</div></div>
+        <div><div class="tv" id="stLevel">1</div><div class="tl" data-i18n="kin.st.level">Level (1–5)</div></div>
+      </div>
+      <div class="pbar"><i id="stLevelBar" style="width:0%"></i></div>
+    </div>
+    <div class="dbox">
+      <h3 data-i18n="badges.title">🏅 Abzeichen</h3>
+      <div class="badges" id="badgeGrid"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 class="blk" style="margin-top:0" data-i18n="kin.st.lvsel">Stufe wählen</h3>
+    <p class="muted" data-i18n="kin.st.autohint">Auto passt die Schwierigkeit anhand deiner Trefferquote an.</p>
+    <div class="row" id="levelChips" style="margin:12px 0" role="group" aria-label="Level"></div>
+    <button class="btn primary" type="button" id="btnStart" data-i18n="kin.st.start">▶ Training starten</button>
+  </div>
+</section>
+<!-- ================= SEITE GRUNDLAGEN ================= -->
+<section class="page" id="page-grundlagen" aria-labelledby="gr-h2">
+  <h2 id="gr-h2" data-i18n="kin.gr.h2">./kinematik --grundlagen</h2>
+  <p class="lead" data-i18n="kin.gr.lead">Die wichtigsten Grundlagen der Kinematik: der Massepunkt, gleichförmige und beschleunigte Bewegung, Vektoren bei Richtungsänderung – mit zwei interaktiven Animationen und Schnellcheck.</p>
+
+  <h3 class="blk" data-i18n="kin.g1.title">Der Massepunkt &amp; Weg-Zeit</h3>
+  <div class="card">
+    <div class="rule">
+      <b data-i18n="kin.g1.mp.t">Der Massepunkt</b>
+      <p class="muted" data-i18n="kin.g1.mp.d">Ein Körper, dessen Größe und Form für die Untersuchung keine Rolle spielen, wird als Punkt mit Masse – dem Massepunkt – ersetzt. So wird Bewegung einfach: nur der Ort zur Zeit zählt.</p>
+    </div>
+    <div class="rule">
+      <b data-i18n="kin.g1.uni.t">Gleichförmige Bewegung</b>
+      <p class="muted" data-i18n="kin.g1.uni.d">In gleichen Zeitabschnitten wird immer der gleiche Weg zurückgelegt – die Geschwindigkeit ist konstant.</p>
+      <div class="fx">s = v · t &nbsp;·&nbsp; v = s / t &nbsp;·&nbsp; t = s / v</div>
+      <small data-i18n="kin.g1.uni.ex">Beispiel: 5 m/s über 4 s → s = 5 · 4 = 20 m</small>
+    </div>
+    <div class="rule">
+      <b data-i18n="kin.g1.unit.t">Einheiten</b>
+      <p class="muted" data-i18n="kin.g1.unit.d">Weg: Meter (m) · Zeit: Sekunde (s) · Geschwindigkeit: Meter pro Sekunde (m/s) oder km/h · Beschleunigung: Meter pro Sekunde zum Quadrat (m/s²).</p>
+      <div class="fx">1 km/h = 1 / 3,6 m/s ≈ 0,278 m/s</div>
+    </div>
+  </div>
+  <h3 class="blk" data-i18n="kin.g2.title">Geschwindigkeit &amp; Beschleunigung – Animation</h3>
+  <p class="muted" data-i18n="kin.g2.p1">Bei gleichförmiger Bewegung ist die Geschwindigkeit konstant (a = 0). Bei gleichmäßig beschleunigter Bewegung wird sie pro Sekunde um denselben Betrag größer: v = a · t und s = ½ · a · t². Starte die Animation und beobachte Punkt, Pfeile und Diagramme!</p>
+  <div class="card">
+    <div class="anim-grid side">
+      <div class="anim-box">
+        <h4 data-i18n="kin.a1.track">Geradlinige Bewegung</h4>
+        <canvas id="cvLine" width="640" height="240" aria-label="Animation: geradlinige Bewegung"></canvas>
+        <div class="row" style="margin-top:10px">
+          <button class="btn primary small" type="button" id="btnA1Play" data-i18n="kin.a1.play">▶ Start</button>
+          <button class="btn small" type="button" id="btnA1Pause" data-i18n="kin.a1.pause">⏸ Pause</button>
+          <button class="btn small" type="button" id="btnA1Reset" data-i18n="kin.a1.reset">↻ Reset</button>
+        </div>
+        <div class="legend">
+          <span><span class="dot" style="background:var(--cyan)"></span><span data-i18n="kin.a1.legv">Geschwindigkeit v</span></span>
+          <span><span class="dot" style="background:var(--amber)"></span><span data-i18n="kin.a1.lega">Beschleunigung a</span></span>
+        </div>
+      </div>
+      <div class="anim-box">
+        <h4 data-i18n="kin.a1.diagram">Diagramme (live)</h4>
+        <canvas id="cvST" width="300" height="150" aria-label="s-t-Diagramm"></canvas>
+        <div style="height:8px"></div>
+        <canvas id="cvVT" width="300" height="150" aria-label="v-t-Diagramm"></canvas>
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <div style="flex:1;min-width:220px">
+        <label class="muted" for="slV0" data-i18n="kin.a1.v0">Anfangsgeschwindigkeit v₀ (m/s)</label>
+        <input type="range" id="slV0" min="0" max="10" step="0.5" value="2">
+      </div>
+      <div style="flex:1;min-width:220px">
+        <label class="muted" for="slA1" data-i18n="kin.a1.acc">Beschleunigung a (m/s²)</label>
+        <input type="range" id="slA1" min="-4" max="4" step="0.5" value="1.5">
+      </div>
+    </div>
+    <div class="live">
+      <div class="lv"><div class="lk" data-i18n="kin.a1.t">Zeit t</div><div class="lval" id="lvT">0,0 s</div></div>
+      <div class="lv"><div class="lk" data-i18n="kin.a1.s">Weg s(t)</div><div class="lval" id="lvS">0,0 m</div></div>
+      <div class="lv"><div class="lk" data-i18n="kin.a1.v">Geschwindigkeit v(t)</div><div class="lval" id="lvV">0,0 m/s</div></div>
+      <div class="lv"><div class="lk" data-i18n="kin.a1.a">Beschleunigung a</div><div class="lval am" id="lvA">0,0 m/s²</div></div>
+    </div>
+  </div>
+  <h3 class="blk" data-i18n="kin.g3.title">Richtungsänderung ist Beschleunigung!</h3>
+  <p class="muted" data-i18n="kin.g3.p1">Auch wenn nur die Richtung – nicht das Tempo – ändert, beschleunigt der Körper: Der Geschwindigkeitsvektor dreht sich. Auf der Kreisbahn zeigt die Beschleunigung senkrecht nach innen: a_z = v² / r.</p>
+  <div class="card">
+    <div class="anim-grid side">
+      <div class="anim-box">
+        <h4 data-i18n="kin.a2.track">Kreisbahn mit konstantem Tempo</h4>
+        <canvas id="cvCircle" width="640" height="360" aria-label="Animation: Kreisbahn"></canvas>
+        <div class="row" style="margin-top:10px">
+          <button class="btn primary small" type="button" id="btnA2Play" data-i18n="kin.a2.play">▶ Start</button>
+          <button class="btn small" type="button" id="btnA2Pause" data-i18n="kin.a2.pause">⏸ Pause</button>
+          <button class="btn small" type="button" id="btnA2Reset" data-i18n="kin.a2.reset">↻ Reset</button>
+        </div>
+        <div class="legend">
+          <span><span class="dot" style="background:var(--cyan)"></span><span data-i18n="kin.a2.legv">v (tangential)</span></span>
+          <span><span class="dot" style="background:var(--amber)"></span><span data-i18n="kin.a2.lega">a_z (radial nach innen)</span></span>
+        </div>
+      </div>
+      <div class="anim-box">
+        <h4 data-i18n="kin.a2.live">Live-Werte</h4>
+        <div class="live" style="margin-top:0">
+          <div class="lv"><div class="lk" data-i18n="kin.a2.v">Tempo |v|</div><div class="lval" id="lvA2V">0,0 m/s</div></div>
+          <div class="lv"><div class="lk" data-i18n="kin.a2.r">Radius r</div><div class="lval" id="lvA2R">0,0 m</div></div>
+          <div class="lv"><div class="lk" data-i18n="kin.a2.az">Zentripetal a_z = v²/r</div><div class="lval am" id="lvA2A">0,0 m/s²</div></div>
+        </div>
+        <p class="muted" style="margin-top:12px" data-i18n="kin.a2.hint">Tipp: Verkleinere den Radius oder erhöhe das Tempo – a_z wächst quadratisch mit v!</p>
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <div style="flex:1;min-width:220px">
+        <label class="muted" for="slA2V" data-i18n="kin.a2.vsl">Tempo v (m/s)</label>
+        <input type="range" id="slA2V" min="1" max="12" step="0.5" value="6">
+      </div>
+      <div style="flex:1;min-width:220px">
+        <label class="muted" for="slA2R" data-i18n="kin.a2.rsl">Radius r (m)</label>
+        <input type="range" id="slA2R" min="2" max="20" step="1" value="8">
+      </div>
+    </div>
+  </div>
+  <div class="card" style="border-left:3px solid var(--amber)">
+    <h3 class="blk" style="margin-top:0" data-i18n="kin.g3.e.t">Energie bei Richtungsänderung</h3>
+    <p class="muted" data-i18n="kin.g3.e.p1">Jede Richtungsänderung erfordert eine Kraft quer zur Bahn: F_z = m · v² / r (Zentripetalkraft).</p>
+    <p class="muted" data-i18n="kin.g3.e.p2">Bei einer idealen, reibungsfreien Kreisbahn steht diese Kraft senkrecht auf der Bewegung – sie macht am Tempo keine physikalische Arbeit (W = F · s = 0, weil W = F · s · cos 90° = 0).</p>
+    <p class="muted" data-i18n="kin.g3.e.p3">Im Alltag braucht das Ändern der Richtung jedoch fast immer Energie: Reifen reiben, das Auto bremst vor der Kurve und beschleunigt danach erneut, Piloten ziehen beim Kurvenflug Höhe und Tempo nach. Ohne Antrieb würde ein Fahrzeug in der Kurve langsamer.</p>
+  </div>
+  <figure class="gfig">
+    <svg viewBox="0 0 640 250" role="img" aria-label="s-t and v-t diagrams">
+      <g stroke="var(--border)" stroke-width="1"><rect x="20" y="20" width="290" height="210" rx="8" fill="none"/><rect x="330" y="20" width="290" height="210" rx="8" fill="none"/></g>
+      <text x="165" y="42" font-size="14" fill="var(--fg)" text-anchor="middle">s – t</text>
+      <text x="475" y="42" font-size="14" fill="var(--fg)" text-anchor="middle">v – t</text>
+      <g stroke="var(--dim)" stroke-width="1.5">
+        <line x1="55" y1="190" x2="285" y2="190"/><line x1="55" y1="190" x2="55" y2="60"/>
+        <line x1="365" y1="190" x2="595" y2="190"/><line x1="365" y1="190" x2="365" y2="60"/>
+      </g>
+      <g fill="var(--dim)" font-size="12">
+        <text x="288" y="205">t</text><text x="40" y="66">s</text><text x="598" y="205">t</text><text x="350" y="66">v</text><text x="48" y="205">0</text><text x="358" y="205">0</text>
+      </g>
+      <path d="M 55 190 L 285 80" stroke="var(--cyan)" stroke-width="3" fill="none"/>
+      <path d="M 55 190 Q 190 182 285 62" stroke="var(--amber)" stroke-width="3" fill="none"/>
+      <path d="M 365 130 L 595 130" stroke="var(--cyan)" stroke-width="3" fill="none"/>
+      <path d="M 365 175 L 595 70" stroke="var(--amber)" stroke-width="3" fill="none"/>
+      <g font-size="12">
+        <line x1="70" y1="222" x2="95" y2="222" stroke="var(--cyan)" stroke-width="3"/><text x="100" y="226" fill="var(--fg)">v = const · s = v·t</text>
+        <line x1="230" y1="222" x2="255" y2="222" stroke="var(--amber)" stroke-width="3"/><text x="260" y="226" fill="var(--fg)">a = const · s = ½at²</text>
+      </g>
+      <g font-size="12">
+        <line x1="380" y1="222" x2="405" y2="222" stroke="var(--cyan)" stroke-width="3"/><text x="410" y="226" fill="var(--fg)">a = 0 · v = const</text>
+        <line x1="540" y1="222" x2="565" y2="222" stroke="var(--amber)" stroke-width="3"/><text x="570" y="226" fill="var(--fg)">v = a·t</text>
+      </g>
+    </svg>
+    <figcaption>s = v·t · v = a·t · s = ½·a·t²</figcaption>
+  </figure>
+  <figure class="gfig">
+    <svg viewBox="0 0 640 270" role="img" aria-label="circular motion: v tangential, a_z radial">
+      <circle cx="230" cy="135" r="85" fill="none" stroke="var(--dim)" stroke-width="2" stroke-dasharray="6 5"/>
+      <circle cx="290" cy="75" r="7" fill="var(--teal)"/>
+      <line x1="290" y1="75" x2="368" y2="153" stroke="var(--cyan)" stroke-width="3"/>
+      <path d="M 368 153 L 352 149 L 360 137 Z" fill="var(--cyan)"/>
+      <line x1="290" y1="75" x2="238" y2="127" stroke="var(--amber)" stroke-width="3"/>
+      <path d="M 238 127 L 240 111 L 252 119 Z" fill="var(--amber)"/>
+      <path d="M 302 87 A 17 17 0 0 1 278 87" fill="none" stroke="var(--dim)" stroke-width="1.5"/>
+      <text x="290" y="112" font-size="12" fill="var(--dim)" text-anchor="middle">90°</text>
+      <line x1="230" y1="135" x2="290" y2="75" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <text x="266" y="98" font-size="12" fill="var(--dim)">r</text>
+      <text x="372" y="168" font-size="14" fill="var(--cyan)">v</text>
+      <text x="222" y="112" font-size="14" fill="var(--amber)">a_z</text>
+      <text x="450" y="80" font-size="14" fill="var(--fg)">a_z = v² / r</text>
+      <text x="450" y="104" font-size="12" fill="var(--dim)">v ⊥ a_z</text>
+      <text x="450" y="128" font-size="12" fill="var(--dim)">|a_z| = const</text>
+      <text x="450" y="152" font-size="12" fill="var(--dim)">F_z = m · a_z</text>
+    </svg>
+    <figcaption>a_z = v²/r · v ⊥ a_z (90°)</figcaption>
+  </figure>
+  <h3 class="blk" data-i18n="kin.g4.title">✅ Schnellcheck – 8 Basisfragen</h3>
+  <p class="muted" data-i18n="kin.g4.lead">Kurz prüfen: Bist du bereit für das Training?</p>
+  <div class="card">
+    <div id="qcList"></div>
+    <div class="row" style="margin-top:10px">
+      <span class="muted" id="qcScore"></span>
+      <button class="btn small" type="button" id="btnQcReset" data-i18n="qc.retry">↻ Nochmal</button>
+    </div>
+  </div>
+</section>
+<!-- ================= SEITE TRAINER ================= -->
+<section class="page" id="page-trainer" aria-labelledby="tr-h2">
+  <h2 id="tr-h2" data-i18n="kin.tr.h2">./kinematik --trainer</h2>
+  <p class="lead" data-i18n="kin.tr.lead">Adaptives Training: 5 Stufen mit 3 Tipp-Staffeln. Drei Treffer in Folge heben dich eine Stufe, zwei Fehler in Folge senken sie wieder.</p>
+  <div class="card" id="taskCard">
+    <div class="row" style="justify-content:space-between">
+      <span class="muted" id="trLevelLabel">Level 1</span>
+      <span class="muted" id="trStreak">🔥 0</span>
+    </div>
+    <div class="task-q" id="taskQ"></div>
+    <div class="row">
+      <input type="text" id="taskInput" class="task-in" placeholder="?" aria-label="Antwort" autocomplete="off" inputmode="decimal">
+      <button class="btn primary" type="button" id="btnCheck" data-i18n="tr.check">✓ Prüfen</button>
+      <button class="btn small" type="button" id="btnHint" data-i18n="tr.hint">💡 Tipp</button>
+      <button class="btn small" type="button" id="btnNew" data-i18n="tr.new">↻ Neue Aufgabe</button>
+    </div>
+    <div class="hintbox" id="hintBox"></div>
+    <div class="feedback" id="feedback" role="status"></div>
+  </div>
+
+  <details class="cheat card" id="cheatBox">
+    <summary data-i18n="kin.cheat.title">📋 Spickzettel – die wichtigsten Formeln</summary>
+    <ul id="cheatList"></ul>
+  </details>
+
+  <div class="card" style="margin-top:22px">
+    <h3 class="blk" data-i18n="lm.title">🖨️ Lehrer-Modus · Arbeitsblatt drucken</h3>
+    <p class="muted" data-i18n="lm.lead">Erstellt ein druckfertiges Arbeitsblatt mit den Aufgaben des gewählten Levels – inklusive Lösungen.</p>
+    <div class="row" style="margin-top:12px">
+      <span class="lm-lbl" data-i18n="lm.level">Stufe</span>
+      <select id="lmLevel"></select>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <span class="lm-lbl" data-i18n="lm.count">Anzahl</span>
+      <input type="number" id="lmCount" min="4" max="24" value="8" style="width:90px">
+    </div>
+    <div class="row" style="margin-top:12px">
+      <label class="lm-ck"><input type="checkbox" id="lmName" checked> <span data-i18n="lm.name">Name &amp; Datum</span></label>
+      <label class="lm-ck"><input type="checkbox" id="lmSolutions"> <span data-i18n="lm.solutions">Lösungen</span></label>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn primary" type="button" id="btnLmPrint" data-i18n="lm.print">🖨️ Drucken</button>
+      <button class="btn" type="button" id="btnLmPreview" data-i18n="lm.preview">👁 Vorschau</button>
+    </div>
+  </div>
+</section>
+<!-- ================= SEITE INFO ================= -->
+<section class="page" id="page-info" aria-labelledby="info-h2">
+  <h2 id="info-h2" data-i18n="kin.info.h2">./kinematik --info</h2>
+  <p class="lead" data-i18n="kin.info.lead">Alles Wichtige zum Kinematik-Trainer: Didaktik, Bedienung und Datenschutz.</p>
+
+  <h3 class="blk" data-i18n="info.ped.title">🎓 Didaktik (DMK/DPK &amp; Sek I)</h3>
+  <p class="muted" data-i18n="kin.info.ped.p1">Der Trainer folgt dem Lehrplan der Sekundarstufe I (DMK/DPK, Schweiz): Massepunkt, Weg-Zeit-Bild, gleichförmige und gleichmäßig beschleunigte Bewegung, Geschwindigkeits- und Beschleunigungsvektoren sowie die Zentripetalbeschleunigung auf der Kreisbahn. Das adaptive Stufensystem passt sich dem Können an: Drei Treffer in Folge heben dich eine Stufe, zwei Fehler in Folge senken sie wieder. Jede Aufgabe hat drei Tipp-Staffeln und einen Spickzettel.</p>
+
+  <h3 class="blk" data-i18n="info.how.title">🕹️ Bedienung</h3>
+  <ul class="muted" style="margin-left:20px">
+    <li data-i18n="info.how.1">Auf der Startseite ein Level wählen (oder „Auto" für adaptiv) und „Training starten" drücken.</li>
+    <li data-i18n="info.how.2">Antwort eintippen und mit ✓ Prüfen oder Enter bestätigen. Bei Fehlern helfen die 3 Tipp-Staffeln (💡).</li>
+    <li data-i18n="kin.info.how.3">In den Grundlagen warten zwei interaktive Animationen und ein Schnellcheck mit 8 Fragen; der Lehrer-Modus druckt ein Arbeitsblatt.</li>
+    <li data-i18n="info.how.4">Sprache und Sound lassen sich im Menü wechseln – auch offline.</li>
+  </ul>
+
+  <h3 class="blk" data-i18n="info.priv.title">🔒 Datenschutz</h3>
+  <p class="muted" data-i18n="info.priv.p1">Alle Daten (Fortschritt, Sprache, Sound) bleiben in deinem Browser (localStorage). Es gibt keine Server, keine Cookies und keine Werbung. Die App funktioniert vollständig offline als einzige HTML-Datei.</p>
+
+  <h3 class="blk" data-i18n="info.credits.title">📚 Quellen &amp; Lizenz</h3>
+  <p class="muted" data-i18n="kin.info.credits.p1">Basierend auf den Lehrplänen DMK/DPK für die Sekundarstufe I (Kinematik des Massepunktes). Freie Nutzung im Unterricht. Teil des Physics Lab.</p>
+</section>
+</main>
+<!-- ================= MOBIL-SCHNELLNAV ================= -->
+<nav id="quicknav" aria-label="Seiten">
+  <button type="button" data-page="start" class="active"><span class="qn-i">🚀</span><span data-i18n="nav.start">Start</span></button>
+  <button type="button" data-page="grundlagen"><span class="qn-i">📚</span><span data-i18n="nav.grundlagen">Grundlagen</span></button>
+  <button type="button" data-page="trainer"><span class="qn-i">🎯</span><span data-i18n="nav.trainer">Trainer</span></button>
+  <button type="button" data-page="info"><span class="qn-i">ℹ️</span><span data-i18n="nav.info">Info</span></button>
+</nav>
+
+<div id="printSheet"></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(String(id).replace(/^#/,''));
+const I18N={
+de:{
+'kin.app.sub':'Kinematik · DMK/DPK · Offline · v1.0',
+'kin.app.title':'Kinematik-Trainer',
+'ui.language':'Sprache','ui.install':'＋ Sprache installieren','ui.exportLang':'⇩ Vorlage',
+'snd.on':'🔊 Sound an','snd.off':'🔇 Sound aus',
+'lang.installed':'Sprache installiert ✓','lang.invalid':'Ungültige Sprachdatei!','lang.loaded':'Sprache: {n}',
+'nav.home':'🏠 Übersicht','nav.start':'🚀 Start','nav.grundlagen':'📚 Grundlagen','nav.trainer':'🎯 Trainer','nav.info':'ℹ️ Info',
+'nav.si':'📏 SI-Einheiten','nav.kin':'🏃 Kinematik','nav.dyn':'🧲 Dynamik & Kräfte','nav.en':'⚡ Energie & Leistung (bald)','nav.el':'🔌 Elektrizität (bald)',
+'badges.title':'🏅 Abzeichen',
+'b1.n':'Erste Schritte','b1.d':'Erste Aufgabe gelöst',
+'b2.n':'Serie','b2.d':'5 Treffer in Folge',
+'b3.n':'Fleißig','b3.d':'50 Aufgaben gelöst',
+'b4.n':'Fortgeschritten','b4.d':'5 Aufgaben auf Stufe 3+',
+'b5.n':'Kinematik-Champion','b5.d':'Stufe 5 erreicht',
+'b6.n':'Schnellcheck','b6.d':'Schnellcheck bestanden (≥6/8)',
+'b7.n':'Multilingual','b7.d':'In 2+ Sprachen trainiert',
+'fb.ok':'✓ Richtig!','fb.no':'✗ Leider falsch.','fb.correct':'Richtig wäre: {a}','fb.good':'Sehr gut!',
+'fb.hint1':'💡 Tipp 1','fb.hint2':'💡 Tipp 2','fb.hint3':'💡 Tipp 3','fb.nohint':'Keine Tipps mehr.',
+'qc.true':'✓ Wahr','qc.false':'✗ Falsch','qc.retry':'↻ Nochmal','qc.score':'Punkte: {n} / 8',
+'qc.pass':'✓ Bestanden! Du kannst jetzt trainieren.','qc.fail':'✗ Noch nicht bestanden (≥6 von 8). Schau in die Grundlagen!',
+'tr.check':'✓ Prüfen','tr.hint':'💡 Tipp','tr.new':'↻ Neue Aufgabe',
+'lm.title':'🖨️ Lehrer-Modus · Arbeitsblatt drucken','lm.lead':'Erstellt ein druckfertiges Arbeitsblatt mit den Aufgaben des gewählten Levels – inklusive Lösungen.',
+'lm.level':'Stufe','lm.count':'Anzahl','lm.name':'Name & Datum','lm.solutions':'Lösungen','lm.print':'🖨️ Drucken','lm.preview':'👁 Vorschau',
+'kin.lm.tasks':'Aufgaben','kin.lm.date':'Datum',
+'info.ped.title':'🎓 Didaktik (DMK/DPK & Sek I)',
+'info.how.title':'🕹️ Bedienung',
+'info.how.1':'Auf der Startseite ein Level wählen (oder „Auto" für adaptiv) und „Training starten" drücken.',
+'info.how.2':'Antwort eintippen und mit ✓ Prüfen oder Enter bestätigen. Bei Fehlern helfen die 3 Tipp-Staffeln (💡).',
+'info.how.4':'Sprache und Sound lassen sich im Menü wechseln – auch offline.',
+'info.priv.title':'🔒 Datenschutz',
+'info.priv.p1':'Alle Daten (Fortschritt, Sprache, Sound) bleiben in deinem Browser (localStorage). Es gibt keine Server, keine Cookies und keine Werbung. Die App funktioniert vollständig offline als einzige HTML-Datei.',
+'info.credits.title':'📚 Quellen & Lizenz',
+'kin.st.h2':'./kinematik --start',
+'kin.st.lead':'Willkommen im Kinematik-Trainer! Hier lernst du Geschwindigkeit, Beschleunigung, Richtungsänderung und Energie – Schritt für Schritt, adaptiv und mit Sound-Feedback.',
+'kin.st.dash.title':'📈 Dein Fortschritt','kin.st.solved':'Aufgaben gelöst','kin.st.acc':'Trefferquote','kin.st.streak':'Aktuelle Serie','kin.st.level':'Level (1–5)',
+'kin.st.lvsel':'Stufe wählen','kin.st.autohint':'Auto passt die Schwierigkeit anhand deiner Trefferquote an.','kin.st.start':'▶ Training starten',
+'kin.lvl.auto':'Auto',
+'kin.lvl.1':'Grundbegriffe','kin.lvl.2':'Gleichförmig','kin.lvl.3':'Beschleunigt','kin.lvl.4':'Bremsen & Kreis','kin.lvl.5':'Profi',
+'kin.lvl.1d':'Weg, Zeit, Geschwindigkeit, Beschleunigung erkennen',
+'kin.lvl.2d':'s = v · t, v = s / t, t = s / v · km/h ↔ m/s',
+'kin.lvl.3d':'v = a · t und a = Δv / Δt aus der Ruhe',
+'kin.lvl.4d':'Anhalteweg, s = ½ · a · t² und a_z = v² / r',
+'kin.lvl.5d':'Gemischte Profi-Aufgaben aus dem Alltag',
+'kin.gr.h2':'./kinematik --grundlagen',
+'kin.gr.lead':'Die wichtigsten Grundlagen der Kinematik: der Massepunkt, gleichförmige und beschleunigte Bewegung, Vektoren bei Richtungsänderung – mit zwei interaktiven Animationen und Schnellcheck.',
+'kin.g1.title':'Der Massepunkt & Weg-Zeit',
+'kin.g1.mp.t':'Der Massepunkt',
+'kin.g1.mp.d':'Ein Körper, dessen Größe und Form für die Untersuchung keine Rolle spielen, wird als Punkt mit Masse – dem Massepunkt – ersetzt. So wird Bewegung einfach: nur der Ort zur Zeit zählt.',
+'kin.g1.uni.t':'Gleichförmige Bewegung',
+'kin.g1.uni.d':'In gleichen Zeitabschnitten wird immer der gleiche Weg zurückgelegt – die Geschwindigkeit ist konstant.',
+'kin.g1.uni.ex':'Beispiel: 5 m/s über 4 s → s = 5 · 4 = 20 m',
+'kin.g1.unit.t':'Einheiten',
+'kin.g1.unit.d':'Weg: Meter (m) · Zeit: Sekunde (s) · Geschwindigkeit: Meter pro Sekunde (m/s) oder km/h · Beschleunigung: Meter pro Sekunde zum Quadrat (m/s²).',
+'kin.a1.track':'Geradlinige Bewegung','kin.a1.play':'▶ Start','kin.a1.pause':'⏸ Pause','kin.a1.reset':'↻ Reset',
+'kin.a1.legv':'Geschwindigkeit v','kin.a1.lega':'Beschleunigung a','kin.a1.diagram':'Diagramme (live)',
+'kin.a1.v0':'Anfangsgeschwindigkeit v₀ (m/s)','kin.a1.acc':'Beschleunigung a (m/s²)',
+'kin.a1.t':'Zeit t','kin.a1.s':'Weg s(t)','kin.a1.v':'Geschwindigkeit v(t)','kin.a1.a':'Beschleunigung a',
+'kin.g3.title':'Richtungsänderung ist Beschleunigung!',
+'kin.g3.p1':'Auch wenn nur die Richtung – nicht das Tempo – ändert, beschleunigt der Körper: Der Geschwindigkeitsvektor dreht sich. Auf der Kreisbahn zeigt die Beschleunigung senkrecht nach innen: a_z = v² / r.',
+'kin.a2.track':'Kreisbahn mit konstantem Tempo','kin.a2.play':'▶ Start','kin.a2.pause':'⏸ Pause','kin.a2.reset':'↻ Reset',
+'kin.a2.legv':'v (tangential)','kin.a2.lega':'a_z (radial nach innen)','kin.a2.live':'Live-Werte',
+'kin.a2.v':'Tempo |v|','kin.a2.r':'Radius r','kin.a2.az':'Zentripetal a_z = v²/r',
+'kin.a2.hint':'Tipp: Verkleinere den Radius oder erhöhe das Tempo – a_z wächst quadratisch mit v!',
+'kin.a2.vsl':'Tempo v (m/s)','kin.a2.rsl':'Radius r (m)',
+'kin.g3.e.t':'Energie bei Richtungsänderung',
+'kin.g3.e.p1':'Jede Richtungsänderung erfordert eine Kraft quer zur Bahn: F_z = m · v² / r (Zentripetalkraft).',
+'kin.g3.e.p2':'Bei einer idealen, reibungsfreien Kreisbahn steht diese Kraft senkrecht auf der Bewegung – sie macht am Tempo keine physikalische Arbeit (W = F · s · cos 90° = 0).',
+'kin.g3.e.p3':'Im Alltag braucht das Ändern der Richtung jedoch fast immer Energie: Reifen reiben, das Auto bremst vor der Kurve und beschleunigt danach erneut, Piloten ziehen beim Kurvenflug Höhe und Tempo nach. Ohne Antrieb würde ein Fahrzeug in der Kurve langsamer.',
+'kin.g4.title':'✅ Schnellcheck – 8 Basisfragen',
+'kin.g4.lead':'Kurz prüfen: Bist du bereit für das Training?',
+'kin.tr.h2':'./kinematik --trainer',
+'kin.tr.lead':'Adaptives Training: 5 Stufen mit 3 Tipp-Staffeln. Drei Treffer in Folge heben dich eine Stufe, zwei Fehler in Folge senken sie wieder.',
+'kin.cheat.title':'📋 Spickzettel – die wichtigsten Formeln',
+'kin.cheat.1':'<b>Geradlinig, konstant:</b> s = v · t · v = s / t · t = s / v',
+'kin.cheat.2':'<b>Aus der Ruhe, gleichmäßig beschleunigt:</b> v = a · t',
+'kin.cheat.3':'<b>Weg aus der Ruhe:</b> s = ½ · a · t²',
+'kin.cheat.4':'<b>Beschleunigung:</b> a = Δv / Δt (Änderung der Geschwindigkeit pro Zeit)',
+'kin.cheat.5':'<b>Umrechnung:</b> km/h → m/s: durch 3,6 · m/s → km/h: mal 3,6',
+'kin.cheat.6':'<b>Anhalteweg:</b> Reaktionsweg + Bremsweg · Der Bremsweg wächst quadratisch mit der Geschwindigkeit',
+'kin.cheat.7':'<b>Zentripetalbeschleunigung:</b> a_z = v² / r (immer radial nach innen)',
+'kin.cheat.8':'<b>Zentripetalkraft:</b> F_z = m · a_z = m · v² / r',
+'kin.cheat.9':'<b>Richtungsänderung = Beschleunigung</b> – auch bei konstantem Tempo!',
+'kin.cheat.10':'<b>Ideale Kreisbahn:</b> Kraft senkrecht zur Bewegung → keine Arbeit am Tempo (cos 90° = 0)',
+'kin.info.h2':'./kinematik --info',
+'kin.info.lead':'Alles Wichtige zum Kinematik-Trainer: Didaktik, Bedienung und Datenschutz.',
+'kin.info.ped.p1':'Der Trainer folgt dem Lehrplan der Sekundarstufe I (DMK/DPK, Schweiz): Massepunkt, Weg-Zeit-Bild, gleichförmige und gleichmäßig beschleunigte Bewegung, Geschwindigkeits- und Beschleunigungsvektoren sowie die Zentripetalbeschleunigung auf der Kreisbahn. Das adaptive Stufensystem passt sich dem Können an: Drei Treffer in Folge heben dich eine Stufe, zwei Fehler in Folge senken sie wieder. Jede Aufgabe hat drei Tipp-Staffeln und einen Spickzettel.',
+'kin.info.how.3':'In den Grundlagen warten zwei interaktive Animationen und ein Schnellcheck mit 8 Fragen; der Lehrer-Modus druckt ein Arbeitsblatt.',
+'kin.info.credits.p1':'Basierend auf den Lehrplänen DMK/DPK für die Sekundarstufe I (Kinematik des Massepunktes). Freie Nutzung im Unterricht. Teil des Physics Lab.',
+'kin.qc.q1':'Die Einheit der Geschwindigkeit ist m/s.','kin.qc.q2':'Die Einheit der Beschleunigung ist m/s².',
+'kin.qc.q3':'Bei gleichförmiger Bewegung ist die Beschleunigung null.','kin.qc.q4':'s = v · t gilt nur bei beschleunigter Bewegung.',
+'kin.qc.q5':'54 km/h sind 15 m/s.','kin.qc.q6':'Eine Richtungsänderung ist eine Beschleunigung.',
+'kin.qc.q7':'Auf der Kreisbahn zeigt die Beschleunigung nach außen.','kin.qc.q8':'a = Δv / Δt misst, wie schnell sich die Geschwindigkeit ändert.',
+'kin.qc.fb1':'Richtig: m/s = Meter pro Sekunde.','kin.qc.fb2':'Richtig: m/s² = Meter pro Sekunde zum Quadrat.',
+'kin.qc.fb3':'Richtig: Konstante Geschwindigkeit bedeutet a = 0.','kin.qc.fb4':'Falsch: s = v · t gilt genau bei gleichförmiger Bewegung (v konstant).',
+'kin.qc.fb5':'Richtig: 54 : 3,6 = 15 m/s.','kin.qc.fb6':'Richtig: Jede Richtungsänderung ändert den Vektor – also Beschleunigung.',
+'kin.qc.fb7':'Falsch: Die Beschleunigung zeigt radial nach INNEN (Zentripetalbeschleunigung).','kin.qc.fb8':'Richtig: a = Δv / Δt ist die Definition der Beschleunigung.',
+'kin.g2.title':'Geschwindigkeit & Beschleunigung – Animation',
+'kin.g2.p1':'Bei gleichförmiger Bewegung ist die Geschwindigkeit konstant (a = 0). Bei gleichmäßig beschleunigter Bewegung wird sie pro Sekunde um denselben Betrag größer: v = a · t und s = ½ · a · t². Starte die Animation und beobachte Punkt, Pfeile und Diagramme!',
+'kin.q.l1a':'Welche Einheit hat die Geschwindigkeit?','kin.q.l1b':'Welche Einheit hat die Beschleunigung?','kin.q.l1c':'Welche Einheit hat der Weg?','kin.q.l1d':'Welche Einheit hat die Zeit?',
+'kin.q.l2a':'v = 5 m/s, t = 4 s → s = ? m','kin.q.l2b':'s = 100 m, t = 20 s → v = ? m/s','kin.q.l2c':'s = 150 m, v = 5 m/s → t = ? s','kin.q.l2d':'72 km/h = ? m/s','kin.q.l2e':'10 m/s = ? km/h','kin.q.l2f':'s = 1 km, v = 50 km/h → t = ? min',
+'kin.q.l3a':'a = 2 m/s², t = 5 s → v = ? m/s','kin.q.l3b':'Aus der Ruhe: nach t = 4 s ist v = 20 m/s → a = ? m/s²','kin.q.l3c':'Δv = 30 m/s in Δt = 6 s → a = ? m/s²','kin.q.l3d':'a = 3 m/s², t = 2 s → v = ? m/s','kin.q.l3e':'a = 1,5 m/s², t = 4 s → v = ? m/s','kin.q.l3f':'Aus der Ruhe, a = 3 m/s², v = 36 m/s → t = ? s',
+'kin.q.l4a':'s = ½·a·t² mit a = 4 m/s², t = 3 s → s = ? m','kin.q.l4b':'s = ½·a·t² mit a = 2 m/s², t = 5 s → s = ? m','kin.q.l4c':'Bremsen: v = 10 m/s, a = 2 m/s² → t = ? s bis zum Stillstand','kin.q.l4d':'Bremsen: v = 20 m/s, a = 4 m/s² → t = ? s bis zum Stillstand','kin.q.l4e':'Kreisbahn: v = 4 m/s, r = 8 m → a_z = ? m/s²','kin.q.l4f':'Kreisbahn: v = 6 m/s, r = 3 m → a_z = ? m/s²',
+'kin.q.l5a':'Auto bremst: v = 72 km/h (= 20 m/s), a = 4 m/s² → Bremsweg s = ? m','kin.q.l5b':'Kreisbahn: v = 90 km/h (= 25 m/s), r = 125 m → a_z = ? m/s²','kin.q.l5c':'s = ½·a·t² umgestellt: s = 50 m, t = 5 s → a = ? m/s²','kin.q.l5d':'Zug: v = 200 km/h, s = 10 km → t = ? min','kin.q.l5e':'Rad: Radius 0,5 m, 60 Umdrehungen pro Minute → v = ? m/s (Umfang = 2·π·r, π ≈ 3)','kin.q.l5f':'Bremsen: v = 108 km/h (= 30 m/s), a = 5 m/s² → Bremsweg s = ? m',
+'kin.h.l1a':'m/s liest man „Meter pro Sekunde" – die Einheit der Geschwindigkeit.','kin.h.l1b':'Beschleunigung = Geschwindigkeitsänderung pro Zeit: (m/s) : s = m/s².','kin.h.l1c':'Der Weg ist eine Länge – SI-Basiseinheit Meter (m).','kin.h.l1d':'Die Zeit misst man in Sekunden (s).',
+'kin.h.l2a':'s = v · t = 5 · 4.','kin.h.l2b':'v = s / t = 100 / 20.','kin.h.l2c':'t = s / v = 150 / 5.','kin.h.l2d':'km/h → m/s: durch 3,6 teilen. 72 : 3,6 = ?','kin.h.l2e':'m/s → km/h: mit 3,6 malnehmen. 10 · 3,6 = ?','kin.h.l2f':'t = s / v = 1 / 50 h. Dann in Minuten: × 60.',
+'kin.h.l3a':'v = a · t = 2 · 5.','kin.h.l3b':'a = v / t = 20 / 4 (aus der Ruhe: v₀ = 0).','kin.h.l3c':'a = Δv / Δt = 30 / 6.','kin.h.l3d':'v = a · t = 3 · 2.','kin.h.l3e':'v = a · t = 1,5 · 4.','kin.h.l3f':'t = v / a = 36 / 3.',
+'kin.h.l4a':'s = ½ · a · t² = 0,5 · 4 · 3² = 0,5 · 4 · 9.','kin.h.l4b':'s = ½ · a · t² = 0,5 · 2 · 5² = 0,5 · 2 · 25.','kin.h.l4c':'t = v / a = 10 / 2.','kin.h.l4d':'t = v / a = 20 / 4.','kin.h.l4e':'a_z = v² / r = 4² / 8 = 16 / 8.','kin.h.l4f':'a_z = v² / r = 6² / 3 = 36 / 3.',
+'kin.h.l5a':'72 km/h = 20 m/s. Bremsweg: s = v² / (2·a) = 400 / 8.','kin.h.l5b':'90 km/h = 25 m/s. a_z = v² / r = 625 / 125.','kin.h.l5c':'a = 2·s / t² = 100 / 25.','kin.h.l5d':'t = s / v = 10 / 200 h = 0,05 h. Dann × 60 = Minuten.','kin.h.l5e':'Umfang = 2·π·r = 2 · 3 · 0,5 = 3 m. v = 3 m · 60 / 60 s.','kin.h.l5f':'108 km/h = 30 m/s. Bremsweg: s = v² / (2·a) = 900 / 10.',
+'kin.ans.m':'m','kin.ans.s':'s','kin.ans.ms':'m/s','kin.ans.kmh':'km/h','kin.ans.km':'km','kin.ans.ms2':'m/s²','kin.ans.min':'min'
+},
+en:{
+'kin.app.sub':'Kinematics · DMK/DPK · Offline · v1.0',
+'kin.app.title':'Kinematics Trainer',
+'ui.language':'Language','ui.install':'＋ Install language','ui.exportLang':'⇩ Template',
+'snd.on':'🔊 Sound on','snd.off':'🔇 Sound off',
+'lang.installed':'Language installed ✓','lang.invalid':'Invalid language file!','lang.loaded':'Language: {n}',
+'nav.home':'🏠 Overview','nav.start':'🚀 Start','nav.grundlagen':'📚 Basics','nav.trainer':'🎯 Trainer','nav.info':'ℹ️ Info',
+'nav.si':'📏 SI Units','nav.kin':'🏃 Kinematics','nav.dyn':'🧲 Dynamics & Forces','nav.en':'⚡ Energy & Power (soon)','nav.el':'🔌 Electricity (soon)',
+'badges.title':'🏅 Badges',
+'b1.n':'First Steps','b1.d':'First task solved',
+'b2.n':'Streak','b2.d':'5 hits in a row',
+'b3.n':'Hard Worker','b3.d':'50 tasks solved',
+'b4.n':'Advanced','b4.d':'5 tasks on level 3+',
+'b5.n':'Kinematics Champion','b5.d':'Reached level 5',
+'b6.n':'Quick Check','b6.d':'Passed quick check (≥6/8)',
+'b7.n':'Multilingual','b7.d':'Trained in 2+ languages',
+'fb.ok':'✓ Correct!','fb.no':'✗ Wrong, sorry.','fb.correct':'The answer is: {a}','fb.good':'Well done!',
+'fb.hint1':'💡 Hint 1','fb.hint2':'💡 Hint 2','fb.hint3':'💡 Hint 3','fb.nohint':'No more hints.',
+'qc.true':'✓ True','qc.false':'✗ False','qc.retry':'↻ Try again','qc.score':'Score: {n} / 8',
+'qc.pass':'✓ Passed! You are ready to train.','qc.fail':'✗ Not passed yet (≥6 of 8). Review the basics!',
+'tr.check':'✓ Check','tr.hint':'💡 Hint','tr.new':'↻ New task',
+'lm.title':'🖨️ Teacher Mode · Print Worksheet','lm.lead':'Creates a printable worksheet with tasks for the selected level – including solutions.',
+'lm.level':'Level','lm.count':'Count','lm.name':'Name & date','lm.solutions':'Solutions','lm.print':'🖨️ Print','lm.preview':'👁 Preview',
+'kin.lm.tasks':'Tasks','kin.lm.date':'Date',
+'info.ped.title':'🎓 Teaching Approach (DMK/DPK & Sek I)',
+'info.how.title':'🕹️ How to Use',
+'info.how.1':'Choose a level on the start page (or "Auto" for adaptive) and press "Start training".',
+'info.how.2':'Type your answer and press ✓ Check or Enter. The 3-stage hints (💡) help when you are wrong.',
+'info.how.4':'Language and sound can be changed in the menu – even offline.',
+'info.priv.title':'🔒 Privacy',
+'info.priv.p1':'All data (progress, language, sound) stays in your browser (localStorage). There are no servers, no cookies and no ads. The app works fully offline as a single HTML file.',
+'info.credits.title':'📚 Sources & Licence',
+'kin.st.h2':'./kinematics --start',
+'kin.st.lead':'Welcome to the Kinematics Trainer! Learn speed, acceleration, change of direction and energy – step by step, adaptive and with sound feedback.',
+'kin.st.dash.title':'📈 Your Progress','kin.st.solved':'Tasks solved','kin.st.acc':'Accuracy','kin.st.streak':'Current streak','kin.st.level':'Level (1–5)',
+'kin.st.lvsel':'Choose level','kin.st.autohint':'Auto adapts the difficulty to your accuracy.','kin.st.start':'▶ Start training',
+'kin.lvl.auto':'Auto',
+'kin.lvl.1':'Basics','kin.lvl.2':'Constant','kin.lvl.3':'Accelerated','kin.lvl.4':'Braking & Circle','kin.lvl.5':'Pro',
+'kin.lvl.1d':'Recognise distance, time, speed and acceleration',
+'kin.lvl.2d':'s = v · t, v = s / t, t = s / v · km/h ↔ m/s',
+'kin.lvl.3d':'v = a · t and a = Δv / Δt from rest',
+'kin.lvl.4d':'Braking distance, s = ½ · a · t² and a_z = v² / r',
+'kin.lvl.5d':'Mixed pro tasks from everyday life',
+'kin.gr.h2':'./kinematics --basics',
+'kin.gr.lead':'The key basics of kinematics: the point mass, constant and accelerated motion, vectors when the direction changes – with two interactive animations and a quick check.',
+'kin.g1.title':'The Point Mass & Distance-Time',
+'kin.g1.mp.t':'The point mass',
+'kin.g1.mp.d':'A body whose size and shape do not matter for the investigation is replaced by a point with mass – the point mass. This makes motion simple: only the position in time counts.',
+'kin.g1.uni.t':'Constant motion',
+'kin.g1.uni.d':'In equal time intervals the same distance is always covered – the speed is constant.',
+'kin.g1.uni.ex':'Example: 5 m/s over 4 s → s = 5 · 4 = 20 m',
+'kin.g1.unit.t':'Units',
+'kin.g1.unit.d':'Distance: metre (m) · Time: second (s) · Speed: metre per second (m/s) or km/h · Acceleration: metre per second squared (m/s²).',
+'kin.g2.title':'Speed & Acceleration – Animation',
+'kin.g2.p1':'In constant motion the speed is constant (a = 0). In uniformly accelerated motion it grows by the same amount every second: v = a · t and s = ½ · a · t². Start the animation and watch the point, the arrows and the diagrams!',
+'kin.a1.track':'Straight-line motion','kin.a1.play':'▶ Start','kin.a1.pause':'⏸ Pause','kin.a1.reset':'↻ Reset',
+'kin.a1.legv':'Speed v','kin.a1.lega':'Acceleration a','kin.a1.diagram':'Diagrams (live)',
+'kin.a1.v0':'Initial speed v₀ (m/s)','kin.a1.acc':'Acceleration a (m/s²)',
+'kin.a1.t':'Time t','kin.a1.s':'Distance s(t)','kin.a1.v':'Speed v(t)','kin.a1.a':'Acceleration a',
+'kin.g3.title':'Change of Direction Is Acceleration!',
+'kin.g3.p1':'Even if only the direction – not the speed – changes, the body accelerates: the velocity vector rotates. On a circular path the acceleration points straight inward: a_z = v² / r.',
+'kin.a2.track':'Circular path at constant speed','kin.a2.play':'▶ Start','kin.a2.pause':'⏸ Pause','kin.a2.reset':'↻ Reset',
+'kin.a2.legv':'v (tangential)','kin.a2.lega':'a_z (radially inward)','kin.a2.live':'Live values',
+'kin.a2.v':'Speed |v|','kin.a2.r':'Radius r','kin.a2.az':'Centripetal a_z = v²/r',
+'kin.a2.hint':'Tip: Reduce the radius or increase the speed – a_z grows with the square of v!',
+'kin.a2.vsl':'Speed v (m/s)','kin.a2.rsl':'Radius r (m)',
+'kin.g3.e.t':'Energy and Change of Direction',
+'kin.g3.e.p1':'Every change of direction requires a force perpendicular to the path: F_z = m · v² / r (centripetal force).',
+'kin.g3.e.p2':'On an ideal, frictionless circular path this force is perpendicular to the motion – it does no physical work on the speed (W = F · s · cos 90° = 0).',
+'kin.g3.e.p3':'In everyday life, however, changing direction almost always costs energy: tyres rub, a car brakes before the curve and accelerates again afterwards, pilots trade height and speed in a banked turn. Without a drive a vehicle would slow down in the curve.',
+'kin.g4.title':'✅ Quick Check – 8 Basic Questions',
+'kin.g4.lead':'Short check: are you ready to train?',
+'kin.tr.h2':'./kinematics --trainer',
+'kin.tr.lead':'Adaptive training: 5 levels with 3-stage hints. Three hits in a row raise your level, two misses in a row lower it.',
+'kin.cheat.title':'📋 Cheat Sheet – the most important formulas',
+'kin.cheat.1':'<b>Straight line, constant:</b> s = v · t · v = s / t · t = s / v',
+'kin.cheat.2':'<b>From rest, uniformly accelerated:</b> v = a · t',
+'kin.cheat.3':'<b>Distance from rest:</b> s = ½ · a · t²',
+'kin.cheat.4':'<b>Acceleration:</b> a = Δv / Δt (change of speed per time)',
+'kin.cheat.5':'<b>Conversion:</b> km/h → m/s: divide by 3.6 · m/s → km/h: multiply by 3.6',
+'kin.cheat.6':'<b>Stopping distance:</b> reaction distance + braking distance · the braking distance grows with the square of the speed',
+'kin.cheat.7':'<b>Centripetal acceleration:</b> a_z = v² / r (always radially inward)',
+'kin.cheat.8':'<b>Centripetal force:</b> F_z = m · a_z = m · v² / r',
+'kin.cheat.9':'<b>Change of direction = acceleration</b> – even at constant speed!',
+'kin.cheat.10':'<b>Ideal circular path:</b> force perpendicular to the motion → no work on the speed (cos 90° = 0)',
+'kin.info.h2':'./kinematics --info',
+'kin.info.lead':'Everything important about the Kinematics Trainer: teaching approach, how to use it and privacy.',
+'kin.info.ped.p1':'The trainer follows the lower secondary curriculum (DMK/DPK, Switzerland): point mass, distance-time graphs, constant and uniformly accelerated motion, velocity and acceleration vectors, and centripetal acceleration on a circular path. The adaptive level system adjusts to your ability: three hits in a row raise a level, two misses in a row lower it. Every task has a 3-stage hint system and a cheat sheet.',
+'kin.info.how.3':'The basics page has two interactive animations and a quick check with 8 questions; teacher mode prints a worksheet.',
+'kin.info.credits.p1':'Based on the DMK/DPK lower secondary curricula (kinematics of the point mass). Free to use in class. Part of Physics Lab.',
+'kin.qc.q1':'The unit of speed is m/s.','kin.qc.q2':'The unit of acceleration is m/s².',
+'kin.qc.q3':'In constant motion the acceleration is zero.','kin.qc.q4':'s = v · t only holds for accelerated motion.',
+'kin.qc.q5':'54 km/h is 15 m/s.','kin.qc.q6':'A change of direction is an acceleration.',
+'kin.qc.q7':'On a circular path the acceleration points outward.','kin.qc.q8':'a = Δv / Δt measures how fast the velocity changes.',
+'kin.qc.fb1':'True: m/s = metres per second.','kin.qc.fb2':'True: m/s² = metres per second squared.',
+'kin.qc.fb3':'True: constant speed means a = 0.','kin.qc.fb4':'False: s = v · t holds exactly for constant motion (v constant).',
+'kin.qc.fb5':'True: 54 : 3.6 = 15 m/s.','kin.qc.fb6':'True: any change of direction changes the vector – so acceleration.',
+'kin.qc.fb7':'False: the acceleration points radially INWARD (centripetal acceleration).','kin.qc.fb8':'True: a = Δv / Δt is the definition of acceleration.',
+'kin.q.l1a':'Which unit measures speed?','kin.q.l1b':'Which unit measures acceleration?','kin.q.l1c':'Which unit measures distance?','kin.q.l1d':'Which unit measures time?',
+'kin.q.l2a':'v = 5 m/s, t = 4 s → s = ? m','kin.q.l2b':'s = 100 m, t = 20 s → v = ? m/s','kin.q.l2c':'s = 150 m, v = 5 m/s → t = ? s','kin.q.l2d':'72 km/h = ? m/s','kin.q.l2e':'10 m/s = ? km/h','kin.q.l2f':'s = 1 km, v = 50 km/h → t = ? min',
+'kin.q.l3a':'a = 2 m/s², t = 5 s → v = ? m/s','kin.q.l3b':'From rest: after t = 4 s, v = 20 m/s → a = ? m/s²','kin.q.l3c':'Δv = 30 m/s in Δt = 6 s → a = ? m/s²','kin.q.l3d':'a = 3 m/s², t = 2 s → v = ? m/s','kin.q.l3e':'a = 1.5 m/s², t = 4 s → v = ? m/s','kin.q.l3f':'From rest, a = 3 m/s², v = 36 m/s → t = ? s',
+'kin.q.l4a':'s = ½·a·t² with a = 4 m/s², t = 3 s → s = ? m','kin.q.l4b':'s = ½·a·t² with a = 2 m/s², t = 5 s → s = ? m','kin.q.l4c':'Braking: v = 10 m/s, a = 2 m/s² → t = ? s until stop','kin.q.l4d':'Braking: v = 20 m/s, a = 4 m/s² → t = ? s until stop','kin.q.l4e':'Circular path: v = 4 m/s, r = 8 m → a_z = ? m/s²','kin.q.l4f':'Circular path: v = 6 m/s, r = 3 m → a_z = ? m/s²',
+'kin.q.l5a':'Car braking: v = 72 km/h (= 20 m/s), a = 4 m/s² → braking distance s = ? m','kin.q.l5b':'Circular path: v = 90 km/h (= 25 m/s), r = 125 m → a_z = ? m/s²','kin.q.l5c':'Rearrange s = ½·a·t²: s = 50 m, t = 5 s → a = ? m/s²','kin.q.l5d':'Train: v = 200 km/h, s = 10 km → t = ? min','kin.q.l5e':'Wheel: radius 0.5 m, 60 revolutions per minute → v = ? m/s (circumference = 2·π·r, π ≈ 3)','kin.q.l5f':'Braking: v = 108 km/h (= 30 m/s), a = 5 m/s² → braking distance s = ? m',
+'kin.h.l1a':'m/s is read "metres per second" – the unit of speed.','kin.h.l1b':'Acceleration = change of speed per time: (m/s) : s = m/s².','kin.h.l1c':'Distance is a length – SI base unit metre (m).','kin.h.l1d':'Time is measured in seconds (s).',
+'kin.h.l2a':'s = v · t = 5 · 4.','kin.h.l2b':'v = s / t = 100 / 20.','kin.h.l2c':'t = s / v = 150 / 5.','kin.h.l2d':'km/h → m/s: divide by 3.6. 72 : 3.6 = ?','kin.h.l2e':'m/s → km/h: multiply by 3.6. 10 · 3.6 = ?','kin.h.l2f':'t = s / v = 1 / 50 h. Then in minutes: × 60.',
+'kin.h.l3a':'v = a · t = 2 · 5.','kin.h.l3b':'a = v / t = 20 / 4 (from rest: v₀ = 0).','kin.h.l3c':'a = Δv / Δt = 30 / 6.','kin.h.l3d':'v = a · t = 3 · 2.','kin.h.l3e':'v = a · t = 1.5 · 4.','kin.h.l3f':'t = v / a = 36 / 3.',
+'kin.h.l4a':'s = ½ · a · t² = 0.5 · 4 · 3² = 0.5 · 4 · 9.','kin.h.l4b':'s = ½ · a · t² = 0.5 · 2 · 5² = 0.5 · 2 · 25.','kin.h.l4c':'t = v / a = 10 / 2.','kin.h.l4d':'t = v / a = 20 / 4.','kin.h.l4e':'a_z = v² / r = 4² / 8 = 16 / 8.','kin.h.l4f':'a_z = v² / r = 6² / 3 = 36 / 3.',
+'kin.h.l5a':'72 km/h = 20 m/s. Braking distance: s = v² / (2·a) = 400 / 8.','kin.h.l5b':'90 km/h = 25 m/s. a_z = v² / r = 625 / 125.','kin.h.l5c':'a = 2·s / t² = 100 / 25.','kin.h.l5d':'t = s / v = 10 / 200 h = 0.05 h. Then × 60 = minutes.','kin.h.l5e':'Circumference = 2·π·r = 2 · 3 · 0.5 = 3 m. v = 3 m · 60 / 60 s.','kin.h.l5f':'108 km/h = 30 m/s. Braking distance: s = v² / (2·a) = 900 / 10.',
+'kin.ans.m':'m','kin.ans.s':'s','kin.ans.ms':'m/s','kin.ans.kmh':'km/h','kin.ans.km':'km','kin.ans.ms2':'m/s²','kin.ans.min':'min'
+}
+};
+const EXTERNAL_LANGS=JSON.parse(localStorage.getItem('physicsLabExternalLangs')||'{}');
+const LANG_PREFIX='physlab';
+const PRESET_LANGS=[
+{code:'de',name:'Deutsch',flag:'🇩🇪',builtin:true},
+{code:'en',name:'English',flag:'🇺🇸',builtin:true},
+{code:'fr',name:'Français',flag:'🇫🇷',file:`./lang/${LANG_PREFIX}-fr.json`},
+{code:'it',name:'Italiano',flag:'🇮🇹',file:`./lang/${LANG_PREFIX}-it.json`},
+{code:'es',name:'Español',flag:'🇪🇸',file:`./lang/${LANG_PREFIX}-es.json`},
+{code:'uk',name:'Українська',label:'УКР',flag:'🇺🇦',file:`./lang/${LANG_PREFIX}-uk.json`},
+{code:'pt',name:'Português (Brasil)',label:'PT',flag:'🇧🇷',file:`./lang/${LANG_PREFIX}-pt.json`},
+{code:'ja',name:'日本語',label:'日本語',flag:'🇯🇵',file:`./lang/${LANG_PREFIX}-ja.json`}
+];
+function renderLangButtons(){const box=$('langToggle');if(!box)return;box.innerHTML='';const extra=Object.keys(EXTERNAL_LANGS).filter(c=>!PRESET_LANGS.some(p=>p.code===c)).map(c=>({code:c,name:(EXTERNAL_LANGS[c]&&(EXTERNAL_LANGS[c].name||EXTERNAL_LANGS[c]._name))||c.toUpperCase()}));PRESET_LANGS.concat(extra).forEach(p=>{const b=document.createElement('button');b.type='button';b.dataset.lang=p.code;const txt=p.label||p.code.toUpperCase();b.innerHTML=(p.flag?'<span class="lflag" aria-hidden="true">'+p.flag+'</span>':'')+'<span>'+txt+'</span>';b.title=p.name;if(p.code===LANG)b.classList.add('active');b.addEventListener('click',()=>pickLang(p.code));box.appendChild(b)})}
+async function pickLang(code){if(code==='de'||code==='en'||EXTERNAL_LANGS[code]){applyLang(code);return}const p=PRESET_LANGS.find(x=>x.code===code);if(!p||!p.file)return;try{const res=await fetch(p.file);if(!res.ok)throw 0;const pack=await res.json();if(!pack.code||!pack.name||typeof pack.messages!=='object')throw 0;EXTERNAL_LANGS[pack.code]=pack;try{localStorage.setItem('physicsLabExternalLangs',JSON.stringify(EXTERNAL_LANGS))}catch(e){}refreshLangOptions();applyLang(pack.code);langStatus(t('lang.installed'),'ok')}catch(e){langStatus(t('lang.invalid'),'err')}}
+const URL_LANG=new URLSearchParams(location.search).get('lang');
+let LANG=URL_LANG||localStorage.getItem('physicsLabLang');
+if(LANG!=='de'&&LANG!=='en'&&!EXTERNAL_LANGS[LANG])LANG='de';
+function t(key){return (I18N[LANG]&&I18N[LANG][key])||(EXTERNAL_LANGS[LANG]&&EXTERNAL_LANGS[LANG].messages&&EXTERNAL_LANGS[LANG].messages[key])||I18N.de[key]||key}
+function syncNavLinks() {
+  document.querySelectorAll('a[href$=".html"], a[href*=".html?"]').forEach(a => {
+    const raw = a.getAttribute('href');
+    if (!raw || /^(https?:|mailto:|#)/i.test(raw)) return;
+    const url = new URL(raw, location.href);
+    url.searchParams.set('lang', LANG);
+    a.setAttribute('href', url.pathname.split('/').pop() + url.search + url.hash);
+  });
+}
+function applyLang(l){
+  LANG=(l==='de'||l==='en'||EXTERNAL_LANGS[l])?l:'de';
+  try{localStorage.setItem('physicsLabLang',LANG)}catch(e){}
+  usedLangsAdd(LANG);
+  document.documentElement.lang=LANG;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const k=el.dataset.i18n;
+    const s=(I18N[LANG]&&I18N[LANG][k])||(EXTERNAL_LANGS[LANG]&&EXTERNAL_LANGS[LANG].messages&&EXTERNAL_LANGS[LANG].messages[k]);
+    if(s)el.innerHTML=s;
+  });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>{
+    const k=el.dataset.i18nPh;
+    const s=(I18N[LANG]&&I18N[LANG][k])||(EXTERNAL_LANGS[LANG]&&EXTERNAL_LANGS[LANG].messages&&EXTERNAL_LANGS[LANG].messages[k]);
+    if(s)el.placeholder=s;
+  });
+  renderDyn();
+  renderLangButtons();
+  renderStart();
+  syncNavLinks();
+}
+function refreshLangOptions(){const sel=$('langSelect');if(!sel)return;sel.innerHTML='';const mk=(code,label)=>{const o=document.createElement('option');o.value=code;o.textContent=label;sel.appendChild(o)};mk('de','Deutsch');mk('en','English');Object.keys(EXTERNAL_LANGS).forEach(c=>mk(c,EXTERNAL_LANGS[c].name||c));sel.value=LANG}
+function downloadJSON(obj,name){const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},100)}
+function langStatus(msg,kind){let p=$('langStatus');if(!p){p=document.createElement('p');p.id='langStatus';p.style.marginTop='8px';p.style.fontSize='12px';document.querySelector('.lang-panel').appendChild(p)}p.textContent=msg;p.style.color=kind==='err'?'var(--red)':'var(--green2)';setTimeout(()=>{if(p.textContent===msg)p.textContent=''},5000)}
+const USED_LANGS_KEY='physicsLabUsedLangs';
+function usedLangsGet(){let a=null;try{a=JSON.parse(localStorage.getItem(USED_LANGS_KEY)||'null')}catch(e){}return Array.isArray(a)?a.filter(x=>typeof x==='string'&&x):[]}
+/* ===== Sound: Web-Audio-Synthesizer mit globalem Mute ===== */
+let SOUND_ON=localStorage.getItem('physicsLabSound')!=='off';
+let audioCtx=null;
+function playSound(ok){
+  if(!SOUND_ON)return;
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    const t0=audioCtx.currentTime;
+    const notes=ok?[523.25,659.25,783.99]:[392,311.13];
+    notes.forEach((f,i)=>{
+      const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+      o.type=ok?'sine':'triangle';o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,t0+i*0.09);
+      g.gain.exponentialRampToValueAtTime(0.18,t0+i*0.09+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,t0+i*0.09+0.16);
+      o.connect(g);g.connect(audioCtx.destination);
+      o.start(t0+i*0.09);o.stop(t0+i*0.09+0.18);
+    });
+  }catch(e){}
+}
+function renderSoundBtns(){const on=$('btnSndOn'),off=$('btnSndOff');if(!on||!off)return;on.classList.toggle('on',SOUND_ON);off.classList.toggle('on',!SOUND_ON)}
+/* ===== Seiten-Navigation ===== */
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const sec=$('page-'+name);if(sec)sec.classList.add('active');
+  document.querySelectorAll('#sidebar .nav-link[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
+  document.querySelectorAll('#quicknav button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
+  if(window.innerWidth<=820)$('sidebar').classList.add('hidden');
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+$('hamburger').addEventListener('click',()=>$('sidebar').classList.toggle('hidden'));
+/* ===== Schnellcheck (8 Richtig/Falsch) ===== */
+const QC_DATA=[
+ {n:1,a:true},{n:2,a:true},{n:3,a:true},{n:4,a:false},
+ {n:5,a:true},{n:6,a:true},{n:7,a:false},{n:8,a:true}
+];
+/* ===== Aufgaben (Antworten sprachenneutral) ===== */
+const TASKS={
+1:[
+ {q:'kin.q.l1a',ans:'m/s',alt:['mps','meter per second','meter/s'],h2:'kin.h.l1a',cheat:5},
+ {q:'kin.q.l1b',ans:'m/s²',alt:['m/s2','m/s^2'],h2:'kin.h.l1b',cheat:5},
+ {q:'kin.q.l1c',ans:'m',alt:['meter','metre','m'],h2:'kin.h.l1c',cheat:5},
+ {q:'kin.q.l1d',ans:'s',alt:['sekunde','second','seconde','s'],h2:'kin.h.l1d',cheat:5}],
+2:[
+ {q:'kin.q.l2a',ans:'20',h2:'kin.h.l2a',cheat:1},
+ {q:'kin.q.l2b',ans:'5',h2:'kin.h.l2b',cheat:1},
+ {q:'kin.q.l2c',ans:'30',h2:'kin.h.l2c',cheat:1},
+ {q:'kin.q.l2d',ans:'20',h2:'kin.h.l2d',cheat:5},
+ {q:'kin.q.l2e',ans:'36',h2:'kin.h.l2e',cheat:5},
+ {q:'kin.q.l2f',ans:'1,2',alt:['1.2'],h2:'kin.h.l2f',cheat:1}],
+3:[
+ {q:'kin.q.l3a',ans:'10',h2:'kin.h.l3a',cheat:2},
+ {q:'kin.q.l3b',ans:'5',h2:'kin.h.l3b',cheat:4},
+ {q:'kin.q.l3c',ans:'5',h2:'kin.h.l3c',cheat:4},
+ {q:'kin.q.l3d',ans:'6',h2:'kin.h.l3d',cheat:2},
+ {q:'kin.q.l3e',ans:'6',h2:'kin.h.l3e',cheat:2},
+ {q:'kin.q.l3f',ans:'12',h2:'kin.h.l3f',cheat:2}],
+4:[
+ {q:'kin.q.l4a',ans:'18',h2:'kin.h.l4a',cheat:3},
+ {q:'kin.q.l4b',ans:'25',h2:'kin.h.l4b',cheat:3},
+ {q:'kin.q.l4c',ans:'5',h2:'kin.h.l4c',cheat:2},
+ {q:'kin.q.l4d',ans:'5',h2:'kin.h.l4d',cheat:2},
+ {q:'kin.q.l4e',ans:'2',h2:'kin.h.l4e',cheat:7},
+ {q:'kin.q.l4f',ans:'12',h2:'kin.h.l4f',cheat:7}],
+5:[
+ {q:'kin.q.l5a',ans:'50',h2:'kin.h.l5a',cheat:6},
+ {q:'kin.q.l5b',ans:'5',h2:'kin.h.l5b',cheat:7},
+ {q:'kin.q.l5c',ans:'4',h2:'kin.h.l5c',cheat:3},
+ {q:'kin.q.l5d',ans:'3',h2:'kin.h.l5d',cheat:1},
+ {q:'kin.q.l5e',ans:'3',h2:'kin.h.l5e',cheat:1},
+ {q:'kin.q.l5f',ans:'90',h2:'kin.h.l5f',cheat:6}]
+};
+const STORE_KEY='kinematikTrainerV1';
+function loadTrainer(){let d=null;try{d=JSON.parse(localStorage.getItem(STORE_KEY)||'null')}catch(e){}return d&&typeof d==='object'?d:{total:0,ok:0,best:0,streak:0,miss:0,level:1,hi3:0,qcPass:false}}
+function saveTrainer(d){try{localStorage.setItem(STORE_KEY,JSON.stringify(d))}catch(e){}}
+let CUR=null,HINTS=0,LAST_Q='';
+function normAns(s){return String(s).trim().replace(/\s+/g,'').replace(',','.')}
+function answerOk(task,raw){
+  const n=normAns(raw);
+  const cands=[task.ans].concat(task.alt||[]).map(x=>normAns(x));
+  if(task.cs)return cands.indexOf(n)>=0;
+  const ln=n.toLowerCase();
+  return cands.map(x=>x.toLowerCase()).indexOf(ln)>=0;
+}
+function newTask(){
+  const pool=TASKS[effLevel()]||TASKS[1];
+  let task=pool[Math.floor(Math.random()*pool.length)];
+  let guard=0;
+  while(pool.length>1&&task.q===LAST_Q&&guard++<10)task=pool[Math.floor(Math.random()*pool.length)];
+  CUR=task;LAST_Q=task.q;HINTS=0;
+  $('#taskQ').textContent=t(task.q);
+  $('#taskInput').value='';
+  $('#taskInput').disabled=false;
+  $('#hintBox').classList.remove('show');$('#hintBox').textContent='';
+  $('#feedback').className='feedback';$('#feedback').textContent='';
+  $('#trLevelLabel').textContent=t('kin.lvl.'+effLevel());
+  $('#trStreak').textContent='🔥 '+(loadTrainer().streak||0);
+  $('#btnHint').disabled=false;
+  $('#taskInput').focus();
+}
+function showHint(){
+  if(!CUR)return;
+  HINTS++;
+  const hb=$('#hintBox');
+  hb.classList.add('show');
+  if(HINTS===1)hb.textContent=t('fb.hint1')+': '+t('kin.cheat.'+CUR.cheat);
+  else if(HINTS===2)hb.textContent=t('fb.hint2')+': '+t(CUR.h2);
+  else if(HINTS===3)hb.textContent=t('fb.hint3')+': '+t('fb.correct').replace('{a}',CUR.ans);
+  else{hb.textContent=t('fb.nohint');$('#btnHint').disabled=true}
+}
+function checkAnswer(){
+  if(!CUR)return;
+  const raw=$('#taskInput').value;
+  if(!raw.trim())return;
+  const d=loadTrainer();
+  const ok=answerOk(CUR,raw);
+  d.total++;
+  const fb=$('#feedback');
+  if(ok){
+    d.ok++;d.streak=(d.streak||0)+1;d.miss=0;
+    if(effLevel()>=3)d.hi3=(d.hi3||0)+1;
+    if(d.streak>=3&&d.level<5){d.level++;d.streak=0}
+    d.best=Math.max(d.best||0,d.streak);
+    fb.className='feedback ok';
+    fb.textContent=t('fb.ok')+' '+t('fb.good');
+    playSound(true);
+    $('#taskInput').disabled=true;
+    saveTrainer(d);renderStart();
+    setTimeout(newTask,1100);
+  }else{
+    d.streak=0;d.miss=(d.miss||0)+1;
+    if(d.miss>=2&&d.level>1){d.level--;d.miss=0}
+    fb.className='feedback no';
+    fb.textContent=t('fb.no')+' '+t('fb.correct').replace('{a}',CUR.ans);
+    playSound(false);
+    saveTrainer(d);renderStart();
+  }
+  $('#trStreak').textContent='🔥 '+(loadTrainer().streak||0);
+}
+function usedLangsAdd(code){if(!code)return;const a=usedLangsGet();if(a.indexOf(code)<0){a.push(code);try{localStorage.setItem(USED_LANGS_KEY,JSON.stringify(a))}catch(e){}}}
+/* ===== Animation 1: Geradlinige Bewegung + s-t-/v-t-Diagramme ===== */
+function fmtNum(x,dec){
+  const loc=LANG==='de'?'de-CH':(LANG||'de');
+  try{return x.toLocaleString(loc,{minimumFractionDigits:dec,maximumFractionDigits:dec})}
+  catch(e){return x.toFixed(dec).replace('.',',')}
+}
+const A1={running:false,t:0,v0:2,a:1.5,last:0,hist:[]};
+function a1State(){const v=A1.v0+A1.a*A1.t,s=A1.v0*A1.t+0.5*A1.a*A1.t*A1.t;return{v:v,s:s}}
+function a1Reset(keepRun){A1.t=0;A1.hist=[];A1.running=!!keepRun;A1.last=0;drawA1();drawA1Diag();a1Live()}
+function a1Play(){if(A1.running)return;A1.running=true;A1.last=0;A1.raf=requestAnimationFrame(a1Loop)}
+function a1Pause(){A1.running=false;if(A1.raf)cancelAnimationFrame(A1.raf);A1.raf=0}
+function a1Loop(ts){
+  if(!A1.running)return;
+  if(!A1.last)A1.last=ts;
+  let dt=(ts-A1.last)/1000;A1.last=ts;
+  if(dt>0.05)dt=0.05;
+  A1.t+=dt;
+  const st=a1State();
+  A1.hist.push({t:A1.t,s:st.s,v:st.v});
+  if(A1.hist.length>4000)A1.hist.shift();
+  drawA1();drawA1Diag();a1Live();
+  A1.raf=requestAnimationFrame(a1Loop);
+}
+function a1Live(){
+  const st=a1State();
+  const set=(id,v)=>{const el=$(id);if(el)el.textContent=v};
+  set('lvT',fmtNum(A1.t,1)+' s');
+  set('lvS',fmtNum(st.s,1)+' m');
+  set('lvV',fmtNum(st.v,1)+' m/s');
+  set('lvA',fmtNum(A1.a,1)+' m/s²');
+}
+function a1Arrow(ctx,x,y,len,color,label){
+  if(Math.abs(len)<4)return;
+  const ex=x+len;
+  ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(ex,y);ctx.stroke();
+  const d=len>0?1:-1;
+  ctx.beginPath();ctx.moveTo(ex,y);ctx.lineTo(ex-8*d,y-5);ctx.lineTo(ex-8*d,y+5);ctx.closePath();ctx.fill();
+  if(label){ctx.font='bold 13px monospace';ctx.fillText(label,ex+(d>0?6:-18),y-8)}
+}
+function drawA1(){
+  const cv=$('#cvLine');if(!cv)return;
+  const ctx=cv.getContext('2d');if(!ctx)return;
+  const W=cv.width,H=cv.height;
+  ctx.clearRect(0,0,W,H);
+  const st=a1State();
+  const sMax=Math.max(10,Math.abs(st.s)*1.2);
+  const x0=40,x1=W-30,ty=H-64;
+  const sc=(x1-x0)/sMax;
+  /* Bahn + Marker */
+  ctx.strokeStyle='#27455c';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(x0,ty);ctx.lineTo(x1,ty);ctx.stroke();
+  ctx.fillStyle='#8fa9bd';ctx.font='11px monospace';
+  const stepM=sMax>60?20:(sMax>25?10:5);
+  for(let m=0;m<=sMax;m+=stepM){
+    const x=x0+m*sc;
+    ctx.beginPath();ctx.moveTo(x,ty-4);ctx.lineTo(x,ty+4);ctx.stroke();
+    ctx.fillText(m+' m',x-8,ty+20);
+  }
+  ctx.fillStyle='#4fd6e0';ctx.font='bold 12px monospace';
+  ctx.fillText('Start',x0-14,ty-14);
+  /* Massepunkt */
+  const px=x0+Math.max(0,Math.min(sMax,st.s))*sc;
+  ctx.fillStyle='#e8f1f6';
+  ctx.beginPath();ctx.arc(px,ty-14,9,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#4fd6e0';ctx.lineWidth=2;ctx.stroke();
+  /* Pfeile: v (cyan, über Punkt), a (amber, darüber) */
+  a1Arrow(ctx,px,ty-44,Math.max(-150,Math.min(150,st.v*9)),'#4fd6e0','v');
+  a1Arrow(ctx,px,ty-72,Math.max(-120,Math.min(120,A1.a*16)),'#ffb454','a');
+}
+function drawA1Diag(){
+  const draw=(id,key,color)=>{
+    const cv=$(id);if(!cv)return;
+    const ctx=cv.getContext('2d');if(!ctx)return;
+    const W=cv.width,H=cv.height;
+    ctx.clearRect(0,0,W,H);
+    const x0=30,x1=W-10,y0=H-20,y1=12;
+    ctx.strokeStyle='#27455c';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(x0,y1);ctx.lineTo(x0,y0);ctx.lineTo(x1,y0);ctx.stroke();
+    ctx.fillStyle='#8fa9bd';ctx.font='10px monospace';
+    ctx.fillText(key==='s'?'s':'v',x0-14,y1+8);
+    ctx.fillText('t',x1-8,y0+14);
+    const hist=A1.hist;
+    if(hist.length<2)return;
+    const tMax=Math.max(10,hist[hist.length-1].t);
+    let vMax=1;hist.forEach(p=>{vMax=Math.max(vMax,Math.abs(p[key]))});
+    vMax*=1.15;
+    const mid=(y0+y1)/2;
+    const X=t=>x0+(x1-x0)*t/tMax;
+    const Y=v=>key==='s'?(v>=0?y0-(y0-mid)*v/vMax:mid+(mid-y1)*(-v)/vMax):mid-(mid-y1)*v/vMax;
+    if(key==='s'){ctx.strokeStyle='#27455c';ctx.beginPath();ctx.moveTo(x0,mid);ctx.lineTo(x1,mid);ctx.stroke()}
+    ctx.strokeStyle=color;ctx.lineWidth=2;
+    ctx.beginPath();
+    hist.forEach((p,i)=>{const x=X(p.t),y=Y(p[key]);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});
+    ctx.stroke();
+    const lp=hist[hist.length-1];
+    ctx.fillStyle=color;
+    ctx.beginPath();ctx.arc(X(lp.t),Y(lp[key]),3,0,Math.PI*2);ctx.fill();
+  };
+  draw('cvST','s','#4fd6e0');
+  draw('cvVT','v','#ffb454');
+}
+/* ===== Animation 2: Kreisbahn & Zentripetalbeschleunigung ===== */
+const A2={running:false,ang:0,v:6,r:8,last:0};
+function a2Az(){return A2.v*A2.v/A2.r}
+function a2Reset(){A2.ang=0;A2.running=false;drawA2();a2Live()}
+function a2Play(){if(A2.running)return;A2.running=true;A2.last=0;A2.raf=requestAnimationFrame(a2Loop)}
+function a2Pause(){A2.running=false;if(A2.raf)cancelAnimationFrame(A2.raf);A2.raf=0}
+function a2Loop(ts){
+  if(!A2.running)return;
+  if(!A2.last)A2.last=ts;
+  let dt=(ts-A2.last)/1000;A2.last=ts;
+  if(dt>0.05)dt=0.05;
+  A2.ang-=A2.v/A2.r*dt; /* gegen den Uhrzeigersinn */
+  drawA2();
+  A2.raf=requestAnimationFrame(a2Loop);
+}
+function a2Live(){
+  const set=(id,v)=>{const el=$(id);if(el)el.textContent=v};
+  set('lvA2V',fmtNum(A2.v,1)+' m/s');
+  set('lvA2R',fmtNum(A2.r,1)+' m');
+  set('lvA2A',fmtNum(a2Az(),2)+' m/s²');
+}
+function a2Arrow(ctx,x,y,dx,dy,len,color,label){
+  if(len<6)return;
+  const ex=x+dx*len,ey=y+dy*len;
+  ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(ex,ey);ctx.stroke();
+  const hx=-dy,hy=dx;
+  ctx.beginPath();
+  ctx.moveTo(ex,ey);
+  ctx.lineTo(ex-dx*9+hx*5,ey-dy*9+hy*5);
+  ctx.lineTo(ex-dx*9-hx*5,ey-dy*9-hy*5);
+  ctx.closePath();ctx.fill();
+  if(label){ctx.font='bold 13px monospace';ctx.fillText(label,ex+dx*12-4,ey+dy*12+4)}
+}
+function drawA2(){
+  const cv=$('#cvCircle');if(!cv)return;
+  const ctx=cv.getContext('2d');if(!ctx)return;
+  const W=cv.width,H=cv.height;
+  ctx.clearRect(0,0,W,H);
+  const cx=W/2,cy=H/2+6;
+  const rPx=40+(A2.r-2)*(150/18);
+  /* Kreisbahn */
+  ctx.strokeStyle='#27455c';ctx.lineWidth=2;ctx.setLineDash([6,6]);
+  ctx.beginPath();ctx.arc(cx,cy,rPx,0,Math.PI*2);ctx.stroke();
+  ctx.setLineDash([]);
+  /* Mittelpunkt */
+  ctx.fillStyle='#8fa9bd';
+  ctx.beginPath();ctx.arc(cx,cy,3,0,Math.PI*2);ctx.fill();
+  ctx.font='11px monospace';ctx.fillText('r',cx+6,cy-6);
+  ctx.strokeStyle='#39d2c0';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+rPx*Math.cos(A2.ang),cy+rPx*Math.sin(A2.ang));ctx.stroke();
+  /* Massepunkt */
+  const px=cx+rPx*Math.cos(A2.ang),py=cy+rPx*Math.sin(A2.ang);
+  ctx.fillStyle='#e8f1f6';
+  ctx.beginPath();ctx.arc(px,py,8,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#4fd6e0';ctx.lineWidth=2;ctx.stroke();
+  /* v tangential (gegen Uhrzeigersinn: (-sin, cos)) */
+  const tx=-Math.sin(A2.ang),ty2=Math.cos(A2.ang);
+  a2Arrow(ctx,px,py,tx,ty2,Math.max(20,Math.min(130,A2.v*9)),'#4fd6e0','v');
+  /* a_z radial nach innen */
+  const a2Len=Math.max(16,Math.min(120,a2Az()*2.2));
+  a2Arrow(ctx,px,py,-Math.cos(A2.ang),-Math.sin(A2.ang),a2Len,'#ffb454','a_z');
+  /* Formel-Ecke */
+  ctx.fillStyle='#8fa9bd';ctx.font='12px monospace';
+  ctx.fillText('a_z = v² / r = '+fmtNum(A2.v,1)+'² / '+fmtNum(A2.r,1)+' = '+fmtNum(a2Az(),2)+' m/s²',14,22);
+}
+/* ===== Schnellcheck-Render ===== */
+let QC_STATE=null;
+function renderQC(){
+  const box=$('#qcList');if(!box)return;
+  if(!QC_STATE)QC_STATE=QC_DATA.map(()=>({done:false,ok:false}));
+  box.innerHTML='';
+  QC_DATA.forEach((q,i)=>{
+    const st=QC_STATE[i];
+    const div=document.createElement('div');
+    div.className='qc-item'+(st.done?(st.ok?' done right':' done wrong'):'');
+    div.innerHTML='<div class="q">'+(i+1)+'. '+t('kin.qc.q'+q.n)+'</div>'+
+      '<div class="row"><button type="button" class="btn small'+(st.done&&st.ok?' primary':'')+'" data-qc="'+i+'" data-v="1"'+(st.done?' disabled':'')+'>'+t('qc.true')+'</button>'+
+      '<button type="button" class="btn small'+(st.done&&!st.ok?' primary':'')+'" data-qc="'+i+'" data-v="0"'+(st.done?' disabled':'')+'>'+t('qc.false')+'</button></div>'+
+      '<div class="fb">'+t('kin.qc.fb'+q.n)+'</div>';
+    box.appendChild(div);
+  });
+  box.querySelectorAll('button[data-qc]').forEach(b=>b.addEventListener('click',()=>{
+    const i=parseInt(b.dataset.qc,10),v=b.dataset.v==='1';
+    QC_STATE[i]={done:true,ok:v===QC_DATA[i].a};
+    playSound(QC_STATE[i].ok);
+    const done=QC_STATE.filter(s=>s.done).length;
+    const ok=QC_STATE.filter(s=>s.done&&s.ok).length;
+    $('#qcScore').textContent=t('qc.score').replace('{n}',ok)+(done===8?(ok>=6?' · '+t('qc.pass'):' · '+t('qc.fail')):'');
+    if(done===8&&ok>=6)saveQC(true);
+    renderQC();
+  }));
+}
+/* ===== Level-Chips ===== */
+let SEL_LEVEL=parseInt(localStorage.getItem('kinTrainerLevel')||'0',10)||0;
+function renderLevelChips(){
+  const box=$('#levelChips');if(!box)return;
+  box.innerHTML='';
+  const mk=(val,label,desc)=>{
+    const b=document.createElement('button');
+    b.type='button';b.className='chip'+(SEL_LEVEL===val?' on':'');
+    b.innerHTML=label+(desc?'<span class="cl">'+desc+'</span>':'');
+    b.addEventListener('click',()=>{SEL_LEVEL=val;try{localStorage.setItem('kinTrainerLevel',String(val))}catch(e){}renderLevelChips();renderLmLevels()});
+    box.appendChild(b);
+  };
+  mk(0,t('kin.lvl.auto'),t('kin.st.autohint'));
+  for(let l=1;l<=5;l++)mk(l,t('kin.lvl.'+l),t('kin.lvl.'+l+'d'));
+}
+function renderLmLevels(){
+  const sel=$('#lmLevel');if(!sel)return;
+  const cur=sel.value;sel.innerHTML='';
+  for(let l=1;l<=5;l++){const o=document.createElement('option');o.value=String(l);o.textContent=t('kin.lvl.'+l);sel.appendChild(o)}
+  if(cur)sel.value=cur;
+}
+/* ===== adaptive Level-Logik ===== */
+function effLevel(){
+  if(SEL_LEVEL>0)return SEL_LEVEL;
+  const d=loadTrainer();
+  return d.level||1;
+}
+/* ===== Startseiten-Statistik & Badges ===== */
+function saveQC(pass){const d=loadTrainer();if(pass)d.qcPass=true;saveTrainer(d)}
+function renderStart(){
+  const d=loadTrainer();
+  const acc=d.total>0?Math.round(d.ok/d.total*100):0;
+  const set=(id,v)=>{const el=$(id);if(el)el.textContent=v};
+  set('stSolved',d.total||0);set('stAcc',acc+'%');set('stStreak',d.best||0);set('stLevel',(d.level||1)+' / 5');
+  const bar=$('#stLevelBar');if(bar)bar.style.width=Math.round((d.level||1)/5*100)+'%';
+  const grid=$('#badgeGrid');
+  if(grid){
+    const ul=usedLangsGet();
+    const flags=[
+      {k:'b1',on:(d.total||0)>=1},{k:'b2',on:(d.best||0)>=5},{k:'b3',on:(d.total||0)>=50},
+      {k:'b4',on:(d.hi3||0)>=5},{k:'b5',on:(d.level||1)>=5},{k:'b6',on:!!d.qcPass},{k:'b7',on:ul.length>=2}
+    ];
+    grid.innerHTML=flags.map(f=>{
+      const ic=f.on?'🏅':'🔒';
+      return '<div class="badge'+(f.on?' on':'')+'"><span class="bi">'+ic+'</span><b>'+t(f.k+'.n')+'</b><small>'+t(f.k+'.d')+'</small></div>';
+    }).join('');
+  }
+}
+/* ===== Spickzettel ===== */
+function renderCheat(){
+  const ul=$('#cheatList');if(!ul)return;
+  ul.innerHTML='';
+  for(let i=1;i<=10;i++){const li=document.createElement('li');li.innerHTML=t('kin.cheat.'+i);ul.appendChild(li)}
+}
+/* ===== Lehrer-Modus: Arbeitsblatt drucken ===== */
+function buildSheet(withSolutions){
+  const lv=parseInt($('#lmLevel').value,10)||1;
+  const cnt=Math.min(20,Math.max(1,parseInt($('#lmCount').value,10)||10));
+  const withName=$('#lmName').checked;
+  const pool=TASKS[lv];
+  let html='<div class="ps-head"><div class="ps-title">Physics Lab · '+t('kin.app.title')+'</div><div class="ps-topic">'+t('lm.level')+': '+t('kin.lvl.'+lv)+' · '+t('kin.lm.tasks')+': '+cnt+'</div>';
+  if(withName)html+='<div class="ps-meta"><span>'+t('lm.name')+': ____________________________</span><span>'+t('kin.lm.date')+': ____________</span></div>';
+  html+='</div><ol class="ps-tasks">';
+  const qs=[];
+  for(let i=0;i<cnt;i++){const task=pool[Math.floor(Math.random()*pool.length)];qs.push(task);html+='<li>'+t(task.q)+'<span class="ps-write"></span></li>'}
+  html+='</ol>';
+  if(withSolutions){
+    html+='<div class="ps-solutions"><div class="ps-sol-title">'+t('lm.solutions')+'</div><ol class="ps-sollist">';
+    qs.forEach(task=>{html+='<li>'+t(task.q)+' → <b>'+task.ans+'</b></li>'});
+    html+='</ol></div>';
+  }
+  return html;
+}
+function printSheet(){
+  const ps=$('#printSheet');if(!ps)return;
+  ps.innerHTML=buildSheet($('#lmSolutions').checked);
+  window.print();
+}
+/* ===== Gesamter dynamischer Aufbau (bei Sprachwechsel) ===== */
+function renderDyn(){
+  renderQC();renderLevelChips();renderLmLevels();renderStart();renderCheat();
+  a1Live();a2Live();
+  if(CUR)$('#taskQ').textContent=t(CUR.q);
+  $('#qcScore').textContent=t('qc.score').replace('{n}','0');
+}
+/* ===== Listener & Init ===== */
+$('btnSndOn').addEventListener('click',()=>{SOUND_ON=true;localStorage.setItem('physicsLabSound','on');renderSoundBtns();playSound(true)});
+$('btnSndOff').addEventListener('click',()=>{SOUND_ON=false;localStorage.setItem('physicsLabSound','off');renderSoundBtns()});
+$('#langSelect').addEventListener('change',e=>applyLang(e.target.value));
+$('btnInstallLang').addEventListener('click',()=>$('langFile').click());
+$('langFile').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{const j=JSON.parse(r.result);if(j&&j.code&&j.messages){EXTERNAL_LANGS[j.code]=j;refreshLangOptions();applyLang(j.code);langStatus('ok '+j.code)}}catch(err){langStatus('err')}};
+  r.readAsText(f);e.target.value='';
+});
+$('btnExportLang').addEventListener('click',()=>{const msgs=Object.assign({},I18N.de,I18N[LANG]||{},(EXTERNAL_LANGS[LANG]&&EXTERNAL_LANGS[LANG].messages)||{});downloadJSON({code:LANG,name:LANG,messages:msgs},'physlab-'+LANG+'.json')});
+/* Animation 1: Gerade Bahn */
+$('btnA1Play').addEventListener('click',a1Play);
+$('btnA1Pause').addEventListener('click',a1Pause);
+$('btnA1Reset').addEventListener('click',()=>a1Reset(false));
+$('#slV0').addEventListener('input',e=>{A1.v0=parseFloat(e.target.value);a1Reset(A1.running)});
+$('#slA1').addEventListener('input',e=>{A1.a=parseFloat(e.target.value);a1Reset(A1.running)});
+/* Animation 2: Kreisbahn */
+$('btnA2Play').addEventListener('click',a2Play);
+$('btnA2Pause').addEventListener('click',a2Pause);
+$('btnA2Reset').addEventListener('click',a2Reset);
+$('#slA2V').addEventListener('input',e=>{A2.v=parseFloat(e.target.value);a2Live();drawA2()});
+$('#slA2R').addEventListener('input',e=>{A2.r=parseFloat(e.target.value);a2Live();drawA2()});
+/* Trainer */
+$('btnStart').addEventListener('click',()=>{showPage('trainer');newTask()});
+$('btnCheck').addEventListener('click',checkAnswer);
+$('#taskInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();checkAnswer()}});
+$('btnHint').addEventListener('click',showHint);
+$('btnNew').addEventListener('click',newTask);
+$('btnQcReset').addEventListener('click',()=>{QC_STATE=null;renderQC();$('#qcScore').textContent=t('qc.score').replace('{n}','0')});
+$('btnLmPrint').addEventListener('click',printSheet);
+$('btnLmPreview').addEventListener('click',()=>{
+  const w=window.open('','_blank');if(!w)return;
+  w.document.write('<html><head><title>Arbeitsblatt</title><style>body{font-family:Georgia,serif;max-width:860px;margin:2em auto;line-height:1.5}.ps-head{border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:14px}.ps-title{font-size:1.3em;font-weight:bold}.ps-topic{margin-top:2px}.ps-meta span{margin-right:26px}ol.ps-tasks{padding-left:0;list-style:none;counter-reset:psn}ol.ps-tasks li{margin:0 0 13px 0;padding-left:26px;position:relative;counter-increment:psn}ol.ps-tasks li::before{content:counter(psn) ".";position:absolute;left:0;font-weight:bold}.ps-write{display:inline-block;min-width:52mm;border-bottom:1px solid #000;margin-left:6px}.ps-solutions{margin-top:2em;border-top:1px solid #000;padding-top:8px}.ps-sol-title{font-weight:bold;margin-bottom:8px}</style></head><body>'+buildSheet($('#lmSolutions').checked)+'</body></html>');
+  w.document.close();
+});
+refreshLangOptions();
+renderSoundBtns();
+applyLang(LANG);
+if(URL_LANG&&URL_LANG!=='de'&&URL_LANG!=='en'&&!EXTERNAL_LANGS[URL_LANG])pickLang(URL_LANG);
+drawA1();drawA1Diag();drawA2();a1Live();a2Live();
+if(window.innerWidth<=820)$('sidebar').classList.add('hidden');
+</script>
+</body>
+</html>
