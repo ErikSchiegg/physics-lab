@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#08131c">
+<meta name="color-scheme" content="dark">
+<title>Physics Lab – Thermo-Trainer</title>
+<meta name="description" content="Interaktiver Offline-Trainer zur Thermodynamik & Wärmelehre: Temperatur, Teilchenmodell, Wärmeausdehnung, spez. Wärmekapazität, Aggregatzustände (DMK/DPK) in 8 Sprachen.">
+<meta property="og:title" content="Physics Lab – Thermo-Trainer">
+<meta property="og:description" content="Teilchenmodell, Wärmeausdehnung, Q = c·m·ΔT, Mischtemperatur, Schmelz- & Verdampfungswärme – adaptiv in 5 Stufen, mit Spielen, Schnellcheck und Tippsystem.">
+<meta property="og:type" content="website">
+<style>
+:root{
+  --bg:#08131c;--bg2:#0f1e2b;--bg3:#172c3d;--border:#27455c;
+  --fg:#e8f1f6;--dim:#8fa9bd;
+  --green:#3fb950;--green2:#56d364;--blue:#58a6ff;--purple:#bc8cff;
+  --orange:#f0883e;--yellow:#d29922;--red:#f85149;--pink:#ff7b9c;
+  --teal:#39d2c0;--gold:#e3b341;
+  --amber:#ffb454;--cyan:#4fd6e0;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,"DejaVu Sans Mono",monospace
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:
+    radial-gradient(1100px 560px at 88% -10%,rgba(79,214,224,.10),transparent 60%),
+    radial-gradient(900px 520px at -10% 110%,rgba(255,180,84,.08),transparent 60%),
+    var(--bg);
+  color:var(--fg);font-family:var(--mono);font-size:15px;line-height:1.55;
+  display:flex;min-height:100vh;min-height:100dvh
+}
+a{color:var(--blue);text-decoration:none}
+::selection{background:rgba(79,214,224,.35)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--bg3);border-radius:6px}
+#sidebar{
+  width:250px;min-width:250px;
+  background:linear-gradient(180deg,var(--bg2),#0a1722);
+  border-right:1px solid var(--border);
+  padding:18px 12px;position:sticky;top:0;height:100vh;height:100dvh;
+  overflow-y:auto;transition:margin-left .25s
+}
+#sidebar.hidden{margin-left:-250px}
+#sidebar h1{
+  font-size:18px;margin-bottom:4px;
+  background:linear-gradient(90deg,var(--cyan),var(--teal),var(--amber),var(--gold));
+  -webkit-background-clip:text;background-clip:text;color:transparent
+}
+#sidebar .sub{font-size:11px;color:var(--dim);margin-bottom:14px}
+.lang-toggle{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.lang-toggle button{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.15;
+  flex:1 1 56px;min-width:52px;background:var(--bg3);border:1px solid var(--border);color:var(--dim);
+  font-family:var(--mono);font-size:14px;font-weight:bold;padding:9px 6px;
+  border-radius:8px;cursor:pointer;transition:all .15s
+}
+.lang-toggle .lflag{font-size:17px;line-height:1}
+.lang-toggle button span:not(.lflag){font-size:12px}
+.lang-toggle button:hover{color:var(--fg);border-color:var(--cyan)}
+.lang-toggle button.active{
+  border-color:var(--cyan);color:var(--cyan);
+  background:linear-gradient(135deg,#123240,#10222e);
+  box-shadow:0 0 0 1px rgba(79,214,224,.35)
+}
+.lang-panel{margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.lang-panel label{display:block;font-size:11px;color:var(--dim);margin-bottom:6px}
+.lang-panel select{width:100%;margin-bottom:8px;background:var(--bg3);border:1px solid var(--border);color:var(--fg);font-family:var(--mono);font-size:13px;padding:7px 8px;border-radius:8px}
+.lang-panel .row{display:flex;gap:6px;flex-wrap:nowrap}
+.lang-panel button{flex:1;padding:7px 6px;background:var(--bg3);border:1px solid var(--border);color:var(--fg);font-family:var(--mono);font-size:12px;border-radius:8px;cursor:pointer;transition:all .15s}
+.lang-panel button:hover{border-color:var(--cyan);color:var(--cyan)}
+.lang-panel input{display:none}
+.snd-toggle{display:flex;gap:6px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.snd-toggle button{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:6px;
+  background:var(--bg3);border:1px solid var(--border);color:var(--dim);
+  font-family:var(--mono);font-size:12px;padding:8px 6px;border-radius:8px;cursor:pointer;transition:all .15s
+}
+.snd-toggle button:hover{color:var(--fg);border-color:var(--amber)}
+.nav-link{
+  display:block;width:100%;text-align:left;
+  background:none;border:1px solid transparent;border-left:3px solid transparent;
+  color:var(--fg);font-family:var(--mono);font-size:13px;
+  padding:9px 12px;border-radius:6px;margin-bottom:4px;transition:all .15s;cursor:pointer
+}
+.nav-link:hover{background:var(--bg3);color:var(--na,var(--cyan));border-left-color:var(--na,var(--cyan))}
+.nav-link.home{background:var(--bg3);border-color:var(--border);border-left-color:var(--amber);color:var(--amber)}
+.nav-link.active{background:var(--bg3);border-color:var(--border);border-left-color:var(--orange);color:var(--orange)}
+.nav-link.soon{opacity:.55;cursor:default}
+.nav-link.soon:hover{background:none;color:var(--fg)}
+#hamburger{
+  position:fixed;top:12px;left:12px;z-index:50;
+  background:var(--bg3);border:1px solid var(--border);color:var(--amber);
+  font-size:18px;border-radius:8px;padding:8px 13px;cursor:pointer
+}
+main{flex:1;padding:28px 34px;max-width:1120px;min-width:0}
+h2{color:var(--amber);font-size:22px;margin-bottom:6px}
+h2::before{content:"$ ";color:var(--dim)}
+h3.blk{color:var(--cyan);font-size:16px;margin:26px 0 10px}
+h3.blk::before{content:"## ";color:var(--dim)}
+.lead{color:var(--dim);margin-bottom:24px;max-width:780px}
+.page{display:none}
+.page.active{display:block}
+.muted{color:var(--dim);font-size:13px}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:16px}
+.rule{border-left:3px solid var(--cyan);padding:10px 14px;margin:10px 0;background:var(--bg2);border-radius:0 10px 10px 0}
+.rule b{color:var(--cyan)}
+.rule .fx{font-size:17px;color:var(--gold);margin:6px 0}
+.rule small{color:var(--dim)}
+.dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:16px}
+.dbox{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px}
+.dbox h3{font-size:12px;color:var(--dim);margin-bottom:10px;text-transform:uppercase;letter-spacing:.06em}
+.totals{display:flex;gap:22px;flex-wrap:wrap}
+.totals .tv{font-size:26px;font-weight:bold;color:var(--cyan)}
+.totals .tl{font-size:11px;color:var(--dim)}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
+.badge{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px;opacity:.45;filter:grayscale(.7);transition:all .2s}
+.badge.on{opacity:1;filter:none;border-color:var(--gold);box-shadow:0 0 12px rgba(227,179,65,.15)}
+.badge .bi{font-size:20px}
+.badge .bn{font-size:12px;font-weight:bold;margin-top:4px}
+.badge .bd{font-size:10px;color:var(--dim)}
+.pbar{height:6px;background:var(--bg3);border:1px solid var(--border);border-radius:4px;overflow:hidden;margin-top:8px}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--amber));border-radius:4px;transition:width .3s}
+.chip{background:var(--bg3);border:1px solid var(--border);color:var(--dim);font-family:var(--mono);font-size:12px;padding:7px 12px;border-radius:20px;cursor:pointer;transition:all .15s}
+.chip:hover{border-color:var(--cyan);color:var(--fg)}
+.chip.on{border-color:var(--cyan);color:var(--cyan);background:linear-gradient(135deg,#123240,#10222e)}
+.chip .cl{display:block;font-size:10px;color:var(--dim);margin-top:2px;max-width:180px}
+.chip.on .cl{color:var(--cyan)}
+.btn{background:var(--bg3);border:1px solid var(--border);color:var(--fg);font-family:var(--mono);font-size:13px;font-weight:bold;padding:10px 16px;border-radius:8px;cursor:pointer;transition:all .15s}
+.btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn.primary{border-color:var(--amber);color:var(--amber);background:linear-gradient(135deg,#2b2013,#1d1a12)}
+.btn.primary:hover{border-color:var(--gold);color:var(--gold)}
+.btn.small{font-size:12px;padding:7px 12px;font-weight:normal}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input[type=range]{width:100%;accent-color:var(--cyan);margin:10px 0}
+input[type=number],input[type=text],select{background:var(--bg3);border:1px solid var(--border);color:var(--fg);font-family:var(--mono);font-size:14px;padding:9px 12px;border-radius:8px;outline:none}
+input[type=number]:focus,input[type=text]:focus,select:focus{border-color:var(--cyan)}
+.qc-item{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.qc-item .q{font-size:14px;margin-bottom:10px}
+.qc-item .fb{display:none;margin-top:10px;font-size:12px;color:var(--dim);border-left:3px solid var(--teal);padding-left:10px}
+.qc-item.done .fb{display:block}
+.qc-item.right{border-color:var(--green)}
+.qc-item.wrong{border-color:var(--red)}
+.task-q{font-size:19px;margin:14px 0;color:var(--fg);word-break:break-word}
+.task-in{font-size:17px;min-width:180px}
+.feedback{margin-top:12px;font-size:14px;min-height:24px}
+.feedback.ok{color:var(--green2)}
+.feedback.no{color:var(--red)}
+.hintbox{margin-top:10px;font-size:13px;color:var(--yellow);border-left:3px solid var(--yellow);padding-left:10px;display:none}
+.hintbox.show{display:block}
+.cheat{margin-top:22px}
+.cheat summary{cursor:pointer;color:var(--purple);font-size:14px;font-weight:bold}
+.cheat ul{margin:10px 0 0 20px;font-size:13px;color:var(--dim)}
+.cheat li{margin:5px 0}
+.cheat b{color:var(--fg)}
+.lm-lbl{font-size:11px;color:var(--dim);min-width:86px}
+.lm-ck{display:inline-flex;gap:8px;align-items:center;color:var(--dim);font-size:12px;cursor:pointer;margin-right:16px}
+.lm-ck input{accent-color:var(--cyan);width:15px;height:15px}
+#printSheet{display:none}
+#quicknav{
+  display:none;position:fixed;left:0;right:0;bottom:0;z-index:45;
+  background:var(--bg2);border-top:1px solid var(--border);
+  padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+  grid-template-columns:repeat(5,1fr);gap:6px
+}
+#quicknav button{
+  background:var(--bg3);border:1px solid var(--border);color:var(--dim);
+  font-family:var(--mono);font-size:11px;padding:8px 4px;border-radius:8px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:2px
+}
+#quicknav button .qn-i{font-size:16px}
+#quicknav button.active{border-color:var(--amber);color:var(--amber)}
+.live{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin-top:10px}
+.live .lv{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:8px 10px}
+.live .lk{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
+.live .lval{font-size:15px;font-weight:bold;color:var(--cyan)}
+.live .lval.am{color:var(--amber)}
+.live .lval.gr{color:var(--green2)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--dim);margin-top:8px}
+.legend .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
+/* ===== module-spezifisch ===== */
+.gfig{background:#0a1722;border:1px solid var(--border);border-radius:10px;padding:12px;margin:14px 0;text-align:center}
+.gfig svg{width:100%;height:auto;max-width:640px;display:inline-block}
+.gfig figcaption{font-size:12px;color:var(--dim);margin-top:6px}
+.mem-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:10px;margin:12px 0}
+.mem-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px 8px;text-align:center;font-size:18px;font-weight:bold;color:var(--fg);cursor:pointer;transition:all .15s;min-height:56px}
+.mem-card:hover{border-color:var(--cyan)}
+.mem-card.sel{border-color:var(--amber);color:var(--amber);box-shadow:0 0 0 1px rgba(255,180,84,.4)}
+.mem-card.done{border-color:var(--green);color:var(--green2);opacity:.55;cursor:default}
+.mem-card.bad{border-color:var(--red);color:var(--red)}
+.calc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.calc-grid label{display:block;font-size:11px;color:var(--dim);margin-bottom:4px}
+.calc-grid input,.calc-grid select{width:100%}
+.sp-score{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--dim);margin-top:8px}
+.sp-score b{color:var(--gold)}
+.cmp-table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}
+.cmp-table th,.cmp-table td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.cmp-table th{background:var(--bg3);color:var(--cyan);font-size:12px}
+.cmp-table td b{color:var(--gold)}
+@media(max-width:820px){
+  #quicknav{display:grid}
+  body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+  #sidebar{
+    position:fixed;z-index:40;height:100dvh;width:272px;min-width:272px;
+    padding:calc(58px + env(safe-area-inset-top)) 12px env(safe-area-inset-bottom);
+    box-shadow:8px 0 24px rgba(0,0,0,.55)
+  }
+  #sidebar.hidden{margin-left:-272px}
+  main{padding:calc(64px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
+}
+@media print{
+  @page{margin:14mm}
+  html,body{display:block!important;background:#fff!important;color:#000!important;height:auto!important;min-height:0!important}
+  body>*{display:none!important}
+  body>#printSheet{display:block!important}
+  #printSheet{font-family:Georgia,"Times New Roman",serif;font-size:12pt;line-height:1.45;color:#000}
+  #printSheet .ps-head{border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:14px}
+  #printSheet .ps-title{font-size:17pt;font-weight:bold}
+  #printSheet .ps-topic{font-size:12pt;margin-top:2px}
+  #printSheet .ps-meta{margin-top:10px;font-size:11.5pt}
+  #printSheet .ps-meta span{margin-right:26px}
+  #printSheet ol.ps-tasks{columns:2;column-gap:16mm;margin:6px 0 0 0;padding-left:0;list-style:none;counter-reset:psn}
+  #printSheet ol.ps-tasks li{break-inside:avoid;margin:0 0 13px 0;padding-left:26px;position:relative;font-size:12.5pt}
+  #printSheet ol.ps-tasks li::before{counter-increment:psn;content:counter(psn) ".";position:absolute;left:0;font-weight:bold}
+  #printSheet .ps-write{display:inline-block;min-width:52mm;border-bottom:1px solid #000;height:1em;margin-left:6px}
+  #printSheet .ps-solutions{break-before:page}
+  #printSheet .ps-sol-title{font-size:14pt;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;margin-bottom:10px}
+  #printSheet ol.ps-sollist{columns:2;column-gap:16mm;margin:0;padding-left:22px;font-size:11pt}
+  #printSheet ol.ps-sollist li{margin-bottom:5px;break-inside:avoid}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.sb-logo{margin-top:18px;padding-top:14px;border-top:1px solid var(--border);text-align:center}
+.sb-logo img{max-width:130px;width:72%;height:auto;filter:invert(1);opacity:.85;display:inline-block}
+</style>
+</head>
+<body>
+<nav id="sidebar">
+  <h1>Physics Lab</h1>
+  <div class="sub" data-i18n="app.sub">Thermodynamik · DMK/DPK · Offline · v1.0</div>
+  <div class="lang-toggle" id="langToggle" role="group" aria-label="Sprache / Language"></div>
+  <div class="lang-panel"><label for="langSelect" data-i18n="ui.language">Sprache</label><select id="langSelect" class="ui"><option value="de">Deutsch</option><option value="en">English</option></select><div class="row"><button class="ui" id="btnInstallLang" data-i18n="ui.install">＋ Sprache installieren</button><button class="ui" id="btnExportLang" data-i18n="ui.exportLang">⇩ Vorlage</button></div><input id="langFile" type="file" accept="application/json,.json"></div>
+  <div class="snd-toggle" role="group" aria-label="Sound">
+    <button type="button" id="btnSndOn" class="on" data-i18n="snd.on">🔊 Sound an</button>
+    <button type="button" id="btnSndOff" data-i18n="snd.off">🔇 Sound aus</button>
+  </div>
+  <a class="nav-link home" href="./index.html" data-i18n="nav.home">🏠 Übersicht</a>
+  <button class="nav-link active" type="button" data-page="start" style="--na:var(--amber)" data-i18n="nav.start">🚀 Start</button>
+  <button class="nav-link" type="button" data-page="grundlagen" style="--na:var(--cyan)" data-i18n="nav.grundlagen">📚 Grundlagen</button>
+  <button class="nav-link" type="button" data-page="spiele" style="--na:var(--teal)" data-i18n="nav.spiele">🎮 Spiele</button>
+  <button class="nav-link" type="button" data-page="trainer" style="--na:var(--green2)" data-i18n="nav.trainer">🎯 Trainer</button>
+  <button class="nav-link" type="button" data-page="info" style="--na:var(--purple)" data-i18n="nav.info">ℹ️ Info</button>
+  <a class="nav-link" href="./si-einheiten-trainer.html" style="--na:var(--cyan)" data-i18n="nav.si">📏 SI-Einheiten</a>
+  <a class="nav-link" href="./kinematik-trainer.html" style="--na:var(--blue)" data-i18n="nav.kin">🏃 Kinematik</a>
+  <a class="nav-link" href="./dynamik-trainer.html" style="--na:var(--orange)" data-i18n="nav.dyn">🧲 Dynamik &amp; Kräfte</a>
+  <span class="nav-link soon" style="--na:var(--gold)" data-i18n="nav.en">⚡ Energie &amp; Leistung</span>
+  <a class="nav-link" href="./elektrizitaet-trainer.html" style="--na:var(--yellow)" data-i18n="nav.el">🔌 Elektrizität</a>
+  <span class="nav-link active" style="--na:var(--pink)" data-i18n="nav.th">🌡️ Thermo</span>
+  <div class="sb-logo">
+    <img src="./Logoohnetext.png" alt="Physics Lab" loading="lazy">
+  </div>
+</nav>
+<main>
+<button id="hamburger" title="Menü umschalten" aria-label="Menü umschalten">☰</button>
+<!-- ================= SEITE START ================= -->
+<section class="page active" id="page-start" aria-labelledby="st-h2">
+  <h2 id="st-h2" data-i18n="th.st.h2">./thermodynamik --start</h2>
+  <p class="lead" data-i18n="th.st.lead">Willkommen im Thermo-Trainer! Hier lernst du Temperatur und Teilchenmodell, Wärmeausdehnung, die spezifische Wärmekapazität Q = c · m · ΔT, Aggregatzustände mit Schmelz- &amp; Verdampfungswärme sowie Mischtemperatur und Alltags-Textaufgaben – Schritt für Schritt, adaptiv und mit Sound-Feedback.</p>
+  <div class="dash">
+    <div class="dbox">
+      <h3 data-i18n="th.st.dash.title">📈 Dein Fortschritt</h3>
+      <div class="totals">
+        <div><div class="tv" id="stSolved">0</div><div class="tl" data-i18n="th.st.solved">Aufgaben gelöst</div></div>
+        <div><div class="tv" id="stAcc">0 %</div><div class="tl" data-i18n="th.st.acc">Trefferquote</div></div>
+        <div><div class="tv" id="stStreak">0</div><div class="tl" data-i18n="th.st.streak">Aktuelle Serie</div></div>
+        <div><div class="tv" id="stBest">0</div><div class="tl" data-i18n="th.st.best">Beste Serie</div></div>
+        <div><div class="tv" id="stLevel">1</div><div class="tl" data-i18n="th.st.level">Level (1–5)</div></div>
+        <div><div class="tv" id="stHints">0</div><div class="tl" data-i18n="th.st.hints">Genutzte Tipps</div></div>
+      </div>
+      <div class="pbar"><i id="stLevelBar" style="width:0%"></i></div>
+    </div>
+    <div class="dbox">
+      <h3 data-i18n="badges.title">🏅 Abzeichen</h3>
+      <div class="badges" id="badgeGrid"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3 class="blk" style="margin-top:0" data-i18n="th.st.lvsel">Stufe wählen</h3>
+    <p class="muted" data-i18n="th.st.autohint">Auto passt die Schwierigkeit anhand deiner Trefferquote an.</p>
+    <div class="row" id="levelChips" style="margin:12px 0" role="group" aria-label="Level"></div>
+    <label class="lm-ck"><input type="checkbox" id="ckAdaptive" checked> <span data-i18n="th.st.auto">Adaptive Stufung: automatisch hoch &amp; runter</span></label>
+    <div class="row" style="margin-top:14px">
+      <button class="btn primary" type="button" id="btnStart" data-i18n="th.st.start">▶ Training starten</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3 class="blk" style="margin-top:0" data-i18n="th.st.data">💾 Fortschritt &amp; Daten</h3>
+    <p class="muted" data-i18n="th.st.dataload">Dein Fortschritt wird nur lokal in diesem Browser gespeichert (localStorage). Exportiere ihn als Datei oder setze alles zurück.</p>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" type="button" id="btnExportProg" data-i18n="th.st.export">⇩ Fortschritt exportieren</button>
+      <button class="btn" type="button" id="btnResetProg" data-i18n="th.st.reset">↻ Zurücksetzen</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SEITE GRUNDLAGEN ================= -->
+<section class="page" id="page-grundlagen" aria-labelledby="gr-h2">
+  <h2 id="gr-h2" data-i18n="th.gr.h2">./thermodynamik --grundlagen</h2>
+  <p class="lead" data-i18n="th.gr.lead">Die wichtigsten Grundlagen der Wärmelehre für echte Anfänger: Teilchenmodell &amp; Temperatur, Längenausdehnung, spezifische Wärmekapazität und Aggregatzustände mit Heizkurve – mit interaktiven SVG-Animationen und Schnellcheck.</p>
+
+  <h3 class="blk" data-i18n="th.g1.title">🌡️ Teilchenmodell &amp; Temperatur</h3>
+  <div class="card">
+    <div class="rule">
+      <b data-i18n="th.g1.t">Temperatur &amp; Teilchen</b>
+      <p class="muted" data-i18n="th.g1.d">Alle Stoffe bestehen aus winzigen Teilchen – Atomen oder Molekülen. Diese Teilchen bewegen sich immer: in Feststoffen schwingen sie an ihrem Platz, in Flüssigkeiten und Gasen wandern sie frei umher. Die Temperatur misst, wie schnell diese Teilchen durchschnittlich unterwegs sind: Je wärmer es ist, desto schneller die Bewegung. Deshalb erwärmt sich Eis langsam und schmilzt, wenn es Wärme aufnimmt.</p>
+      <div class="fx">T [K] = ϑ [°C] + 273,15 &nbsp;·&nbsp; z. B. 25 °C = 298,15 K</div>
+      <small data-i18n="th.g1.ex">Wissenschaftler rechnen in Kelvin (K): 0 K ist der absolute Nullpunkt (−273,15 °C) – dann würden sich die Teilchen fast nicht mehr bewegen.</small>
+    </div>
+  </div>
+  <h3 class="blk" data-i18n="th.a1.title">Teilchenmodell – Animation</h3>
+  <p class="muted" data-i18n="th.a1.p1">Stelle die Temperatur ein (−50 °C bis 300 °C) und beobachte: Je höher T, desto schneller hüpfen die Gasteilchen – und desto höher steigt das Thermometer. Die Anzeige rechts rechnet live zwischen Celsius und Kelvin um.</p>
+  <div class="card">
+    <div class="gfig" style="margin:0">
+      <svg id="svgPart" viewBox="0 0 640 270" role="img" aria-label="Gasteilchen in einem Behälter mit Thermometer">
+        <rect x="40" y="30" width="430" height="200" rx="10" fill="var(--bg2)" stroke="var(--dim)" stroke-width="3"/>
+        <g id="partG"></g>
+        <text x="255" y="252" font-size="13" fill="var(--dim)" text-anchor="middle" data-i18n="th.a1.vessel">Gasbehälter</text>
+        <rect x="556" y="42" width="18" height="164" rx="9" fill="var(--bg3)" stroke="var(--dim)" stroke-width="2"/>
+        <rect id="thermoFill" x="559" y="150" width="12" height="56" rx="6" fill="var(--red)"/>
+        <circle cx="565" cy="218" r="17" fill="var(--red)"/>
+        <text id="thermoLbl" x="565" y="256" font-size="13" fill="var(--amber)" text-anchor="middle" font-weight="bold">20 °C</text>
+        <text x="565" y="24" font-size="12" fill="var(--dim)" text-anchor="middle" data-i18n="th.a1.thermo">Thermometer</text>
+        <text id="partT" x="255" y="20" font-size="14" fill="var(--cyan)" text-anchor="middle" font-weight="bold">ϑ = 20 °C · T = 293,15 K</text>
+      </svg>
+      <figcaption data-i18n="th.a1.cap">Die bunten Punkte sind Gasteilchen – ihre Geschwindigkeit hängt direkt von der Temperatur ab.</figcaption>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <div style="flex:1;min-width:220px">
+        <label class="muted" for="slTemp" data-i18n="th.a1.T">Temperatur ϑ (°C)</label>
+        <input type="range" id="slTemp" min="-50" max="300" step="5" value="20">
+      </div>
+    </div>
+    <div class="live">
+      <div class="lv"><div class="lk" data-i18n="th.a1.lvT">Temperatur ϑ</div><div class="lval am" id="lvT">20 °C</div></div>
+      <div class="lv"><div class="lk" data-i18n="th.a1.lvK">Temperatur T (Kelvin)</div><div class="lval" id="lvK">293,15 K</div></div>
+      <div class="lv"><div class="lk" data-i18n="th.a1.lvV">Teilchenbewegung</div><div class="lval gr" id="lvV">–</div></div>
+    </div>
+    <p class="muted" style="margin-top:10px" data-i18n="th.a1.hint">Tipp: Fahre den Regler ganz nach unten – nahe 0 K (−273,15 °C) würden sich die Teilchen fast nicht mehr bewegen. Nach oben: 300 °C = 573,15 K – die Teilchen sausen.</p>
+  </div>
+
+  <h3 class="blk" data-i18n="th.g2.title">📏 Längenausdehnung bei Wärme</h3>
+  <div class="card">
+    <div class="rule">
+      <b data-i18n="th.g2.t">Warum dehnen sich Stoffe aus?</b>
+      <p class="muted" data-i18n="th.g2.d">Wird ein Festkörper wärmer, schwingen seine Teilchen heftiger und brauchen mehr Platz. Darum wird der Stoff länger und höher – er dehnt sich aus. Kühlt er ab, zieht er sich zusammen. Deshalb haben Brücken Dehnfugen, Gleise Abstände und Oberleitungen Schlaffheit: Damit nichts verformt oder kaputtgeht.</p>
+      <div class="fx">Δl = l₀ · α · ΔT &nbsp;·&nbsp; α = Ausdehnungskoeffizient (1/K)</div>
+      <small data-i18n="th.g2.ex">Beispiel: Eine 2-m-Aluminiumleiste (α = 23 × 10⁻⁶ 1/K) um 80 K wärmer → Δl = 2 · 23×10⁻⁶ · 80 = 3,68 mm.</small>
+    </div>
+  </div>
+  <h3 class="blk" data-i18n="th.a2.title">Längenausdehnung – Simulation</h3>
+  <p class="muted" data-i18n="th.a2.p1">Wähle ein Material, stelle Anfangslänge und Temperaturänderung ein – der Metallstab glüht und wächst live (Darstellung überhöht, damit man die Dehnung sehen kann).</p>
+  <div class="card">
+    <div class="gfig" style="margin:0">
+      <svg id="svgExp" viewBox="0 0 640 230" role="img" aria-label="Sich ausdehnender Metallstab über einer Wärmequelle">
+        <rect x="40" y="66" width="14" height="80" rx="3" fill="var(--border)"/>
+        <rect id="expBar" x="54" y="88" width="360" height="36" rx="4" fill="#9aa7b1"/>
+        <line id="expL0" x1="414" y1="76" x2="414" y2="136" stroke="var(--dim)" stroke-width="2" stroke-dasharray="5 4"/>
+        <line id="expL1" x1="414" y1="76" x2="414" y2="136" stroke="var(--amber)" stroke-width="2"/>
+        <text id="expLbl0" x="234" y="80" font-size="13" fill="var(--dim)" text-anchor="middle">l₀</text>
+        <text id="expLbl1" x="430" y="70" font-size="14" fill="var(--amber)" text-anchor="middle" font-weight="bold">Δl</text>
+        <g id="expCoil" stroke="var(--red)" stroke-width="4" fill="none" opacity="0.3">
+          <path d="M 120 160 q 15 -18 30 0 q 15 18 30 0 q 15 -18 30 0 q 15 18 30 0 q 15 -18 30 0 q 15 18 30 0 q 15 -18 30 0 q 15 18 30 0"/>
+        </g>
+        <text x="234" y="196" font-size="12" fill="var(--dim)" text-anchor="middle" data-i18n="th.a2.heat">Wärmequelle</text>
+        <line x1="54" y1="146" x2="590" y2="146" stroke="var(--border)" stroke-width="2"/>
+        <g id="expTicks"></g>
+        <text id="expMatLbl" x="500" y="112" font-size="13" fill="var(--cyan)" text-anchor="middle" font-weight="bold"></text>
+      </svg>
+      <figcaption data-i18n="th.a2.cap">Grauer Stab = kalter Ausgangszustand · farbiger Stab = erwärmter Zustand (Länge überhöht dargestellt).</figcaption>
+    </div>
+    <div class="calc-grid" style="margin-top:12px">
+      <div><label data-i18n="th.a2.mat">Material</label>
+        <select id="selMat">
+          <option value="alu" selected>Aluminium</option>
+          <option value="stahl">Eisen/Stahl</option>
+          <option value="kupfer">Kupfer</option>
+          <option value="glas">Glas</option>
+        </select></div>
+      <div><label data-i18n="th.a2.l0">Anfangslänge l₀ (m)</label><input type="number" id="inL0" min="0.5" max="5" step="0.5" value="2"></div>
+      <div><label data-i18n="th.a2.dT">Temperaturänderung ΔT (K)</label><input type="number" id="inDT" min="0" max="200" step="5" value="50"></div>
+    </div>
+    <div class="live">
+      <div class="lv"><div class="lk" data-i18n="th.a2.lvMat">Material · α</div><div class="lval" id="lvMat">–</div></div>
+      <div class="lv"><div class="lk" data-i18n="th.a2.lvdl">Längenänderung Δl</div><div class="lval am" id="lvdl">–</div></div>
+      <div class="lv"><div class="lk" data-i18n="th.a2.lvll">Neue Länge l₀ + Δl</div><div class="lval gr" id="lvll">–</div></div>
+    </div>
+    <p class="muted" style="margin-top:10px" data-i18n="th.a2.hint">Beobachte: Glas dehnt sich am wenigsten, Aluminium am meisten. Auch Kälte wirkt umgekehrt – im Winter schrumpfen Schienen und Brücken.</p>
+  </div>
+
+  <h3 class="blk" data-i18n="th.g3.title">🔥 Spezifische Wärmekapazität</h3>
+  <div class="card">
+    <div class="rule">
+      <b data-i18n="th.g3.t">Wie viel Wärme speichert ein Stoff?</b>
+      <p class="muted" data-i18n="th.g3.d">Nicht jeder Stoff wird genauso schnell warm: Um 1 kg um 1 K zu erwärmen, braucht Wasser 4180 J, Eisen nur 450 J. Diese Zahl heißt spezifische Wärmekapazität c. Deshalb wird eine Metallpfanne am Herd in Sekunden heiß, während ein Wassertopf viele Minuten kochen muss – und deshalb nutzen wir Wasser als Heizkörper: Es speichert viel Wärme bei kleiner Temperaturänderung.</p>
+      <div class="fx">Q = c · m · ΔT &nbsp;·&nbsp; c in J/(kg·K) · m in kg · ΔT in K</div>
+      <small data-i18n="th.g3.ex">Beispiel: 2 kg Wasser um 10 K erwärmen → Q = 4180 · 2 · 10 = 83 600 J ≈ 83,6 kJ.</small>
+    </div>
+    <table class="cmp-table">
+      <thead><tr><th data-i18n="th.g3.thMat">Material</th><th data-i18n="th.g3.thC">c (J/(kg·K))</th><th data-i18n="th.g3.thQ">Q für 1 kg · ΔT 10 K</th></tr></thead>
+      <tbody>
+        <tr><td data-i18n="th.c.wasser">Wasser</td><td><b>4180</b></td><td>41 800 J</td></tr>
+        <tr><td data-i18n="th.c.eisen">Eisen</td><td><b>450</b></td><td>4 500 J</td></tr>
+        <tr><td data-i18n="th.c.alu">Aluminium</td><td><b>900</b></td><td>9 000 J</td></tr>
+        <tr><td data-i18n="th.c.kupfer">Kupfer</td><td><b>385</b></td><td>3 850 J</td></tr>
+        <tr><td data-i18n="th.c.glas">Glas</td><td><b>840</b></td><td>8 400 J</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3 class="blk" data-i18n="th.a3.title">Wärmemengen-Rechner</h3>
+  <p class="muted" data-i18n="th.a3.p1">Berechne live: Wie viel Wärme Q brauchst du, um eine Masse m um ΔT zu erwärmen – und wie lange müsste ein Herd mit 2000 W dafür heizen?</p>
+  <div class="card">
+    <div class="calc-grid">
+      <div><label data-i18n="th.a3.mat">Material</label>
+        <select id="selMat2">
+          <option value="wasser" selected>Wasser</option>
+          <option value="eisen">Eisen</option>
+          <option value="alu">Aluminium</option>
+          <option value="kupfer">Kupfer</option>
+          <option value="glas">Glas</option>
+        </select></div>
+      <div><label data-i18n="th.a3.m">Masse m (kg)</label><input type="number" id="inM" min="0.1" max="5" step="0.1" value="1"></div>
+      <div><label data-i18n="th.a3.dT">Temperaturänderung ΔT (K)</label><input type="number" id="inDT2" min="1" max="100" step="1" value="10"></div>
+    </div>
+    <div class="live">
+      <div class="lv"><div class="lk" data-i18n="th.a3.lvQ">Wärmemenge Q</div><div class="lval am" id="lvQ">–</div></div>
+      <div class="lv"><div class="lk" data-i18n="th.a3.lvTime">Zeit mit 2000 W</div><div class="lval gr" id="lvTime">–</div></div>
+    </div>
+    <p class="muted" style="margin-top:10px" data-i18n="th.a3.hint">Vergleiche Wasser und Eisen: gleiche Masse, gleiche ΔT – die Wärmemenge unterscheidet sich fast um den Faktor 10.</p>
+  </div>
+
+  <h3 class="blk" data-i18n="th.g4.title">🧊 Aggregatzustände &amp; Heizkurve</h3>
+  <div class="card">
+    <div class="rule">
+      <b data-i18n="th.g4.t">Fest – flüssig – gasförmig</b>
+      <p class="muted" data-i18n="th.g4.d">Ein Stoff kann in drei Aggregatzuständen auftreten: fest, flüssig und gasförmig. Beim Schmelzen (Fest → flüssig) und beim Sieden (flüssig → Gas) bleibt die Temperatur trotzdem stehen – die zugeführte Wärme wird genau dafür gebraucht, die Teilchenbindungen zu lösen. Diese Energie heißt Schmelz- bzw. Verdampfungswärme. Bei Eis ist sie mit 334 kJ/kg recht klein, bei Wasser mit 2260 kJ/kg aber sehr groß – deshalb dampft Wasser beim Kochen so lange, ohne heißer zu werden.</p>
+      <div class="fx">Q = m · q_s &nbsp;·&nbsp; Q = m · q_v &nbsp;·&nbsp; q_s(Eis) = 334 kJ/kg · q_v(Wasser) = 2260 kJ/kg</div>
+      <small data-i18n="th.g4.ex">Beispiel: 1 kg Eis bei 0 °C schmelzen → 334 kJ. Dieselbe Menge Wasser bei 100 °C zu Dampf machen → 2260 kJ.</small>
+    </div>
+  </div>
+  <h3 class="blk" data-i18n="th.a4.title">Heizkurve von Eis bis Dampf – Animation</h3>
+  <p class="muted" data-i18n="th.a4.p1">Schiebe den Regler und heize Eis an: Von −20 °C über das Schmelzplateau bei 0 °C und das Sieden bei 100 °C bis zu 120 °C Wasserdampf. Auf den waagerechten Plateaus steigt die Temperatur nicht – die Wärme geht in den Phasenwechsel.</p>
+  <div class="card">
+    <div class="gfig" style="margin:0">
+      <svg id="svgHeat" viewBox="0 0 640 290" role="img" aria-label="Heizkurve von Eis über Wasser bis Wasserdampf">
+        <line x1="60" y1="30" x2="60" y2="250" stroke="var(--dim)" stroke-width="2"/>
+        <line x1="60" y1="250" x2="612" y2="250" stroke="var(--dim)" stroke-width="2"/>
+        <text x="26" y="140" font-size="13" fill="var(--dim)" text-anchor="middle" transform="rotate(-90 26 140)">ϑ (°C)</text>
+        <text x="612" y="270" font-size="13" fill="var(--dim)" text-anchor="end" data-i18n="th.a4.heatAxis">zugeführte Wärme →</text>
+        <text x="50" y="44" font-size="12" fill="var(--dim)" text-anchor="end">120</text>
+        <text x="50" y="72" font-size="12" fill="var(--dim)" text-anchor="end">100</text>
+        <text x="50" y="215" font-size="12" fill="var(--dim)" text-anchor="end">0</text>
+        <text x="50" y="244" font-size="12" fill="var(--dim)" text-anchor="end">−20</text>
+        <polyline points="60,240 170,211.4 255,211.4 415,68.6 535,68.6 600,40" fill="none" stroke="var(--cyan)" stroke-width="3.5"/>
+        <polyline id="heatDone" points="60,240" fill="none" stroke="var(--amber)" stroke-width="5"/>
+        <line id="heatDrop" x1="60" y1="240" x2="60" y2="250" stroke="var(--amber)" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <circle id="heatMark" cx="60" cy="240" r="7" fill="var(--amber)" stroke="var(--bg2)" stroke-width="2"/>
+        <text x="100" y="200" font-size="13" fill="var(--blue)" text-anchor="middle" data-i18n="th.a4.ice">Eis</text>
+        <text x="330" y="118" font-size="13" fill="var(--teal)" text-anchor="middle" data-i18n="th.a4.water">Wasser</text>
+        <text x="586" y="26" font-size="13" fill="var(--pink)" text-anchor="middle" data-i18n="th.a4.steam">Dampf</text>
+        <text x="212" y="234" font-size="12" fill="var(--gold)" text-anchor="middle" data-i18n="th.a4.melt">Schmelzen bei 0 °C</text>
+        <text x="475" y="92" font-size="12" fill="var(--gold)" text-anchor="middle" data-i18n="th.a4.boil">Sieden bei 100 °C</text>
+        <text id="heatT" x="320" y="20" font-size="14" fill="var(--amber)" text-anchor="middle" font-weight="bold">ϑ = −20 °C</text>
+      </svg>
+      <figcaption data-i18n="th.a4.cap">Waagerechte Plateaus = Phasenwechsel: Temperatur bleibt konstant, obwohl Wärme zugeführt wird.</figcaption>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <div style="flex:1;min-width:220px">
+        <label class="muted" for="slHeat" data-i18n="th.a4.heat">Heizen: zugeführte Wärme</label>
+        <input type="range" id="slHeat" min="0" max="100" step="0.5" value="0">
+      </div>
+    </div>
+    <div class="live">
+      <div class="lv"><div class="lk" data-i18n="th.a4.lvT">Temperatur</div><div class="lval am" id="lvHT">−20 °C</div></div>
+      <div class="lv"><div class="lk" data-i18n="th.a4.lvPhase">Aggregatzustand</div><div class="lval" id="lvPhase">–</div></div>
+      <div class="lv"><div class="lk" data-i18n="th.a4.lvQ">Wärme zugeführt</div><div class="lval gr" id="lvHQ">0 %</div></div>
+    </div>
+    <p class="muted" style="margin-top:10px" data-i18n="th.a4.hint">Achte auf die Plateaus: Beim Schmelzen und Sieden bleibt die Temperatur konstant – die Wärme „verschwindet" nicht, sie löst nur die Teilchenbindungen.</p>
+  </div>
+
+  <h3 class="blk" data-i18n="th.qc.title">✅ Schnellcheck-Quiz</h3>
+  <p class="muted" data-i18n="th.qc.lead">8 kurze Richtig/Falsch-Fragen zu den Grundlagen. Antworte, und die Erklärung erscheint sofort.</p>
+  <div id="qcList"></div>
+  <div class="card" style="text-align:center">
+    <div id="qcScore" class="muted"></div>
+    <button class="btn primary" type="button" id="btnQcReset" style="margin-top:10px" data-i18n="th.qc.reset">↻ Quiz zurücksetzen</button>
+  </div>
+</section>
+
+<!-- ================= SEITE SPIELE ================= -->
+<section class="page" id="page-spiele" aria-labelledby="sp-h2">
+  <h2 id="sp-h2" data-i18n="th.sp.h2">./thermodynamik --spiele</h2>
+  <p class="lead" data-i18n="th.sp.lead">Zwei Mini-Spiele zum Mitmachen: Rette das Experiment vor dem Chaos und ordne Größen, Einheiten und Formeln richtig zu. Highscores werden lokal gespeichert.</p>
+
+  <h3 class="blk" data-i18n="th.sp1.title">🧪 Mischtemperatur-Retter (Labor-Unfall)</h3>
+  <p class="muted" data-i18n="th.sp1.lead">Ein Laborpraktikant hat heißes und kaltes Wasser falsch gemischt. Berechne die Mischtemperatur und klicke auf die richtige Antwort – dann siehst du das Ergebnis direkt im Diagramm.</p>
+  <div class="card">
+    <div class="gfig" style="margin:0">
+      <svg id="svgMix" viewBox="0 0 640 260" role="img" aria-label="Mischtemperatur-Experiment">
+        <rect x="60" y="40" width="120" height="180" rx="8" fill="var(--bg3)" stroke="var(--dim)" stroke-width="2"/>
+        <rect x="60" y="100" width="120" height="120" rx="0" fill="var(--red)" opacity="0.55" id="mixHot"/>
+        <text x="120" y="30" font-size="13" fill="var(--red)" text-anchor="middle" font-weight="bold" data-i18n="th.sp1.hot">Heiß</text>
+        <text id="mixHotT" x="120" y="170" font-size="16" fill="var(--fg)" text-anchor="middle" font-weight="bold">80 °C</text>
+        <rect x="460" y="40" width="120" height="180" rx="8" fill="var(--bg3)" stroke="var(--dim)" stroke-width="2"/>
+        <rect x="460" y="100" width="120" height="120" rx="0" fill="var(--blue)" opacity="0.55" id="mixCold"/>
+        <text x="520" y="30" font-size="13" fill="var(--blue)" text-anchor="middle" font-weight="bold" data-i18n="th.sp1.cold">Kalt</text>
+        <text id="mixColdT" x="520" y="170" font-size="16" fill="var(--fg)" text-anchor="middle" font-weight="bold">20 °C</text>
+        <path d="M 180 130 Q 320 60 460 130" fill="none" stroke="var(--dim)" stroke-width="2" stroke-dasharray="6 4"/>
+        <rect x="240" y="80" width="160" height="140" rx="10" fill="var(--bg2)" stroke="var(--amber)" stroke-width="3" id="mixResult"/>
+        <text x="320" y="70" font-size="13" fill="var(--amber)" text-anchor="middle" font-weight="bold" data-i18n="th.sp1.result">Mischung</text>
+        <text id="mixResultT" x="320" y="160" font-size="22" fill="var(--fg)" text-anchor="middle" font-weight="bold">? °C</text>
+        <text id="mixState" x="320" y="245" font-size="13" fill="var(--dim)" text-anchor="middle"></text>
+      </svg>
+      <figcaption data-i18n="th.sp1.cap">Klicke auf die richtige Mischtemperatur – das Ergebnis erscheint direkt im Diagramm.</figcaption>
+    </div>
+    <div id="mixOpts" style="margin-top:12px"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn small primary" type="button" id="btnMixNew" data-i18n="th.sp1.new">🎲 Neues Problem</button>
+      <div class="sp-score"><span data-i18n="th.sp1.score">Punkte:</span> <b id="mixScore">0</b> <span data-i18n="th.sp1.high">Bestwert:</span> <b id="mixHigh">0</b></div>
+    </div>
+    <div class="feedback" id="mixFb"></div>
+  </div>
+
+  <h3 class="blk" data-i18n="th.sp2.title">🃏 Einheiten-Match (Größen &amp; Formeln)</h3>
+  <p class="muted" data-i18n="th.sp2.lead">Ordne jede Größe ihrem Einheitenzeichen, jeder Einheit ihrem Formelzeichen und jeder Formel ihrem Konzept zu. Klicke dazu nacheinander zwei Karten – bei einem Treffer verschwinden sie.</p>
+  <div class="card">
+    <div class="row">
+      <span class="muted" id="memInfo"></span>
+    </div>
+    <div class="mem-grid" id="memGrid"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn small primary" type="button" id="btnMemNew" data-i18n="th.sp2.new">🎲 Neues Spiel</button>
+      <div class="sp-score"><span data-i18n="th.sp2.score">Punkte:</span> <b id="memScore">0</b> <span data-i18n="th.sp2.high">Bestwert:</span> <b id="memHigh">0</b></div>
+    </div>
+    <div class="feedback" id="memFb"></div>
+  </div>
+</section>
+
+<!-- ================= SEITE TRAINER ================= -->
+<section class="page" id="page-trainer" aria-labelledby="tr-h2">
+  <h2 id="tr-h2" data-i18n="th.tr.h2">./thermodynamik --trainer</h2>
+  <p class="lead" data-i18n="th.tr.lead">Fünf adaptive Stufen vom Grundbegriff bis zur Alltags-Textaufgabe. Jede Aufgabe hat drei Stufen Tipps und einen Spickzettel. Der Lehrer-Modus erzeugt ein druckbares Arbeitsblatt mit Lösungsblatt.</p>
+
+  <div class="card">
+    <div class="row" id="trLevelChips" style="margin-bottom:10px"></div>
+    <div class="row">
+      <label class="lm-ck"><input type="checkbox" id="ckAdaptiveTr" checked> <span data-i18n="th.st.auto">Adaptive Stufung: automatisch hoch &amp; runter</span></label>
+      <label class="lm-ck"><input type="checkbox" id="ckSound"> <span data-i18n="snd.on">🔊 Sound an</span></label>
+    </div>
+    <div class="muted" id="trStatus" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card" id="taskCard">
+    <div class="muted" id="taskMeta"></div>
+    <div class="task-q" id="taskQ"></div>
+    <div class="row" style="margin-top:10px">
+      <input class="task-in" type="text" id="taskIn" inputmode="decimal" autocomplete="off" placeholder="…">
+      <select id="taskUnit" style="display:none"></select>
+      <button class="btn primary" type="button" id="btnCheck" data-i18n="th.tr.check">✓ Prüfen</button>
+      <button class="btn" type="button" id="btnSkip" data-i18n="th.tr.skip">↷ Nächste</button>
+    </div>
+    <div class="feedback" id="taskFb"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn small" type="button" id="btnHint1" data-i18n="th.tr.hint1">💡 Tipp 1</button>
+      <button class="btn small" type="button" id="btnHint2" data-i18n="th.tr.hint2">💡 Tipp 2</button>
+      <button class="btn small" type="button" id="btnHint3" data-i18n="th.tr.hint3">💡 Tipp 3</button>
+    </div>
+    <div class="hintbox" id="hint1"></div>
+    <div class="hintbox" id="hint2"></div>
+    <div class="hintbox" id="hint3"></div>
+    <details class="cheat">
+      <summary data-i18n="th.tr.cheat">📋 Spickzettel (Formeln &amp; Einheiten)</summary>
+      <div id="cheatGrid"></div>
+    </details>
+  </div>
+
+  <div class="card">
+    <h3 class="blk" style="margin-top:0" data-i18n="th.lm.title">🧑‍🏫 Lehrer-Modus: Übungszettel</h3>
+    <p class="muted" data-i18n="th.lm.lead">Erstellt ein druckbares Schwarz-Weiß-Arbeitsblatt: Aufgaben auf Seite 1, Lösungsblatt auf Seite 2.</p>
+    <div class="row" style="margin-top:12px">
+      <span class="lm-lbl" data-i18n="th.lm.levels">Stufen:</span>
+      <span id="lmLevels"></span>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <span class="lm-lbl" data-i18n="th.lm.count">Anzahl Aufgaben:</span>
+      <select id="lmCount">
+        <option value="6">6</option>
+        <option value="8" selected>8</option>
+        <option value="10">10</option>
+        <option value="12">12</option>
+      </select>
+      <span class="lm-lbl" data-i18n="lm.name">Name &amp; Datum</span>
+      <input type="text" id="lmName" style="max-width:220px" data-i18n-ph="th.lm.nameph" placeholder="Name / Klasse / Datum">
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn primary" type="button" id="btnMakeSheet" data-i18n="th.lm.make">🖨 Zettel erstellen &amp; drucken</button>
+      <span class="muted" id="lmMsg"></span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SEITE INFO ================= -->
+<section class="page" id="page-info" aria-labelledby="in-h2">
+  <h2 id="in-h2" data-i18n="th.in.h2">./thermodynamik --info</h2>
+  <p class="lead" data-i18n="th.in.lead">Alles Wichtige zum Thermo-Trainer: Aufbau, Bedienung, Daten &amp; Lizenz.</p>
+  <div class="dash">
+    <div class="dbox">
+      <h3 data-i18n="th.in.modules">📚 Module</h3>
+      <div id="modList"></div>
+    </div>
+    <div class="dbox">
+      <h3 data-i18n="th.in.howTitle">🕹 Bedienung</h3>
+      <ul style="margin-left:16px;font-size:13px;color:var(--dim)">
+        <li data-i18n="th.in.how.1">Wähle auf der Startseite ein Level (oder „Auto" für adaptiv) und starte.</li>
+        <li data-i18n="th.in.how.2">Tipps zeigen zuerst die Strategie, dann den Lösungsweg.</li>
+        <li data-i18n="th.in.how.3">Spickzettel und Lehrer-Modus finden sich auf der Trainer-Seite.</li>
+        <li data-i18n="th.in.how.4">Sprache und Sound werden im Menü gewechselt – auch offline.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card">
+    <h3 class="blk" style="margin-top:0" data-i18n="th.in.privTitle">🔒 Datenschutz &amp; Offline</h3>
+    <p class="muted" data-i18n="th.in.privD">Dieses Modul funktioniert vollständig offline: Es lädt keine externen Ressourcen und überträgt keine Daten. Fortschritt, Highscores und Einstellungen werden ausschließlich lokal in deinem Browser gespeichert (localStorage). Über den Export auf der Startseite sicherst du sie als Datei; „Zurücksetzen" löscht sie wieder.</p>
+  </div>
+  <div class="card">
+    <h3 class="blk" style="margin-top:0" data-i18n="th.in.credTitle">📚 Quellen &amp; Lizenz</h3>
+    <p class="muted" data-i18n="th.in.credD">Die Inhalte orientieren sich an den Physik-Lehrplänen der Sekundarstufe (DMK/DPK). Formeln und Einheiten nach internationalen Konventionen (SI). Dieses Modul ist Teil des Physics-Lab-Set und darf frei für den Unterricht verwendet werden.</p>
+  </div>
+</section>
+</main>
+
+<!-- Quicknav (mobil) -->
+<nav id="quicknav" aria-label="Schnellnavigation">
+  <button type="button" data-page="start"><span class="qn-i">🚀</span><span data-i18n="nav.start">Start</span></button>
+  <button type="button" data-page="grundlagen"><span class="qn-i">📚</span><span data-i18n="nav.grundlagen">Grundlagen</span></button>
+  <button type="button" data-page="spiele"><span class="qn-i">🎮</span><span data-i18n="nav.spiele">Spiele</span></button>
+  <button type="button" data-page="trainer"><span class="qn-i">🎯</span><span data-i18n="nav.trainer">Trainer</span></button>
+  <button type="button" data-page="info"><span class="qn-i">ℹ️</span><span data-i18n="nav.info">Info</span></button>
+</nav>
+
+<!-- Druckbogen (Lehrer-Modus) -->
+<div id="printSheet"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+ * Physics Lab · Thermo-Trainer (Modul 5) · Single-File · offline
+ * ===================================================================== */
+const LANGS = [
+  { code:'de', flag:'🇩🇪', name:'Deutsch' },
+  { code:'en', flag:'🇬🇧', name:'English' },
+  { code:'fr', flag:'🇫🇷', name:'Français' },
+  { code:'it', flag:'🇮🇹', name:'Italiano' },
+  { code:'es', flag:'🇪🇸', name:'Español' },
+  { code:'uk', flag:'🇺🇦', name:'Українська' },
+  { code:'pt', flag:'🇧🇷', name:'Português' },
+  { code:'ja', flag:'🇯🇵', name:'日本語' }
+];
+const STORE_KEY = 'thermoTrainerV1';
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const rnd = (a,b) => a + Math.random()*(b-a);
+const ri = (a,b) => Math.floor(rnd(a, b+1));
+const pick = a => a[ri(0, a.length-1)];
+/* ---------- I18N ---------- */
+const I18N = {
+de: {
+  'app.sub':'Thermodynamik · DMK/DPK · offline · v1.0',
+  'app.title':'Thermodynamik & Wärmelehre',
+  'nav.home':'🏠 Übersicht','nav.si':'📏 SI-Einheiten','nav.kin':'🏃 Kinematik','nav.dyn':'🧲 Dynamik & Kräfte',
+  'nav.en':'⚡ Energie & Leistung','nav.el':'🔌 Elektrizität','nav.th':'🌡️ Thermo','nav.start':'🚀 Start','nav.grundlagen':'📚 Grundlagen',
+  'nav.spiele':'🎮 Spiele','nav.trainer':'🎯 Trainer','nav.info':'ℹ️ Info',
+  'snd.on':'🔊 Sound an','snd.off':'🔇 Sound aus',
+  'ui.language':'Sprache','ui.install':'＋ Sprache installieren','ui.exportLang':'⇩ Vorlage',
+  'badges.title':'🏅 Abzeichen','lm.name':'Name & Datum','lm.solutions':'Lösungen','lm.level':'Stufe','lm.date':'Datum',
+  'qc.true':'✓ Wahr','qc.false':'✗ Falsch','qc.pass':'✓ Bestanden! Du kannst jetzt trainieren.','qc.fail':'✗ Noch nicht bestanden (≥6 von 8). Schau in die Grundlagen!','fb.nohint':'Keine Tipps mehr.',
+  'lang.installed':'✓ Sprache installiert','lang.invalid':'✗ Ungültige Sprachdatei',
+  'th.st.h2':'./thermodynamik --start',
+  'th.st.lead':'Willkommen im Thermo-Trainer! Hier lernst du Temperatur und Teilchenmodell, Wärmeausdehnung, die spezifische Wärmekapazität Q = c · m · ΔT, Aggregatzustände mit Schmelz- & Verdampfungswärme sowie Mischtemperatur und Alltags-Textaufgaben – Schritt für Schritt, adaptiv und mit Sound-Feedback.',
+  'th.st.dash.title':'📈 Dein Fortschritt','th.st.solved':'Aufgaben gelöst','th.st.acc':'Trefferquote',
+  'th.st.streak':'Aktuelle Serie','th.st.best':'Beste Serie','th.st.level':'Level (1–5)','th.st.hints':'Genutzte Tipps',
+  'th.st.lvsel':'Stufe wählen','th.st.autohint':'Auto passt die Schwierigkeit anhand deiner Trefferquote an.',
+  'th.st.auto':'Adaptive Stufung: automatisch hoch & runter','th.st.start':'▶ Training starten',
+  'th.st.data':'💾 Fortschritt & Daten','th.st.dataload':'Dein Fortschritt wird nur lokal in diesem Browser gespeichert (localStorage). Exportiere ihn als Datei oder setze alles zurück.',
+  'th.st.export':'⇩ Fortschritt exportieren','th.st.reset':'↻ Zurücksetzen',
+  'th.gr.h2':'./thermodynamik --grundlagen',
+  'th.gr.lead':'Die wichtigsten Grundlagen der Wärmelehre für echte Anfänger: Teilchenmodell & Temperatur, Längenausdehnung, spezifische Wärmekapazität und Aggregatzustände mit Heizkurve – mit interaktiven SVG-Animationen und Schnellcheck.',
+  'th.g1.title':'🌡️ Teilchenmodell & Temperatur',
+  'th.g1.t':'Temperatur & Teilchen',
+  'th.g1.d':'Alle Stoffe bestehen aus winzigen Teilchen – Atomen oder Molekülen. Diese Teilchen bewegen sich immer: in Feststoffen schwingen sie an ihrem Platz, in Flüssigkeiten und Gasen wandern sie frei umher. Die Temperatur misst, wie schnell diese Teilchen durchschnittlich unterwegs sind: Je wärmer es ist, desto schneller die Bewegung. Deshalb erwärmt sich Eis langsam und schmilzt, wenn es Wärme aufnimmt.',
+  'th.g1.ex':'Wissenschaftler rechnen in Kelvin (K): 0 K ist der absolute Nullpunkt (−273,15 °C) – dann würden sich die Teilchen fast nicht mehr bewegen.',
+  'th.a1.title':'Teilchenmodell – Animation',
+  'th.a1.p1':'Stelle die Temperatur ein (−50 °C bis 300 °C) und beobachte: Je höher T, desto schneller hüpfen die Gasteilchen – und desto höher steigt das Thermometer. Die Anzeige rechts rechnet live zwischen Celsius und Kelvin um.',
+  'th.a1.vessel':'Gasbehälter','th.a1.thermo':'Thermometer',
+  'th.a1.cap':'Die bunten Punkte sind Gasteilchen – ihre Geschwindigkeit hängt direkt von der Temperatur ab.',
+  'th.a1.T':'Temperatur ϑ (°C)','th.a1.lvT':'Temperatur ϑ','th.a1.lvK':'Temperatur T (Kelvin)','th.a1.lvV':'Teilchenbewegung',
+  'th.a1.hint':'Tipp: Fahre den Regler ganz nach unten – nahe 0 K (−273,15 °C) würden sich die Teilchen fast nicht mehr bewegen. Nach oben: 300 °C = 573,15 K – die Teilchen sausen.',
+  'th.a1.vLow':'sehr langsam','th.a1.vMid':'normal','th.a1.vHigh':'sehr schnell','th.a1.vFast':'sausen!',
+  'th.g2.title':'📏 Längenausdehnung bei Wärme',
+  'th.g2.t':'Warum dehnen sich Stoffe aus?',
+  'th.g2.d':'Wird ein Festkörper wärmer, schwingen seine Teilchen heftiger und brauchen mehr Platz. Darum wird der Stoff länger und höher – er dehnt sich aus. Kühlt er ab, zieht er sich zusammen. Deshalb haben Brücken Dehnfugen, Gleise Abstände und Oberleitungen Schlaffheit: Damit nichts verformt oder kaputtgeht.',
+  'th.g2.ex':'Beispiel: Eine 2-m-Aluminiumleiste (α = 23 × 10⁻⁶ 1/K) um 80 K wärmer → Δl = 2 · 23×10⁻⁶ · 80 = 3,68 mm.',
+  'th.a2.title':'Längenausdehnung – Simulation',
+  'th.a2.p1':'Wähle ein Material, stelle Anfangslänge und Temperaturänderung ein – der Metallstab glüht und wächst live (Darstellung überhöht, damit man die Dehnung sehen kann).',
+  'th.a2.heat':'Wärmequelle','th.a2.cap':'Grauer Stab = kalter Ausgangszustand · farbiger Stab = erwärmter Zustand (Länge überhöht dargestellt).',
+  'th.a2.mat':'Material','th.a2.l0':'Anfangslänge l₀ (m)','th.a2.dT':'Temperaturänderung ΔT (K)',
+  'th.a2.lvMat':'Material · α','th.a2.lvdl':'Längenänderung Δl','th.a2.lvll':'Neue Länge l₀ + Δl',
+  'th.a2.hint':'Beobachte: Glas dehnt sich am wenigsten, Aluminium am meisten. Auch Kälte wirkt umgekehrt – im Winter schrumpfen Schienen und Brücken.',
+  'th.g3.title':'🔥 Spezifische Wärmekapazität',
+  'th.g3.t':'Wie viel Wärme speichert ein Stoff?',
+  'th.g3.d':'Nicht jeder Stoff wird genauso schnell warm: Um 1 kg um 1 K zu erwärmen, braucht Wasser 4180 J, Eisen nur 450 J. Diese Zahl heißt spezifische Wärmekapazität c. Deshalb wird eine Metallpfanne am Herd in Sekunden heiß, während ein Wassertopf viele Minuten kochen muss – und deshalb nutzen wir Wasser als Heizkörper: Es speichert viel Wärme bei kleiner Temperaturänderung.',
+  'th.g3.ex':'Beispiel: 2 kg Wasser um 10 K erwärmen → Q = 4180 · 2 · 10 = 83 600 J ≈ 83,6 kJ.',
+  'th.g3.thMat':'Material','th.g3.thC':'c (J/(kg·K))','th.g3.thQ':'Q für 1 kg · ΔT 10 K',
+  'th.c.wasser':'Wasser','th.c.eisen':'Eisen','th.c.alu':'Aluminium','th.c.kupfer':'Kupfer','th.c.glas':'Glas',
+  'th.a3.title':'Wärmemengen-Rechner',
+  'th.a3.p1':'Berechne live: Wie viel Wärme Q brauchst du, um eine Masse m um ΔT zu erwärmen – und wie lange müsste ein Herd mit 2000 W dafür heizen?',
+  'th.a3.mat':'Material','th.a3.m':'Masse m (kg)','th.a3.dT':'Temperaturänderung ΔT (K)',
+  'th.a3.lvQ':'Wärmemenge Q','th.a3.lvTime':'Zeit mit 2000 W',
+  'th.a3.hint':'Vergleiche Wasser und Eisen: gleiche Masse, gleiche ΔT – die Wärmemenge unterscheidet sich fast um den Faktor 10.',
+  'th.g4.title':'🧊 Aggregatzustände & Heizkurve',
+  'th.g4.t':'Fest – flüssig – gasförmig',
+  'th.g4.d':'Ein Stoff kann in drei Aggregatzuständen auftreten: fest, flüssig und gasförmig. Beim Schmelzen (Fest → flüssig) und beim Sieden (flüssig → Gas) bleibt die Temperatur trotzdem stehen – die zugeführte Wärme wird genau dafür gebraucht, die Teilchenbindungen zu lösen. Diese Energie heißt Schmelz- bzw. Verdampfungswärme. Bei Eis ist sie mit 334 kJ/kg recht klein, bei Wasser mit 2260 kJ/kg aber sehr groß – deshalb dampft Wasser beim Kochen so lange, ohne heißer zu werden.',
+  'th.g4.ex':'Beispiel: 1 kg Eis bei 0 °C schmelzen → 334 kJ. Dieselbe Menge Wasser bei 100 °C zu Dampf machen → 2260 kJ.',
+  'th.a4.title':'Heizkurve von Eis bis Dampf – Animation',
+  'th.a4.p1':'Schiebe den Regler und heize Eis an: Von −20 °C über das Schmelzplateau bei 0 °C und das Sieden bei 100 °C bis zu 120 °C Wasserdampf. Auf den waagerechten Plateaus steigt die Temperatur nicht – die Wärme geht in den Phasenwechsel.',
+  'th.a4.heatAxis':'zugeführte Wärme →','th.a4.ice':'Eis','th.a4.water':'Wasser','th.a4.steam':'Dampf',
+  'th.a4.melt':'Schmelzen bei 0 °C','th.a4.boil':'Sieden bei 100 °C',
+  'th.a4.cap':'Waagerechte Plateaus = Phasenwechsel: Temperatur bleibt konstant, obwohl Wärme zugeführt wird.',
+  'th.a4.heat':'Heizen: zugeführte Wärme','th.a4.lvT':'Temperatur','th.a4.lvPhase':'Aggregatzustand','th.a4.lvQ':'Wärme zugeführt',
+  'th.a4.hint':'Achte auf die Plateaus: Beim Schmelzen und Sieden bleibt die Temperatur konstant – die Wärme „verschwindet" nicht, sie löst nur die Teilchenbindungen.',
+  'th.a4.phaseIce':'Eis (fest)','th.a4.phaseMelt':'Schmelzen (Eis + Wasser)','th.a4.phaseWater':'Wasser (flüssig)','th.a4.phaseBoil':'Sieden (Wasser + Dampf)','th.a4.phaseSteam':'Dampf (gasförmig)',
+  'th.qc.title':'✅ Schnellcheck-Quiz',
+  'th.qc.lead':'8 kurze Richtig/Falsch-Fragen zu den Grundlagen. Antworte, und die Erklärung erscheint sofort.',
+  'th.qc.reset':'↻ Quiz zurücksetzen','th.qc.right':'✓ Richtig!','th.qc.wrong':'✗ Falsch!','th.qc.score':'Ergebnis: {n} / 8 richtig',
+  'th.qc.s1':'Temperatur ist ein Maß dafür, wie schnell die Teilchen eines Stoffes sich durchschnittlich bewegen.',
+  'th.qc.s2':'Die Einheit der Temperatur im SI-System ist Grad Celsius (°C).',
+  'th.qc.s3':'Beim Schmelzen bleibt die Temperatur trotz zugeführter Wärme konstant.',
+  'th.qc.s4':'Die Formel Q = c · m · ΔT berechnet die zugeführte Wärmemenge.',
+  'th.qc.s5':'Wasser hat eine kleinere spezifische Wärmekapazität als Eisen – es wird schneller warm.',
+  'th.qc.s6':'Längenausdehnung: Δl = l₀ · α · ΔT. Je größer die Anfangslänge l₀, desto größer die Dehnung.',
+  'th.qc.s7':'0 K (absoluter Nullpunkt) entspricht −273,15 °C.',
+  'th.qc.s8':'Beim Mischen von heißem und kaltem Wasser gilt: Die Mischtemperatur liegt immer zwischen den beiden Ausgangstemperaturen.',
+  'th.qc.e1':'Richtig: Die Temperatur misst die durchschnittliche kinetische Energie der Teilchen.',
+  'th.qc.e2':'Falsch: Die SI-Einheit ist Kelvin (K). °C ist gebräuchlich, aber nicht SI-Basis.',
+  'th.qc.e3':'Richtig: Die Wärme geht in den Phasenwechsel (Bindungslösen), nicht in einen Temperaturanstieg.',
+  'th.qc.e4':'Richtig: c = spezifische Wärmekapazität, m = Masse, ΔT = Temperaturänderung.',
+  'th.qc.e5':'Falsch: Wasser hat c = 4180 J/(kg·K), Eisen nur 450 – Wasser braucht viel mehr Wärme.',
+  'th.qc.e6':'Richtig: Δl ist proportional zu l₀ – ein längerer Draht dehnt sich stärker aus.',
+  'th.qc.e7':'Richtig: T [K] = ϑ [°C] + 273,15, also 0 K = −273,15 °C.',
+  'th.qc.e8':'Richtig: Die Mischtemperatur ist ein Mittelwert – sie kann nicht außerhalb des Bereichs liegen.',
+  'th.sp.h2':'./thermodynamik --spiele',
+  'th.sp.lead':'Zwei Mini-Spiele zum Mitmachen: Rette das Experiment vor dem Chaos und ordne Größen, Einheiten und Formeln richtig zu. Highscores werden lokal gespeichert.',
+  'th.sp1.title':'🧪 Mischtemperatur-Retter (Labor-Unfall)',
+  'th.sp1.lead':'Ein Laborpraktikant hat heißes und kaltes Wasser falsch gemischt. Berechne die Mischtemperatur und klicke auf die richtige Antwort – dann siehst du das Ergebnis direkt im Diagramm.',
+  'th.sp1.hot':'Heiß','th.sp1.cold':'Kalt','th.sp1.result':'Mischung',
+  'th.sp1.cap':'Klicke auf die richtige Mischtemperatur – das Ergebnis erscheint direkt im Diagramm.',
+  'th.sp1.new':'🎲 Neues Problem','th.sp1.score':'Punkte:','th.sp1.high':'Bestwert:',
+  'th.sp1.q':'Mische {mh} kg Wasser bei {h} °C mit {mc} kg Wasser bei {c} °C. Wie warm wird die Mischung? (°C)',
+  'th.sp1.ok':'✓ Richtig! Die Mischtemperatur ist {t} °C.','th.sp1.no':'✗ Das ist nicht richtig. Versuch es nochmal!',
+  'th.sp2.title':'🃏 Einheiten-Match (Größen & Formeln)',
+  'th.sp2.lead':'Ordne jede Größe ihrem Einheitenzeichen, jeder Einheit ihrem Formelzeichen und jeder Formel ihrem Konzept zu. Klicke dazu nacheinander zwei Karten – bei einem Treffer verschwinden sie.',
+  'th.sp2.new':'🎲 Neues Spiel','th.sp2.score':'Punkte:','th.sp2.high':'Bestwert:',
+  'th.sp2.win':'🎉 Alle Paare gefunden!','th.sp2.done':'✅ Alle Paare gefunden!','th.sp2.left':'Noch {n} Paare',
+  'th.mem.pair':'Paar {n} / {m} gefunden','th.mem.win':'🎉 Gewonnen! Alle {m} Paare gefunden.','th.mem.left':'Noch {n} Paare',
+  'th.tr.h2':'./thermodynamik --trainer',
+  'th.tr.lead':'Fünf adaptive Stufen vom Grundbegriff bis zur Alltags-Textaufgabe. Jede Aufgabe hat drei Stufen Tipps und einen Spickzettel. Der Lehrer-Modus erzeugt ein druckbares Arbeitsblatt mit Lösungsblatt.',
+  'th.tr.check':'✓ Prüfen','th.tr.skip':'↷ Nächste','th.tr.hint1':'💡 Tipp 1','th.tr.hint2':'💡 Tipp 2','th.tr.hint3':'💡 Tipp 3',
+  'th.tr.cheat':'📋 Spickzettel (Formeln & Einheiten)',
+  'th.tr.fbOk':'✓ Richtig! Weiter so.','th.tr.fbNo':'✗ Falsch. Die richtige Lösung steht unten.','th.tr.ans':'Lösung:',
+  'th.tr.meta':'Stufe {l} · Aufgabe {n}','th.tr.done':'🎉 Geschafft! Alle Aufgaben dieser Stufe gelöst.',
+  'th.tr.streakUp':'⬆ Stufe aufgestiegen!','th.tr.streakDown':'⬇ Stufe zurückgegangen – übe weiter!',
+  'th.tr.adaptiveOn':'Auto-Modus: Stufe passt sich an (5x richtig ↑ · 3x falsch ↓)','th.tr.adaptiveOff':'Manueller Modus: Stufe {l}',
+  'th.tr.auto':'Auto','th.tr.autoSub':'adaptiv','th.tr.resetq':'Wirklich allen Fortschritt löschen?',
+  'th.tr.lvl1':'Stufe 1 · Begriffe & Einheiten','th.tr.lvl2':'Stufe 2 · Q = c·m·ΔT','th.tr.lvl3':'Stufe 3 · Wärmeausdehnung',
+  'th.tr.lvl4':'Stufe 4 · Aggregatzustände','th.tr.lvl5':'Stufe 5 · Alltags-Aufgaben',
+  'th.tr.h1':'Strategie: Lies die Aufgabe genau und notiere alle gegebenen Werte mit Einheiten.',
+  'th.tr.h2':'Rechnung: Überlege, welche Formel passt (z. B. Q = c·m·ΔT oder Δl = l₀·α·ΔT), und setze die Werte ein.',
+  'th.tr.h3':'Kontrolle: Passt das Ergebnis zur Größenordnung? Übliche Fehler: Komma vertauscht, Einheit vergessen, °C nicht in K umgerechnet.',
+  'th.tr.q1a':'Wie viele Kelvin sind 25 °C?','th.tr.q1b':'Wie viele °C sind 310 K?','th.tr.q1c':'Wie viele Joule sind 2,5 kJ?',
+  'th.tr.q1d':'Wie viele kJ sind 5000 J?',
+  'th.tr.q2a':'2 kg Wasser werden um 15 K erwärmt (c = 4180 J/(kg·K)). Wie viel Wärme wird benötigt (kJ)?',
+  'th.tr.q2b':'Ein Eisenblock (c = 450 J/(kg·K), m = 1,5 kg) nimmt 20,25 kJ auf. Um wie viele Kelvin steigt die Temperatur?',
+  'th.tr.q2c':'Wie viel Wärme (kJ) braucht 0,5 kg Aluminium (c = 900 J/(kg·K)), um um 40 K zu steigen?',
+  'th.tr.q3a':'Eine 3-m-Stahlleiste (α = 12×10⁻⁶ 1/K) wird um 60 K wärmer. Wie groß ist die Längenänderung Δl (mm)?',
+  'th.tr.q3b':'Eine Glasplatte (α = 9×10⁻⁶ 1/K) dehnt sich um 0,27 mm aus, wenn sie 30 K wärmer wird. Wie lang ist sie (m)?',
+  'th.tr.q3c':'Eine Kupferschiene (α = 17×10⁻⁶ 1/K, l₀ = 20 m) wird im Winter um 40 K kälter. Wie stark schrumpft sie (mm)?',
+  'th.tr.q4a':'Wie viel Wärme (kJ) braucht 1 kg Eis (q_s = 334 kJ/kg), um bei 0 °C zu schmelzen?',
+  'th.tr.q4b':'Wie viel Wärme (kJ) braucht 2 kg Wasser (q_v = 2260 kJ/kg), um bei 100 °C vollständig zu Dampf zu werden?',
+  'th.tr.q4c':'1 kg Eis bei −10 °C soll zu Dampf bei 100 °C werden. c(Eis) = 2100 J/(kg·K), q_s = 334 kJ/kg, c(Wasser) = 4180 J/(kg·K), q_v = 2260 kJ/kg. Wie viel Gesamtwärme in kJ? (Tipp: 4 Teile – Eis erwärmen, schmelzen, Wasser erwärmen + verdampfen)',
+  'th.tr.q5a':'Ein Wasserkocher (2000 W) soll 1,5 kg Wasser von 20 °C auf 100 °C erhitzen (c = 4180 J/(kg·K)). Wie viele Sekunden braucht er mindestens?',
+  'th.tr.q5b':'Man mischt 3 kg Wasser bei 80 °C mit 2 kg bei 20 °C. Wie warm wird die Mischung? (°C, ohne Phasenwechsel)',
+  'th.tr.q5c':'Eine Brücke ist 500 m lang (Stahl, α = 12×10⁻⁶ 1/K). Sie wird im Sommer um 35 K wärmer. Wie viele mm Dehnfuge braucht sie mindestens?',
+  'th.lm.title':'🧑‍🏫 Lehrer-Modus: Übungszettel',
+  'th.lm.lead':'Erstellt ein druckbares Schwarz-Weiß-Arbeitsblatt: Aufgaben auf Seite 1, Lösungsblatt auf Seite 2.',
+  'th.lm.levels':'Stufen:','th.lm.count':'Anzahl Aufgaben:','th.lm.make':'🖨 Zettel erstellen & drucken',
+  'th.lm.nameph':'Name / Klasse / Datum',
+  'th.lm.page1':'Aufgaben – Seite 1','th.lm.page2':'Lösungen – Seite 2',
+  'th.lm.ok':'✓ Zettel erstellt – jetzt drucken!','th.lm.err':'✗ Bitte zuerst Stufen auswählen.',
+  'th.in.h2':'./thermodynamik --info',
+  'th.in.lead':'Alles Wichtige zum Thermo-Trainer: Aufbau, Bedienung, Daten & Lizenz.',
+  'th.in.modules':'📚 Module','th.in.howTitle':'🕹 Bedienung',
+  'th.in.how.1':'Wähle auf der Startseite ein Level (oder „Auto" für adaptiv) und starte.',
+  'th.in.how.2':'Tipps zeigen zuerst die Strategie, dann den Lösungsweg.',
+  'th.in.how.3':'Spickzettel und Lehrer-Modus finden sich auf der Trainer-Seite.',
+  'th.in.how.4':'Sprache und Sound werden im Menü gewechselt – auch offline.',
+  'th.in.privTitle':'🔒 Datenschutz & Offline',
+  'th.in.privD':'Dieses Modul funktioniert vollständig offline: Es lädt keine externen Ressourcen und überträgt keine Daten. Fortschritt, Highscores und Einstellungen werden ausschließlich lokal in deinem Browser gespeichert (localStorage). Über den Export auf der Startseite sicherst du sie als Datei; „Zurücksetzen" löscht sie wieder.',
+  'th.in.credTitle':'📚 Quellen & Lizenz',
+  'th.in.credD':'Die Inhalte orientieren sich an den Physik-Lehrplänen der Sekundarstufe (DMK/DPK). Formeln und Einheiten nach internationalen Konventionen (SI). Dieses Modul ist Teil des Physics-Lab-Set und darf frei für den Unterricht verwendet werden.',
+  'th.mod.th':'Thermodynamik – dieses Modul','th.mod.si':'SI-Einheiten','th.mod.kin':'Kinematik','th.mod.dyn':'Dynamik & Kräfte','th.mod.el':'Elektrizität','th.mod.en':'Energie & Leistung – in Arbeit',
+  'th.b1.n':'Erste Schritte','th.b1.d':'Erste Aufgabe gelöst',
+  'th.b2.n':'Serie','th.b2.d':'5 Treffer in Folge',
+  'th.b3.n':'Fleißig','th.b3.d':'50 Aufgaben gelöst',
+  'th.b4.n':'Fortgeschritten','th.b4.d':'5 Aufgaben auf Stufe 3+',
+  'th.b5.n':'Thermo-Champion','th.b5.d':'Stufe 5 erreicht',
+  'th.b6.n':'Schnellcheck','th.b6.d':'Schnellcheck bestanden (≥6/8)',
+  'th.b7.n':'Multilingual','th.b7.d':'In 2+ Sprachen trainiert'
+ }, en: {
+  'app.sub':'Thermodynamics · DMK/DPK · offline · v1.0',
+  'app.title':'Thermodynamics & Heat',
+  'nav.home':'🏠 Overview','nav.si':'📏 SI Units','nav.kin':'🏃 Kinematics','nav.dyn':'🧲 Dynamics & Forces',
+  'nav.en':'⚡ Energy & Power','nav.el':'🔌 Electricity','nav.th':'🌡️ Thermo','nav.start':'🚀 Start','nav.grundlagen':'📚 Basics',
+  'nav.spiele':'🎮 Games','nav.trainer':'🎯 Trainer','nav.info':'ℹ️ Info',
+  'snd.on':'🔊 Sound on','snd.off':'🔇 Sound off',
+  'ui.language':'Language','ui.install':'+ Install language','ui.exportLang':'⇩ Template',
+  'badges.title':'🏅 Badges','lm.name':'Name & Date','lm.solutions':'Solutions','lm.level':'Level','lm.date':'Date',
+  'qc.true':'✓ True','qc.false':'✗ False','qc.pass':'✓ Passed! You can train now.','qc.fail':'✗ Not passed yet (≥6 of 8). Review the basics!','fb.nohint':'No hints left.',
+  'lang.installed':'✓ Language installed','lang.invalid':'✗ Invalid language file',
+  'th.st.h2':'./thermodynamics --start',
+  'th.st.lead':'Welcome to the Thermo Trainer! Here you learn temperature and particle model, thermal expansion, specific heat capacity Q = c · m · ΔT, states of matter with melting & vaporisation heat, plus mixing temperature and everyday word problems – step by step, adaptively and with sound feedback.',
+  'th.st.dash.title':'📈 Your Progress','th.st.solved':'Tasks solved','th.st.acc':'Hit rate',
+  'th.st.streak':'Current streak','th.st.best':'Best streak','th.st.level':'Level (1–5)','th.st.hints':'Hints used',
+  'th.st.lvsel':'Choose level','th.st.autohint':'Auto adjusts the difficulty to your hit rate.',
+  'th.st.auto':'Adaptive leveling: automatic up & down','th.st.start':'▶ Start training',
+  'th.st.data':'💾 Progress & Data','th.st.dataload':'Your progress is stored only locally in this browser (localStorage). Export it as a file or reset everything.',
+  'th.st.export':'⇩ Export progress','th.st.reset':'↻ Reset',
+  'th.gr.h2':'./thermodynamics --basics',
+  'th.gr.lead':'The most important basics of thermodynamics for real beginners: particle model & temperature, thermal expansion, specific heat capacity and states of matter with heating curve – with interactive SVG animations and quick check.',
+  'th.g1.title':'🌡️ Particle Model & Temperature',
+  'th.g1.t':'Temperature & Particles',
+  'th.g1.d':'All matter consists of tiny particles – atoms or molecules. These particles are always moving: in solids they vibrate in place, in liquids and gases they wander freely. Temperature measures how fast these particles move on average: the warmer it is, the faster the motion. That is why ice slowly warms up and melts when it absorbs heat.',
+  'th.g1.ex':'Scientists calculate in kelvin (K): 0 K is absolute zero (−273.15 °C) – then the particles would barely move at all.',
+  'th.a1.title':'Particle Model – Animation',
+  'th.a1.p1':'Set the temperature (−50 °C to 300 °C) and watch: the higher T, the faster the gas particles jump – and the higher the thermometer rises. The display on the right converts between Celsius and Kelvin live.',
+  'th.a1.vessel':'Gas container','th.a1.thermo':'Thermometer',
+  'th.a1.cap':'The colourful dots are gas particles – their speed depends directly on the temperature.',
+  'th.a1.T':'Temperature ϑ (°C)','th.a1.lvT':'Temperature ϑ','th.a1.lvK':'Temperature T (Kelvin)','th.a1.lvV':'Particle motion',
+  'th.a1.hint':'Tip: slide the control all the way down – near 0 K (−273.15 °C) the particles would barely move. Up top: 300 °C = 573.15 K – the particles zoom.',
+  'th.a1.vLow':'very slow','th.a1.vMid':'normal','th.a1.vHigh':'very fast','th.a1.vFast':'zooming!',
+  'th.g2.title':'📏 Thermal Expansion',
+  'th.g2.t':'Why do materials expand?',
+  'th.g2.d':'When a solid gets warmer, its particles vibrate more violently and need more space. So the material gets longer and taller – it expands. When it cools, it contracts. That is why bridges have expansion joints, rails have gaps, and overhead lines have slack: so nothing deforms or breaks.',
+  'th.g2.ex':'Example: a 2 m aluminium bar (α = 23 × 10⁻⁶ 1/K) warmed by 80 K → Δl = 2 · 23×10⁻⁶ · 80 = 3.68 mm.',
+  'th.a2.title':'Thermal Expansion – Simulation',
+  'th.a2.p1':'Choose a material, set the initial length and temperature change – the metal bar glows and grows live (exaggerated so you can see the expansion).',
+  'th.a2.heat':'Heat source','th.a2.cap':'Grey bar = cold initial state · coloured bar = heated state (length exaggerated).',
+  'th.a2.mat':'Material','th.a2.l0':'Initial length l₀ (m)','th.a2.dT':'Temperature change ΔT (K)',
+  'th.a2.lvMat':'Material · α','th.a2.lvdl':'Length change Δl','th.a2.lvll':'New length l₀ + Δl',
+  'th.a2.hint':'Observe: glass expands the least, aluminium the most. Cold works in reverse – in winter rails and bridges shrink.',
+  'th.g3.title':'🔥 Specific Heat Capacity',
+  'th.g3.t':'How much heat does a material store?',
+  'th.g3.d':'Not every material heats up at the same rate: to warm 1 kg by 1 K, water needs 4180 J, iron only 450 J. This number is called the specific heat capacity c. That is why a metal pan gets hot in seconds on the stove, while a pot of water needs many minutes to boil – and that is why we use water as heating: it stores a lot of heat at a small temperature change.',
+  'th.g3.ex':'Example: warm 2 kg of water by 10 K → Q = 4180 · 2 · 10 = 83 600 J ≈ 83.6 kJ.',
+  'th.g3.thMat':'Material','th.g3.thC':'c (J/(kg·K))','th.g3.thQ':'Q for 1 kg · ΔT 10 K',
+  'th.c.wasser':'Water','th.c.eisen':'Iron','th.c.alu':'Aluminium','th.c.kupfer':'Copper','th.c.glas':'Glass',
+  'th.a3.title':'Heat Quantity Calculator',
+  'th.a3.p1':'Calculate live: how much heat Q do you need to warm a mass m by ΔT – and how long would a 2000 W stove have to heat for that?',
+  'th.a3.mat':'Material','th.a3.m':'Mass m (kg)','th.a3.dT':'Temperature change ΔT (K)',
+  'th.a3.lvQ':'Heat quantity Q','th.a3.lvTime':'Time with 2000 W',
+  'th.a3.hint':'Compare water and iron: same mass, same ΔT – the heat quantity differs by almost a factor of 10.',
+  'th.g4.title':'🧊 States of Matter & Heating Curve',
+  'th.g4.t':'Solid – liquid – gaseous',
+  'th.g4.d':'A substance can occur in three states of matter: solid, liquid and gaseous. When melting (solid → liquid) and boiling (liquid → gas) the temperature still stays constant – the supplied heat is used exactly to break the particle bonds. This energy is called latent heat of fusion or vaporisation. For ice it is quite small at 334 kJ/kg, but for water very large at 2260 kJ/kg – that is why water steams so long while boiling without getting hotter.',
+  'th.g4.ex':'Example: melt 1 kg of ice at 0 °C → 334 kJ. Turn the same amount of water at 100 °C into steam → 2260 kJ.',
+  'th.a4.title':'Heating Curve from Ice to Steam – Animation',
+  'th.a4.p1':'Slide the control and heat ice: from −20 °C via the melting plateau at 0 °C and boiling at 100 °C up to 120 °C steam. On the horizontal plateaus the temperature does not rise – the heat goes into the phase change.',
+  'th.a4.heatAxis':'supplied heat →','th.a4.ice':'Ice','th.a4.water':'Water','th.a4.steam':'Steam',
+  'th.a4.melt':'Melting at 0 °C','th.a4.boil':'Boiling at 100 °C',
+  'th.a4.cap':'Horizontal plateaus = phase changes: temperature stays constant even though heat is supplied.',
+  'th.a4.heat':'Heating: supplied heat','th.a4.lvT':'Temperature','th.a4.lvPhase':'State of matter','th.a4.lvQ':'Heat supplied',
+  'th.a4.hint':'Watch the plateaus: when melting and boiling the temperature stays constant – the heat does not "disappear", it only breaks the particle bonds.',
+  'th.a4.phaseIce':'Ice (solid)','th.a4.phaseMelt':'Melting (ice + water)','th.a4.phaseWater':'Water (liquid)','th.a4.phaseBoil':'Boiling (water + steam)','th.a4.phaseSteam':'Steam (gaseous)',
+  'th.qc.title':'✅ Quick Check Quiz',
+  'th.qc.lead':'8 short true/false questions about the basics. Answer, and the explanation appears immediately.',
+  'th.qc.reset':'↻ Reset quiz','th.qc.right':'✓ Correct!','th.qc.wrong':'✗ Wrong!','th.qc.score':'Result: {n} / 8 correct',
+  'th.qc.s1':'Temperature is a measure of how fast the particles of a substance move on average.',
+  'th.qc.s2':'The SI unit of temperature is degrees Celsius (°C).',
+  'th.qc.s3':'When melting, the temperature stays constant despite supplied heat.',
+  'th.qc.s4':'The formula Q = c · m · ΔT calculates the supplied heat quantity.',
+  'th.qc.s5':'Water has a smaller specific heat capacity than iron – it heats up faster.',
+  'th.qc.s6':'Thermal expansion: Δl = l₀ · α · ΔT. The larger the initial length l₀, the larger the expansion.',
+  'th.qc.s7':'0 K (absolute zero) corresponds to −273.15 °C.',
+  'th.qc.s8':'When mixing hot and cold water: the mixing temperature is always between the two initial temperatures.',
+  'th.qc.e1':'Correct: temperature measures the average kinetic energy of the particles.',
+  'th.qc.e2':'Wrong: the SI unit is kelvin (K). °C is common but not SI base.',
+  'th.qc.e3':'Correct: the heat goes into the phase change (breaking bonds), not into a temperature rise.',
+  'th.qc.e4':'Correct: c = specific heat capacity, m = mass, ΔT = temperature change.',
+  'th.qc.e5':'Wrong: water has c = 4180 J/(kg·K), iron only 450 – water needs much more heat.',
+  'th.qc.e6':'Correct: Δl is proportional to l₀ – a longer wire expands more.',
+  'th.qc.e7':'Correct: T [K] = ϑ [°C] + 273.15, so 0 K = −273.15 °C.',
+  'th.qc.e8':'Correct: the mixing temperature is a mean value – it cannot lie outside the range.',
+  'th.sp.h2':'./thermodynamics --games',
+  'th.sp.lead':'Two mini-games to play along: rescue the experiment from chaos and match quantities, units and formulas correctly. Highscores are stored locally.',
+  'th.sp1.title':'🧪 Mixing Temperature Rescue (Lab Accident)',
+  'th.sp1.lead':'A lab student mixed hot and cold water the wrong way. Calculate the mixing temperature and click the correct answer – then you see the result directly in the diagram.',
+  'th.sp1.hot':'Hot','th.sp1.cold':'Cold','th.sp1.result':'Mixture',
+  'th.sp1.cap':'Click the correct mixing temperature – the result appears directly in the diagram.',
+  'th.sp1.new':'🎲 New Problem','th.sp1.score':'Points:','th.sp1.high':'Best:',
+  'th.sp1.q':'Mix {mh} kg of water at {h} °C with {mc} kg of water at {c} °C. How warm does the mixture get? (°C)',
+  'th.sp1.ok':'✓ Correct! The mixing temperature is {t} °C.','th.sp1.no':'✗ That is not right. Try again!',
+  'th.sp2.title':'🃏 Units Match (Quantities & Formulas)',
+  'th.sp2.lead':'Match each quantity to its unit symbol, each unit to its formula symbol and each formula to its concept. Click two cards in a row – on a match they disappear.',
+  'th.sp2.new':'🎲 New Game','th.sp2.score':'Points:','th.sp2.high':'Best:',
+  'th.sp2.win':'🎉 All pairs found!','th.sp2.done':'✅ All pairs found!','th.sp2.left':'{n} pairs left',
+  'th.mem.pair':'Pair {n} / {m} found','th.mem.win':'🎉 You won! All {m} pairs found.','th.mem.left':'{n} pairs left',
+  'th.tr.h2':'./thermodynamics --trainer',
+  'th.tr.lead':'Five adaptive levels from basic concept to everyday word problem. Each task has three hint levels and a cheat sheet. The teacher mode generates a printable worksheet with solution sheet.',
+  'th.tr.check':'✓ Check','th.tr.skip':'↷ Next','th.tr.hint1':'💡 Hint 1','th.tr.hint2':'💡 Hint 2','th.tr.hint3':'💡 Hint 3',
+  'th.tr.cheat':'📋 Cheat Sheet (Formulas & Units)',
+  'th.tr.fbOk':'✓ Correct! Keep it up.','th.tr.fbNo':'✗ Wrong. The correct solution is below.','th.tr.ans':'Solution:',
+  'th.tr.meta':'Level {l} · Task {n}','th.tr.done':'🎉 Done! All tasks of this level solved.',
+  'th.tr.streakUp':'⬆ Level up!','th.tr.streakDown':'⬇ Level down – keep practising!',
+  'th.tr.adaptiveOn':'Auto mode: level adapts (5x correct ↑ · 3x wrong ↓)','th.tr.adaptiveOff':'Manual mode: level {l}',
+  'th.tr.auto':'Auto','th.tr.autoSub':'adaptive','th.tr.resetq':'Really delete all progress?',
+  'th.tr.lvl1':'Level 1 · Concepts & Units','th.tr.lvl2':'Level 2 · Q = c·m·ΔT','th.tr.lvl3':'Level 3 · Thermal Expansion',
+  'th.tr.lvl4':'Level 4 · States of Matter','th.tr.lvl5':'Level 5 · Everyday Problems',
+  'th.tr.h1':'Strategy: read the task carefully and note all given values with units.',
+  'th.tr.h2':'Calculation: think about which formula fits (e.g. Q = c·m·ΔT or Δl = l₀·α·ΔT), and substitute the values.',
+  'th.tr.h3':'Check: does the result make sense in order of magnitude? Common errors: decimal point misplaced, unit forgotten, °C not converted to K.',
+  'th.tr.q1a':'How many kelvin is 25 °C?','th.tr.q1b':'How many °C is 310 K?','th.tr.q1c':'How many joules is 2.5 kJ?',
+  'th.tr.q1d':'How many kJ is 5000 J?',
+  'th.tr.q2a':'2 kg of water are warmed by 15 K (c = 4180 J/(kg·K)). How much heat is needed (kJ)?',
+  'th.tr.q2b':'An iron block (c = 450 J/(kg·K), m = 1.5 kg) absorbs 20.25 kJ. By how many kelvin does the temperature rise?',
+  'th.tr.q2c':'How much heat (kJ) does 0.5 kg of aluminium (c = 900 J/(kg·K)) need to rise by 40 K?',
+  'th.tr.q3a':'A 3 m steel bar (α = 12×10⁻⁶ 1/K) is warmed by 60 K. What is the length change Δl (mm)?',
+  'th.tr.q3b':'A glass plate (α = 9×10⁻⁶ 1/K) expands by 0.27 mm when warmed by 30 K. How long is it (m)?',
+  'th.tr.q3c':'A copper rail (α = 17×10⁻⁶ 1/K, l₀ = 20 m) gets 40 K colder in winter. How much does it shrink (mm)?',
+  'th.tr.q4a':'How much heat (kJ) does 1 kg of ice (q_s = 334 kJ/kg) need to melt at 0 °C?',
+  'th.tr.q4b':'How much heat (kJ) does 2 kg of water (q_v = 2260 kJ/kg) need to become fully steam at 100 °C?',
+  'th.tr.q4c':'1 kg of ice at −10 °C should become steam at 100 °C. c(ice) = 2100 J/(kg·K), q_s = 334 kJ/kg, c(water) = 4180 J/(kg·K), q_v = 2260 kJ/kg. How much total heat in kJ? (Tip: 4 parts – warm ice, melt, warm water + vaporise)',
+  'th.tr.q5a':'A kettle (2000 W) should heat 1.5 kg of water from 20 °C to 100 °C (c = 4180 J/(kg·K)). How many seconds does it need at least?',
+  'th.tr.q5b':'You mix 3 kg of water at 80 °C with 2 kg at 20 °C. How warm does the mixture get? (°C, no phase change)',
+  'th.tr.q5c':'A bridge is 500 m long (steel, α = 12×10⁻⁶ 1/K). It gets 35 K warmer in summer. How many mm of expansion joint does it need at least?',
+  'th.lm.title':'🧑‍🏫 Teacher Mode: Worksheet',
+  'th.lm.lead':'Generates a printable black-and-white worksheet: tasks on page 1, solution sheet on page 2.',
+  'th.lm.levels':'Levels:','th.lm.count':'Number of tasks:','th.lm.make':'🖨 Create & print sheet',
+  'th.lm.nameph':'Name / Class / Date',
+  'th.lm.page1':'Tasks – page 1','th.lm.page2':'Solutions – page 2',
+  'th.lm.ok':'✓ Sheet created – now print!','th.lm.err':'✗ Please select levels first.',
+  'th.in.h2':'./thermodynamics --info',
+  'th.in.lead':'Everything important about the Thermo Trainer: structure, operation, data & license.',
+  'th.in.modules':'📚 Modules','th.in.howTitle':'🕹 Operation',
+  'th.in.how.1':'Choose a level on the start page (or "Auto" for adaptive) and start.',
+  'th.in.how.2':'Hints show the strategy first, then the solution path.',
+  'th.in.how.3':'Cheat sheet and teacher mode are on the trainer page.',
+  'th.in.how.4':'Language and sound are switched in the menu – even offline.',
+  'th.in.privTitle':'🔒 Privacy & Offline',
+  'th.in.privD':'This module works completely offline: it loads no external resources and transmits no data. Progress, highscores and settings are stored exclusively locally in your browser (localStorage). Export them as a file via the start page; "Reset" deletes them again.',
+  'th.in.credTitle':'📚 Sources & License',
+  'th.in.credD':'The content is based on secondary-level physics curricula (DMK/DPK). Formulas and units follow international conventions (SI). This module is part of the Physics-Lab-Set and may be freely used for teaching.',
+  'th.mod.th':'Thermodynamics – this module','th.mod.si':'SI Units','th.mod.kin':'Kinematics','th.mod.dyn':'Dynamics & Forces','th.mod.el':'Electricity','th.mod.en':'Energy & Power – work in progress',
+  'th.b1.n':'First Steps','th.b1.d':'Solve the first task',
+  'th.b2.n':'Streak','th.b2.d':'5 correct in a row',
+  'th.b3.n':'Diligent','th.b3.d':'50 tasks solved',
+  'th.b4.n':'Advanced','th.b4.d':'5 tasks at level 3+',
+  'th.b5.n':'Thermo Champion','th.b5.d':'Level 5 reached',
+  'th.b6.n':'Quick Check','th.b6.d':'Quick check passed (≥6/8)',
+  'th.b7.n':'Multilingual','th.b7.d':'Trained in 2+ languages'
+ }
+};
+/* ---------- Externe Sprachpakete ---------- */
+const EXTERNAL_LANGS=JSON.parse(localStorage.getItem('physicsLabExternalLangs')||'{}');
+const LANG_PREFIX='physlab';
+const PRESET_LANGS=LANGS.map(l=>({code:l.code,name:l.name,flag:l.flag,builtin:(l.code==='de'||l.code==='en'),file:(l.code==='de'||l.code==='en')?null:('./lang/'+LANG_PREFIX+'-'+l.code+'.json')}));
+const LBL={uk:'УКР',pt:'PT',ja:'日本語'};
+function renderLangButtons(){const box=$('langToggle');if(!box)return;box.innerHTML='';const extra=Object.keys(EXTERNAL_LANGS).filter(c=>!PRESET_LANGS.some(p=>p.code===c)).map(c=>({code:c,name:(EXTERNAL_LANGS[c]&&(EXTERNAL_LANGS[c].name||EXTERNAL_LANGS[c]._name))||c.toUpperCase()}));PRESET_LANGS.concat(extra).forEach(p=>{const b=document.createElement('button');b.type='button';b.dataset.lang=p.code;const txt=p.label||LBL[p.code]||p.code.toUpperCase();b.innerHTML=(p.flag?'<span class="lflag" aria-hidden="true">'+p.flag+'</span>':'')+'<span>'+txt+'</span>';b.title=p.name;if(p.code===LANG)b.classList.add('active');b.addEventListener('click',()=>pickLang(p.code));box.appendChild(b)})}
+async function pickLang(code){if(code==='de'||code==='en'||EXTERNAL_LANGS[code]){applyLang(code);return}const p=PRESET_LANGS.find(x=>x.code===code);if(!p||!p.file)return;try{const res=await fetch(p.file);if(!res.ok)throw 0;const pack=await res.json();if(!pack.code||!pack.name||typeof pack.messages!=='object')throw 0;EXTERNAL_LANGS[pack.code]=pack;try{localStorage.setItem('physicsLabExternalLangs',JSON.stringify(EXTERNAL_LANGS))}catch(e){}refreshLangOptions();applyLang(pack.code);langStatus(t('lang.installed'),'ok')}catch(e){langStatus(t('lang.invalid'),'err')}}
+const URL_LANG=new URLSearchParams(location.search).get('lang');
+let LANG=URL_LANG||localStorage.getItem('physicsLabLang');
+if(LANG!=='de'&&LANG!=='en'&&!EXTERNAL_LANGS[LANG])LANG='de';
+function t(key){return (I18N[LANG]&&I18N[LANG][key])||(EXTERNAL_LANGS[LANG]&&EXTERNAL_LANGS[LANG].messages&&EXTERNAL_LANGS[LANG].messages[key])||I18N.de[key]||key}
+function syncNavLinks(){document.querySelectorAll('a[href$=".html"], a[href*=".html?"]').forEach(a=>{const raw=a.getAttribute('href');if(!raw||/^(https?:|mailto:|#)/i.test(raw))return;const url=new URL(raw,location.href);url.searchParams.set('lang',LANG);a.setAttribute('href',url.pathname.split('/').pop()+url.search+url.hash)})}
+function applyLang(l){
+  LANG=(l==='de'||l==='en'||EXTERNAL_LANGS[l])?l:'de';
+  try{localStorage.setItem('physicsLabLang',LANG)}catch(e){}
+  usedLangsAdd(LANG);
+  document.documentElement.lang=LANG;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.dataset.i18n;const s=(I18N[LANG]&&I18N[LANG][k])||(EXTERNAL_LANGS[LANG]&&EXTERNAL_LANGS[LANG].messages&&EXTERNAL_LANGS[LANG].messages[k]);if(s)el.innerHTML=s});
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>{const k=el.dataset.i18nPh;const s=(I18N[LANG]&&I18N[LANG][k])||(EXTERNAL_LANGS[LANG]&&EXTERNAL_LANGS[LANG].messages&&EXTERNAL_LANGS[LANG].messages[k]);if(s)el.placeholder=s});
+  renderAll();
+  renderLangButtons();
+  renderStart();
+  syncNavLinks();
+}
+function refreshLangOptions(){const sel=$('langSelect');if(!sel)return;sel.innerHTML='';const mk=(code,label)=>{const o=document.createElement('option');o.value=code;o.textContent=label;sel.appendChild(o)};LANGS.forEach(l=>mk(l.code,l.name));Object.keys(EXTERNAL_LANGS).forEach(c=>{if(!LANGS.some(l=>l.code===c))mk(c,EXTERNAL_LANGS[c].name||c)});sel.value=LANG}
+function downloadJSON(obj,name){const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},100)}
+function langStatus(msg,kind){let p=$('langStatus');if(!p){p=document.createElement('p');p.id='langStatus';p.style.marginTop='8px';p.style.fontSize='12px';const panel=document.querySelector('.lang-panel');if(panel)panel.appendChild(p)}p.textContent=msg;p.style.color=kind==='err'?'var(--red)':'var(--green2)';setTimeout(()=>{if(p.textContent===msg)p.textContent=''},5000)}
+const USED_LANGS_KEY='physicsLabUsedLangs';
+function usedLangsGet(){let a=null;try{a=JSON.parse(localStorage.getItem(USED_LANGS_KEY)||'null')}catch(e){}return Array.isArray(a)?a.filter(x=>typeof x==='string'&&x):[]}
+function usedLangsAdd(code){if(!code)return;const a=usedLangsGet();if(a.indexOf(code)<0){a.push(code);try{localStorage.setItem(USED_LANGS_KEY,JSON.stringify(a))}catch(e){}}}
+/* ---------- Sound ---------- */
+let SOUND_ON=localStorage.getItem('physicsLabSound')!=='off';
+let audioCtx=null;
+function playSound(ok){
+  if(!SOUND_ON)return;
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    const t0=audioCtx.currentTime;
+    const notes=ok?[523.25,659.25,783.99]:[392,311.13];
+    notes.forEach((f,i)=>{
+      const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+      o.type=ok?'sine':'triangle';o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,t0+i*0.09);
+      g.gain.exponentialRampToValueAtTime(0.18,t0+i*0.09+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,t0+i*0.09+0.16);
+      o.connect(g);g.connect(audioCtx.destination);
+      o.start(t0+i*0.09);o.stop(t0+i*0.09+0.18);
+    });
+  }catch(e){}
+}
+function renderSoundBtns(){const on=$('btnSndOn'),off=$('btnSndOff');if(!on||!off)return;on.classList.toggle('on',SOUND_ON);off.classList.toggle('on',!SOUND_ON)}
+$('btnSndOn').addEventListener('click',()=>{SOUND_ON=true;localStorage.setItem('physicsLabSound','on');renderSoundBtns();playSound(true)});
+$('btnSndOff').addEventListener('click',()=>{SOUND_ON=false;localStorage.setItem('physicsLabSound','off');renderSoundBtns()});
+/* ---------- Seiten-Navigation ---------- */
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const sec=$('page-'+name);if(sec)sec.classList.add('active');
+  document.querySelectorAll('#sidebar .nav-link[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
+  document.querySelectorAll('#quicknav button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
+  if(window.innerWidth<=820)$('sidebar').classList.add('hidden');
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+$('hamburger').addEventListener('click',()=>$('sidebar').classList.toggle('hidden'));
+/* ---------- Trainer-Store (thermoTrainerV1) ---------- */
+const DEF_TR={total:0,ok:0,best:0,streak:0,miss:0,level:1,hi3:0,hint3:0,qcPass:false,mixHigh:0,memHigh:0};
+function loadTrainer(){let s=null;try{s=JSON.parse(localStorage.getItem(STORE_KEY)||'null')}catch(e){}const o=Object.assign({},DEF_TR);if(s&&typeof s==='object')for(const k in DEF_TR)if(typeof s[k]==='number')o[k]=s[k];o.qcPass=!!(s&&s.qcPass);return o}
+function saveTrainer(){try{localStorage.setItem(STORE_KEY,JSON.stringify(TR))}catch(e){}}
+let TR=loadTrainer();
+let SEL_LEVEL=parseInt(localStorage.getItem('thermoTrainerLevel')||'0',10);if(!(SEL_LEVEL>=1&&SEL_LEVEL<=5))SEL_LEVEL=0;
+function effLevel(){return SEL_LEVEL||TR.level}
+function fmtNum(x,d){d=(d===undefined)?2:d;const n=Number(x);if(!isFinite(n))return '–';return n.toLocaleString(LANG==='de'?'de-DE':LANG,{maximumFractionDigits:d,minimumFractionDigits:0})}
+/* ---------- Start-Dashboard ---------- */
+const BADGES=[
+  {id:'b1',icon:'🌡️',n:'th.b1.n',d:'th.b1.d',on:s=>s.total>=1},
+  {id:'b2',icon:'🔥',n:'th.b2.n',d:'th.b2.d',on:s=>s.streak>=5||s.best>=5},
+  {id:'b3',icon:'⚡',n:'th.b3.n',d:'th.b3.d',on:s=>s.total>=50},
+  {id:'b4',icon:'🧠',n:'th.b4.n',d:'th.b4.d',on:s=>s.hi3>=5},
+  {id:'b5',icon:'🏆',n:'th.b5.n',d:'th.b5.d',on:s=>s.level>=5},
+  {id:'b6',icon:'✅',n:'th.b6.n',d:'th.b6.d',on:s=>s.qcPass},
+  {id:'b7',icon:'🌍',n:'th.b7.n',d:'th.b7.d',on:()=>usedLangsGet().length>=2}
+];
+function renderStart(){
+  const acc=TR.total?Math.round(100*TR.ok/TR.total):0;
+  $('stSolved').textContent=TR.total;
+  $('stAcc').textContent=acc+'%';
+  $('stStreak').textContent=TR.streak;
+  $('stBest').textContent=TR.best;
+  $('stLevel').textContent=TR.level;
+  $('stHints').textContent=TR.hint3||0;
+  $('stLevelBar').style.width=Math.min(100,TR.level*20)+'%';
+  const grid=$('badgeGrid');if(grid){grid.innerHTML='';BADGES.forEach(b=>{const d=document.createElement('div');d.className='badge'+(b.on(TR)?' on':'');d.innerHTML='<div class="bi">'+b.icon+'</div><div class="bn">'+t(b.n)+'</div><div class="bd">'+t(b.d)+'</div>';grid.appendChild(d)})}
+  renderLevelChips();
+}
+function renderLevelChips(){
+  const box=$('levelChips');if(!box)return;box.innerHTML='';
+  const mk=(val,label,sub)=>{const c=document.createElement('button');c.type='button';c.className='chip'+(SEL_LEVEL===val?' on':'');c.innerHTML='<span>'+label+'</span><span class="cl">'+sub+'</span>';c.addEventListener('click',()=>{SEL_LEVEL=val;localStorage.setItem('thermoTrainerLevel',String(val));renderLevelChips();renderTrChips();if(CUR)newTask();});box.appendChild(c)};
+  mk(0,t('th.tr.auto'),t('th.tr.autoSub'));
+  for(let i=1;i<=5;i++)mk(i,t('th.tr.lvl'+i),'');
+}
+function renderTrChips(){
+  const box=$('trLevelChips');if(!box)return;box.innerHTML='';
+  const mk=(val,label)=>{const c=document.createElement('button');c.type='button';c.className='chip'+(SEL_LEVEL===val?' on':'');c.textContent=label;c.addEventListener('click',()=>{SEL_LEVEL=val;localStorage.setItem('thermoTrainerLevel',String(val));renderLevelChips();renderTrChips();newTask();});box.appendChild(c)};
+  mk(0,t('th.tr.auto'));
+  for(let i=1;i<=5;i++)mk(i,t('th.tr.lvl'+i));
+  const cl=$('trCurLevel');if(cl)cl.textContent=t('th.tr.lvl'+effLevel());
+}
+$('btnStart').addEventListener('click',()=>{showPage('trainer');newTask()});
+$('btnExportProg').addEventListener('click',()=>downloadJSON({module:'thermo',version:1,lang:LANG,stats:TR,date:new Date().toISOString()},'physik-fortschritt-thermo.json'));
+$('btnResetProg').addEventListener('click',()=>{if(!confirm(t('th.tr.resetq')))return;TR=Object.assign({},DEF_TR);saveTrainer();renderStart();renderQC();});
+function syncAdaptive(){const a=!!($('ckAdaptive')&&$('ckAdaptive').checked);if($('ckAdaptiveTr'))$('ckAdaptiveTr').checked=a;if($('ckAdaptive'))$('ckAdaptive').checked=a;}
+$('ckAdaptive').addEventListener('change',syncAdaptive);
+$('ckAdaptiveTr').addEventListener('change',syncAdaptive);
+/* ---------- Stoffdaten ---------- */
+const MATS={
+  wasser:{c:4180,alpha:0,name:'th.c.wasser'},
+  eisen:{c:450,alpha:12e-6,name:'th.c.eisen'},
+  stahl:{c:450,alpha:12e-6,name:'th.c.eisen'},
+  alu:{c:900,alpha:23e-6,name:'th.c.alu'},
+  kupfer:{c:385,alpha:17e-6,name:'th.c.kupfer'},
+  glas:{c:840,alpha:9e-6,name:'th.c.glas'}
+};
+/* ---------- Teilchenmodell-Animation ---------- */
+const PART_N=22,PART_COLS=['var(--cyan)','var(--amber)','var(--pink)','var(--teal)','var(--purple)'];
+let PARTS=[];
+function partInit(){
+  const g=$('partG');if(!g)return;
+  PARTS=[];
+  for(let i=0;i<PART_N;i++){
+    const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('r',5);c.setAttribute('fill',PART_COLS[i%PART_COLS.length]);
+    g.appendChild(c);
+    PARTS.push({el:c,x:rnd(52,458),y:rnd(42,218),vx:rnd(-1,1)||0.5,vy:rnd(-1,1)||0.5});
+  }
+}
+function partTemp(){return parseFloat($('slTemp').value)}
+function partUpdate(dt){
+  const cT=partTemp(),T=Math.max(20,cT+273.15);
+  const sp=140*Math.sqrt(T/293.15);
+  PARTS.forEach(p=>{
+    const m=Math.hypot(p.vx,p.vy)||1;p.vx/=m;p.vy/=m;
+    p.x+=p.vx*sp*dt;p.y+=p.vy*sp*dt;
+    if(p.x<48){p.x=48;p.vx=Math.abs(p.vx)}if(p.x>458){p.x=458;p.vx=-Math.abs(p.vx)}
+    if(p.y<42){p.y=42;p.vy=Math.abs(p.vy)}if(p.y>218){p.y=218;p.vy=-Math.abs(p.vy)}
+    p.el.setAttribute('cx',p.x.toFixed(1));p.el.setAttribute('cy',p.y.toFixed(1));
+  });
+  const h=8+156*Math.min(1,Math.max(0,(cT+50)/350));
+  const f=$('thermoFill');f.setAttribute('y',(206-h).toFixed(1));f.setAttribute('height',h.toFixed(1));
+  const cStr=(cT<0?'−':'')+Math.abs(cT);
+  $('thermoLbl').textContent=cStr+' °C';
+  $('partT').textContent='ϑ = '+cStr+' °C · T = '+fmtNum(T,2)+' K';
+  $('lvT').textContent=cStr+' °C';
+  $('lvK').textContent=fmtNum(T,2)+' K';
+  $('lvV').textContent='×'+fmtNum(Math.sqrt(T/293.15),2);
+}
+$('slTemp').addEventListener('input',()=>partUpdate(0));
+/* ---------- Längenausdehnung ---------- */
+function expUpdate(){
+  const mat=MATS[$('selMat').value]||MATS.alu;
+  const l0=Math.min(5,Math.max(0.5,parseFloat($('inL0').value)||2));
+  const dT=Math.min(200,Math.max(0,parseFloat($('inDT').value)||0));
+  const dl=l0*mat.alpha*dT;
+  const px=Math.min(170,dl*1000*5);
+  const w=360+px;
+  const bar=$('expBar');bar.setAttribute('width',w.toFixed(1));
+  const heat=Math.min(1,dT/200);
+  const r=Math.round(154+101*heat),g=Math.round(167-47*heat),b=Math.round(177-117*heat);
+  bar.setAttribute('fill','rgb('+r+','+g+','+b+')');
+  $('expL1').setAttribute('x1',(54+w).toFixed(1));$('expL1').setAttribute('x2',(54+w).toFixed(1));
+  $('expLbl1').setAttribute('x',(66+w).toFixed(1));
+  $('expLbl1').textContent='Δl = '+fmtNum(dl*1000,2)+' mm';
+  $('expMatLbl').textContent=t(mat.name)+' · α = '+fmtNum(mat.alpha*1e6,0)+'×10⁻⁶ 1/K';
+  $('lvMat').textContent=t(mat.name)+' · '+fmtNum(mat.alpha*1e6,0)+'×10⁻⁶ 1/K';
+  $('lvdl').textContent=fmtNum(dl*1000,2)+' mm';
+  $('lvll').textContent=fmtNum(l0+dl,3)+' m';
+}
+['selMat','inL0','inDT'].forEach(id=>$(id).addEventListener('input',expUpdate));
+function expTicks(){
+  const g=$('expTicks');if(!g)return;g.innerHTML='';
+  for(let x=54;x<=594;x+=54){
+    const l=document.createElementNS('http://www.w3.org/2000/svg','line');
+    l.setAttribute('x1',x);l.setAttribute('y1',146);l.setAttribute('x2',x);l.setAttribute('y2',154);
+    l.setAttribute('stroke','var(--dim)');l.setAttribute('stroke-width',1.5);
+    g.appendChild(l);
+  }
+}
+/* ---------- Wärmemengen-Rechner ---------- */
+function qUpdate(){
+  const mat=MATS[$('selMat2').value]||MATS.wasser;
+  const m=Math.min(5,Math.max(0.1,parseFloat($('inM').value)||1));
+  const dT=Math.min(100,Math.max(1,parseFloat($('inDT2').value)||10));
+  const Q=mat.c*m*dT;
+  const sec=Q/2000;
+  $('lvQ').textContent=fmtNum(Q,0)+' J · '+fmtNum(Q/1000,2)+' kJ';
+  $('lvTime').textContent=sec>=120?fmtNum(sec/60,1)+' min':fmtNum(sec,0)+' s';
+}
+['selMat2','inM','inDT2'].forEach(id=>$(id).addEventListener('input',qUpdate));
+/* ---------- Heizkurve ---------- */
+const HEAT_PTS=[[60,240],[170,211.4],[255,211.4],[415,68.6],[535,68.6],[600,40]];
+const HEAT_SEG=[
+  {T0:-20,T1:0,ph:'th.a4.phaseIce'},
+  {T0:0,T1:0,ph:'th.a4.phaseMelt'},
+  {T0:0,T1:100,ph:'th.a4.phaseWater'},
+  {T0:100,T1:100,ph:'th.a4.phaseBoil'},
+  {T0:100,T1:120,ph:'th.a4.phaseSteam'}
+];
+function heatPos(f){
+  const segs=[];let tot=0;
+  for(let i=0;i<HEAT_PTS.length-1;i++){
+    const dx=HEAT_PTS[i+1][0]-HEAT_PTS[i][0],dy=HEAT_PTS[i+1][1]-HEAT_PTS[i][1];
+    const L=Math.hypot(dx,dy);segs.push(L);tot+=L;
+  }
+  let d=Math.min(1,Math.max(0,f))*tot;
+  for(let i=0;i<segs.length;i++){
+    if(d<=segs[i]||i===segs.length-1){
+      const u=segs[i]?Math.min(1,d/segs[i]):0;
+      const a=HEAT_PTS[i],b=HEAT_PTS[i+1],s=HEAT_SEG[i];
+      return{x:a[0]+(b[0]-a[0])*u,y:a[1]+(b[1]-a[1])*u,T:s.T0+(s.T1-s.T0)*u,ph:s.ph,upto:i,u:u};
+    }
+    d-=segs[i];
+  }
+  return null;
+}
+function heatUpdate(){
+  const f=parseFloat($('slHeat').value)/100;
+  const p=heatPos(f);if(!p)return;
+  const pts=HEAT_PTS.slice(0,1);
+  for(let i=0;i<p.upto;i++)pts.push(HEAT_PTS[i+1]);
+  pts.push([p.x.toFixed(1),p.y.toFixed(1)]);
+  $('heatDone').setAttribute('points',pts.map(q=>q.join(',')).join(' '));
+  $('heatMark').setAttribute('cx',p.x.toFixed(1));$('heatMark').setAttribute('cy',p.y.toFixed(1));
+  $('heatDrop').setAttribute('x1',p.x.toFixed(1));$('heatDrop').setAttribute('x2',p.x.toFixed(1));
+  $('heatDrop').setAttribute('y1',p.y.toFixed(1));
+  const ts=(p.T<0?'−':'')+fmtNum(Math.abs(p.T),0);
+  $('heatT').textContent='ϑ = '+ts+' °C';
+  $('lvHT').textContent=ts+' °C';
+  $('lvPhase').textContent=t(p.ph);
+  $('lvHQ').textContent=fmtNum(f*100,1)+' %';
+}
+$('slHeat').addEventListener('input',heatUpdate);
+/* ---------- Schnellcheck ---------- */
+const QC_ANS=[true,false,true,true,false,true,true,true];
+const QC_STATE=new Array(8).fill(null);
+function renderQC(){
+  const list=$('qcList');if(!list)return;list.innerHTML='';
+  QC_ANS.forEach((ans,i)=>{
+    const item=document.createElement('div');
+    item.className='qc-item'+(QC_STATE[i]!==null?' done':'')+(QC_STATE[i]===null?'':(QC_STATE[i]===ans?' right':' wrong'));
+    const q=document.createElement('div');q.className='q';q.innerHTML='<b>'+(i+1)+'.</b> '+t('th.qc.s'+(i+1));
+    const row=document.createElement('div');row.className='row';
+    [true,false].forEach(v=>{
+      const b=document.createElement('button');b.type='button';b.className='btn small';
+      b.textContent=v?t('qc.true'):t('qc.false');
+      if(QC_STATE[i]!==null)b.disabled=true;
+      b.addEventListener('click',()=>{if(QC_STATE[i]!==null)return;QC_STATE[i]=v;playSound(v===ans);renderQC();updateQcScore()});
+      row.appendChild(b);
+    });
+    const fb=document.createElement('div');fb.className='fb';fb.textContent=t('th.qc.e'+(i+1));
+    item.appendChild(q);item.appendChild(row);item.appendChild(fb);list.appendChild(item);
+  });
+  updateQcScore();
+}
+function qcDone(){return QC_STATE.filter(x=>x!==null).length}
+function qcRight(){let n=0;QC_ANS.forEach((a,i)=>{if(QC_STATE[i]===a)n++});return n}
+function updateQcScore(){
+  const el=$('qcScore');if(!el)return;
+  const n=qcRight(),d=qcDone();
+  el.textContent=d?t('th.qc.score').replace('{n}',n):'';
+  if(d===8){
+    const pass=n>=6;
+    el.innerHTML+='<br>'+(pass?t('qc.pass'):t('qc.fail'));
+    if(pass&&!TR.qcPass){TR.qcPass=true;saveTrainer();renderStart()}
+  }
+}
+$('btnQcReset').addEventListener('click',()=>{for(let i=0;i<8;i++)QC_STATE[i]=null;renderQC()});
+/* ---------- Spiel 1: Mischtemperatur-Retter ---------- */
+let MIX={ans:0,score:0,solved:false};
+function mixNew(){
+  const mh=ri(1,4),mc=ri(1,4),h=ri(60,90),c=ri(5,25);
+  const ans=Math.round((mh*h+mc*c)/(mh+mc)*10)/10;
+  MIX={ans,score:MIX.score,solved:false,mh,mc,h,c};
+  $('mixHotT').textContent=h+' °C';
+  $('mixColdT').textContent=c+' °C';
+  $('mixResultT').textContent='? °C';
+  $('mixState').textContent='';
+  $('mixFb').textContent='';$('mixFb').className='feedback';
+  $('mixScore').textContent=String(MIX.score);
+  $('mixHigh').textContent=String(TR.mixHigh||0);
+  const box=$('mixOpts');box.innerHTML='';
+  const opts=[ans];
+  const wrongs=[
+    Math.round((h+c)/2*10)/10,
+    Math.round((ans+ri(3,9))*10)/10,
+    Math.max(1,Math.round((ans-ri(3,9))*10)/10)
+  ];
+  wrongs.forEach(w=>{if(opts.indexOf(w)<0&&opts.length<4)opts.push(w)});
+  while(opts.length<4)opts.push(Math.round(rnd(5,95)*10)/10);
+  opts.sort(()=>Math.random()-0.5);
+  opts.forEach(v=>{
+    const b=document.createElement('button');b.type='button';b.className='btn small';
+    b.textContent=fmtNum(v,1)+' °C';
+    b.addEventListener('click',()=>mixAnswer(v,b));
+    box.appendChild(b);
+  });
+  $('mixResult').setAttribute('stroke','var(--amber)');
+}
+function mixAnswer(v,btn){
+  if(MIX.solved)return;
+  const fb=$('mixFb');
+  if(Math.abs(v-MIX.ans)<=0.11){
+    MIX.solved=true;MIX.score++;
+    $('mixResultT').textContent=fmtNum(MIX.ans,1)+' °C';
+    const warm=MIX.ans>=50;
+    $('mixResult').setAttribute('fill',warm?'rgba(255,107,107,0.25)':'rgba(79,195,247,0.25)');
+    $('mixResult').setAttribute('stroke','var(--green2)');
+    $('mixState').textContent=t('th.sp1.result')+': '+fmtNum(MIX.ans,1)+' °C · '+MIX.mh+' kg + '+MIX.mc+' kg';
+    fb.textContent=t('th.sp1.ok').replace('{t}',fmtNum(MIX.ans,1));
+    fb.className='feedback ok';
+    playSound(true);
+    $('mixScore').textContent=String(MIX.score);
+    if(MIX.score>(TR.mixHigh||0)){TR.mixHigh=MIX.score;saveTrainer();$('mixHigh').textContent=String(TR.mixHigh)}
+    $$('#mixOpts button').forEach(b=>b.disabled=true);
+  }else{
+    fb.textContent=t('th.sp1.no');fb.className='feedback no';
+    playSound(false);
+    btn.disabled=true;
+  }
+}
+$('btnMixNew').addEventListener('click',mixNew);
+/* ---------- Spiel 2: Einheiten-Memory ---------- */
+const MEM_PAIRS=[['Q','J'],['c','J/(kg·K)'],['ΔT','K'],['T','K'],['ϑ','°C'],['α','1/K'],['m','kg'],['P','W']];
+let MEM={cards:[],sel:null,found:0,busy:false,miss:0};
+function memNew(){
+  const cards=[];
+  MEM_PAIRS.forEach((p,i)=>{cards.push({pid:i,txt:p[0]});cards.push({pid:i,txt:p[1]})});
+  for(let i=cards.length-1;i>0;i--){const j=ri(0,i);const tmp=cards[i];cards[i]=cards[j];cards[j]=tmp}
+  MEM={cards,sel:null,found:0,busy:false,miss:0};
+  const grid=$('memGrid');grid.innerHTML='';
+  cards.forEach((c,i)=>{
+    const d=document.createElement('div');d.className='mem-card';d.textContent=c.txt;d.dataset.i=i;
+    d.addEventListener('click',()=>memClick(i));
+    grid.appendChild(d);
+  });
+  $('memScore').textContent='0';
+  $('memHigh').textContent=String(TR.memHigh||0);
+  $('memFb').textContent='';$('memFb').className='feedback';
+  memInfo();
+}
+function memLeft(){return MEM_PAIRS.length-MEM.found}
+function memInfo(){
+  const l=memLeft();
+  $('memInfo').textContent=l>0?t('th.mem.left').replace('{n}',l):t('th.mem.win').replace('{m}',MEM_PAIRS.length);
+}
+function memClick(i){
+  if(MEM.busy)return;
+  const cardsEl=$$('#memGrid .mem-card');
+  const c=MEM.cards[i];
+  if(cardsEl[i].classList.contains('done'))return;
+  if(MEM.sel===null){MEM.sel=i;cardsEl[i].classList.add('sel');return}
+  if(MEM.sel===i){cardsEl[i].classList.remove('sel');MEM.sel=null;return}
+  const j=MEM.sel;MEM.sel=null;
+  const a=MEM.cards[j],b=c;
+  cardsEl[i].classList.add('sel');
+  if(a.pid===b.pid){
+    MEM.busy=true;
+    setTimeout(()=>{
+      cardsEl[j].classList.remove('sel');cardsEl[i].classList.remove('sel');
+      cardsEl[j].classList.add('done');cardsEl[i].classList.add('done');
+      MEM.found++;playSound(true);memInfo();
+      const sc=Math.max(0,MEM.found*10-MEM.miss*2);
+      $('memScore').textContent=String(sc);
+      if(MEM.found===MEM_PAIRS.length){
+        $('memFb').textContent=t('th.mem.win').replace('{m}',MEM_PAIRS.length);
+        $('memFb').className='feedback ok';
+        if(sc>(TR.memHigh||0)){TR.memHigh=sc;saveTrainer();$('memHigh').textContent=String(sc)}
+      }
+      MEM.busy=false;
+    },250);
+  }else{
+    MEM.busy=true;MEM.miss++;
+    cardsEl[j].classList.add('bad');cardsEl[i].classList.add('bad');
+    playSound(false);
+    setTimeout(()=>{
+      cardsEl[j].classList.remove('sel','bad');cardsEl[i].classList.remove('sel','bad');
+      MEM.busy=false;
+    },550);
+  }
+}
+$('btnMemNew').addEventListener('click',memNew);
+/* ---------- Trainer: Aufgaben ---------- */
+const TASKS={
+ 1:[{q:'th.tr.q1a',ans:298.15,tol:0.05,unit:'K'},
+    {q:'th.tr.q1b',ans:36.85,tol:0.05,unit:'°C'},
+    {q:'th.tr.q1c',ans:2500,tol:1,unit:'J'},
+    {q:'th.tr.q1d',ans:5,tol:0.01,unit:'kJ'}],
+ 2:[{q:'th.tr.q2a',ans:125.4,tol:0.5,unit:'kJ'},
+    {q:'th.tr.q2b',ans:30,tol:0.5,unit:'K'},
+    {q:'th.tr.q2c',ans:18,tol:0.1,unit:'kJ'}],
+ 3:[{q:'th.tr.q3a',ans:2.16,tol:0.05,unit:'mm'},
+    {q:'th.tr.q3b',ans:1,tol:0.01,unit:'m'},
+    {q:'th.tr.q3c',ans:13.6,tol:0.1,unit:'mm'}],
+ 4:[{q:'th.tr.q4a',ans:334,tol:1,unit:'kJ'},
+    {q:'th.tr.q4b',ans:4520,tol:5,unit:'kJ'},
+    {q:'th.tr.q4c',ans:3033,tol:5,unit:'kJ'}],
+ 5:[{q:'th.tr.q5a',ans:250.8,tol:2,unit:'s'},
+    {q:'th.tr.q5b',ans:56,tol:0.5,unit:'°C'},
+    {q:'th.tr.q5c',ans:210,tol:5,unit:'mm'}]
+};
+let CUR=null,TRPOS={};
+function newTask(){
+  const lv=effLevel();
+  const pool=TASKS[lv]||TASKS[1];
+  TRPOS[lv]=(TRPOS[lv]===undefined?0:TRPOS[lv]);
+  if(TRPOS[lv]>=pool.length){
+    $('taskFb').textContent=t('th.tr.done');$('taskFb').className='feedback ok';
+    $('taskQ').textContent='';$('taskIn').value='';$('taskIn').disabled=true;$('btnCheck').disabled=true;
+    CUR=null;renderTrStatus();return;
+  }
+  CUR=Object.assign({lv,idx:TRPOS[lv]},pool[TRPOS[lv]]);
+  TRPOS[lv]++;
+  $('taskMeta').textContent=t('th.tr.meta').replace('{l}',lv).replace('{n}',String(CUR.idx+1));
+  $('taskQ').textContent=t(CUR.q);
+  $('taskIn').value='';
+  $('taskFb').textContent='';$('taskFb').className='feedback';
+  const unitSel=$('taskUnit');
+  if(CUR.bool){unitSel.style.display='';unitSel.innerHTML='<option value="">…</option><option value="ja">ja</option><option value="nein">nein</option>'}
+  else{unitSel.style.display='none';unitSel.innerHTML=''}
+  ['hint1','hint2','hint3'].forEach(id=>{const h=$(id);h.classList.remove('show');h.textContent=''});
+  $('btnHint1').disabled=false;$('btnHint2').disabled=false;$('btnHint3').disabled=false;
+  $('taskIn').disabled=false;$('btnCheck').disabled=false;
+  $('taskIn').focus();
+  renderTrStatus();
+}
+function renderTrStatus(){
+  const el=$('trStatus');if(!el)return;
+  const adaptive=$('ckAdaptive')&&$('ckAdaptive').checked;
+  el.textContent=adaptive?t('th.tr.adaptiveOn'):t('th.tr.adaptiveOff').replace('{l}',effLevel());
+  const cl=$('trCurLevel');if(cl)cl.textContent=t('th.tr.lvl'+effLevel());
+}
+function checkAnswer(){
+  if(!CUR)return;
+  const raw=$('taskIn').value.trim();
+  if(!raw)return;
+  const fb=$('taskFb');
+  let ok=false;
+  if(CUR.bool){
+    const yes=['ja','yes','j','si','да','はい','是'];
+    ok=(yes.indexOf(raw.toLowerCase())>=0)===(CUR.ans==='ja');
+  }else{
+    const v=parseFloat(raw.replace(',','.').replace(/[^\d.\-]/g,''));
+    if(isFinite(v)){
+      ok=Math.abs(v-CUR.ans)<=(CUR.tol||0.01)*Math.max(1,Math.abs(CUR.ans)*0.02);
+    }
+  }
+  TR.total++;
+  if(ok){
+    TR.ok++;TR.streak++;TR.best=Math.max(TR.best,TR.streak);
+    if(CUR.lv>=3)TR.hi3=(TR.hi3||0)+1;
+    fb.textContent=t('th.tr.fbOk');fb.className='feedback ok';
+    playSound(true);
+    if($('ckAdaptive').checked){
+      TR.miss=0;
+      if(TR.streak>0&&TR.streak%5===0&&TR.level<5){TR.level++;fb.innerHTML+='<br>'+t('th.tr.streakUp')}
+    }
+  }else{
+    TR.streak=0;TR.miss++;
+    const sol=CUR.bool?CUR.ans:(fmtNum(CUR.ans,2)+(CUR.unit?' '+CUR.unit:''));
+    fb.innerHTML=t('th.tr.fbNo')+'<br>'+t('th.tr.ans')+' <b>'+sol+'</b>';
+    fb.className='feedback no';
+    playSound(false);
+    if($('ckAdaptive').checked){
+      if(TR.miss>=3&&TR.level>1){TR.level--;TR.miss=0;fb.innerHTML+='<br>'+t('th.tr.streakDown')}
+    }
+  }
+  saveTrainer();
+  $('taskIn').disabled=true;$('btnCheck').disabled=true;
+  renderStart();
+  setTimeout(()=>{if(CUR)newTask()},1600);
+}
+$('btnCheck').addEventListener('click',checkAnswer);
+$('taskIn').addEventListener('keydown',e=>{if(e.key==='Enter')checkAnswer()});
+$('taskUnit').addEventListener('change',()=>{if(CUR&&CUR.bool)$('taskIn').value=$('taskUnit').value});
+$('btnSkip').addEventListener('click',()=>{if(CUR){TR.streak=0;TR.miss++;saveTrainer()}newTask()});
+function useHint(n){
+  const h=$('hint'+n);
+  if(h.classList.contains('show'))return;
+  h.textContent=t('th.tr.h'+n);
+  h.classList.add('show');
+  $('btnHint'+n).disabled=true;
+  if(n===3){TR.hint3=(TR.hint3||0)+1;saveTrainer();renderStart()}
+}
+$('btnHint1').addEventListener('click',()=>useHint(1));
+$('btnHint2').addEventListener('click',()=>useHint(2));
+$('btnHint3').addEventListener('click',()=>useHint(3));
+$('ckSound').addEventListener('change',()=>{SOUND_ON=$('ckSound').checked;localStorage.setItem('physicsLabSound',SOUND_ON?'on':'off');renderSoundBtns();if(SOUND_ON)playSound(true)});
+/* ---------- Spickzettel ---------- */
+function renderCheat(){
+  const box=$('cheatGrid');if(!box)return;
+  const rows=[
+    'T [K] = ϑ [°C] + 273,15',
+    'Q = c · m · ΔT &nbsp;(c in J/(kg·K), m in kg, ΔT in K)',
+    'Δl = l₀ · α · ΔT &nbsp;(α in 1/K)',
+    'Schmelzen: Q = m · q_s &nbsp;·&nbsp; Sieden: Q = m · q_v',
+    'q_s(Eis) = 334 kJ/kg &nbsp;·&nbsp; q_v(Wasser) = 2260 kJ/kg',
+    'c: Wasser 4180 · Eisen 450 · Alu 900 · Kupfer 385 · Glas 840 J/(kg·K)',
+    'α: Alu 23×10⁻⁶ · Stahl 12×10⁻⁶ · Kupfer 17×10⁻⁶ · Glas 9×10⁻⁶ 1/K',
+    'Mischtemperatur: T = (m₁·T₁ + m₂·T₂) / (m₁ + m₂)',
+    '1 kJ = 1000 J &nbsp;·&nbsp; 1 J = 1 W·s &nbsp;·&nbsp; P = Q / t'
+  ];
+  box.innerHTML='<ul style="margin:10px 0 0 20px;font-size:13px;color:var(--dim)">'+rows.map(r=>'<li style="margin:5px 0"><b style="color:var(--fg)">'+r+'</b></li>').join('')+'</ul>';
+}
+/* ---------- Lehrer-Modus ---------- */
+let LM_SEL={1:true,2:true,3:true,4:true,5:true};
+function renderLmLevels(){
+  const box=$('lmLevels');if(!box)return;box.innerHTML='';
+  for(let i=1;i<=5;i++){
+    const l=document.createElement('label');l.className='lm-ck';
+    const cb=document.createElement('input');cb.type='checkbox';cb.checked=LM_SEL[i];
+    cb.addEventListener('change',()=>{LM_SEL[i]=cb.checked});
+    l.appendChild(cb);l.appendChild(document.createTextNode(' '+i));
+    box.appendChild(l);
+  }
+}
+function sheetTasks(n){
+  const lvs=[1,2,3,4,5].filter(l=>LM_SEL[l]);
+  if(!lvs.length)return[];
+  const out=[];
+  for(let i=0;i<n;i++){
+    const lv=lvs[i%lvs.length];
+    const pool=TASKS[lv];
+    out.push({lv,t:pool[i%pool.length]});
+  }
+  return out;
+}
+function taskSol(t){
+  if(t.bool)return LANG==='en'?'yes':'ja';
+  return fmtNum(t.ans,2)+(t.unit?' '+t.unit:'');
+}
+function buildSheet(){
+  const n=parseInt($('lmCount').value,10)||8;
+  const tasks=sheetTasks(n);
+  if(!tasks.length){$('lmMsg').textContent=t('th.lm.err');return false}
+  const name=$('lmName').value.trim();
+  let h='<div class="ps-head"><div class="ps-title">Physics Lab · '+t('app.title')+'</div>';
+  h+='<div class="ps-topic">'+t('app.sub')+'</div>';
+  h+='<div class="ps-meta"><span>'+t('lm.name')+': '+(name?name:'___________')+'</span><span>'+t('lm.date')+': ___________</span></div></div>';
+  h+='<h2 style="font-size:13pt;margin:10px 0 4px">'+t('th.lm.page1')+'</h2>';
+  h+='<ol class="ps-tasks">';
+  tasks.forEach(x=>{h+='<li>'+t(x.t.q)+' <span class="ps-write"></span></li>'});
+  h+='</ol>';
+  h+='<div class="ps-solutions"><div class="ps-sol-title">'+t('lm.solutions')+'</div><ol class="ps-sollist">';
+  tasks.forEach(x=>{h+='<li>['+t('lm.level')+' '+x.lv+'] '+taskSol(x.t)+'</li>'});
+  h+='</ol></div>';
+  $('printSheet').innerHTML=h;
+  $('lmMsg').textContent=t('th.lm.ok');
+  return true;
+}
+$('btnMakeSheet').addEventListener('click',()=>{if(buildSheet())setTimeout(()=>window.print(),150)});
+/* ---------- Info: Modulliste ---------- */
+function renderMod(){
+  const box=$('modList');if(!box)return;
+  const mods=[
+    {n:'nav.si',h:'./si-einheiten-trainer.html'},
+    {n:'nav.kin',h:'./kinematik-trainer.html'},
+    {n:'nav.dyn',h:'./dynamik-trainer.html'},
+    {n:'nav.en',h:null},
+    {n:'nav.el',h:'./elektrizitaet-trainer.html'}
+  ];
+  box.innerHTML='';
+  mods.forEach(m=>{
+    const p=document.createElement('p');p.style.margin='6px 0';p.style.fontSize='13px';
+    if(m.h){p.innerHTML='<a href="'+m.h+'" style="color:var(--cyan)">'+t(m.n)+'</a>'}
+    else{p.innerHTML='<b>'+t(m.n)+'</b> <span class="muted">('+t('th.mod.en')+')</span>'}
+    box.appendChild(p);
+  });
+  const p=document.createElement('p');p.style.margin='6px 0';p.style.fontSize='13px';
+  p.innerHTML='🌡️ <b style="color:var(--pink)">'+t('nav.th')+'</b> <span class="muted">('+t('th.mod.th')+')</span>';
+  box.appendChild(p);
+}
+/* ---------- Sprach-Installation (Panel) ---------- */
+$('langSelect').addEventListener('change',()=>pickLang($('langSelect').value));
+$('btnInstallLang').addEventListener('click',()=>$('langFile').click());
+$('btnExportLang').addEventListener('click',()=>{
+  const tpl={code:'xx',name:'Meine Sprache',messages:{}};
+  Object.keys(I18N.de).forEach(k=>{tpl.messages[k]=I18N.de[k]});
+  downloadJSON(tpl,'physlab-xx.json');
+});
+$('langFile').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  try{
+    const pack=JSON.parse(await f.text());
+    if(!pack.code||!pack.name||typeof pack.messages!=='object')throw 0;
+    EXTERNAL_LANGS[pack.code]=pack;
+    try{localStorage.setItem('physicsLabExternalLangs',JSON.stringify(EXTERNAL_LANGS))}catch(err){}
+    refreshLangOptions();applyLang(pack.code);langStatus(t('lang.installed'),'ok');
+  }catch(err){langStatus(t('lang.invalid'),'err')}
+  e.target.value='';
+});
+/* ---------- Animationsschleife (Teilchen) ---------- */
+let AN={last:0};
+function animLoop(ts){
+  const dt=Math.min(0.05,(ts-(AN.last||ts))/1000);AN.last=ts;
+  const gr=$('page-grundlagen');
+  if(gr&&gr.classList.contains('active'))partUpdate(dt);
+  requestAnimationFrame(animLoop);
+}
+/* ---------- Init ---------- */
+function renderAll(){
+  renderQC();renderLevelChips();renderTrChips();renderStart();renderCheat();renderLmLevels();renderMod();
+  partUpdate(0);expUpdate();qUpdate();heatUpdate();
+  if($('memGrid')&&MEM.cards.length)memInfo();
+  if(CUR){
+    $('taskMeta').textContent=t('th.tr.meta').replace('{l}',CUR.lv).replace('{n}',String(CUR.idx+1));
+    $('taskQ').textContent=t(CUR.q);
+  }
+  renderTrStatus();
+}
+function init(){
+  refreshLangOptions();
+  renderLangButtons();
+  renderSoundBtns();
+  if($('ckSound'))$('ckSound').checked=SOUND_ON;
+  syncNavLinks();
+  partInit();expTicks();
+  applyLang(LANG);
+  mixNew();memNew();newTask();
+  requestAnimationFrame(animLoop);
+}
+init();
+</script>
+</body>
+</html>

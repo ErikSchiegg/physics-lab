@@ -1069,6 +1069,13 @@
     "elec.lm.make": "🖨 Criar e imprimir ficha",
     "elec.lm.nameph": "Nome / turma / data",
     "elec.in.h2": "./elektrizitaet --info",
-    "elec.in.lead": "Tudo o que é importante sobre o treinador de eletricidade: estrutura, utilização, dados e licença."
+    "elec.in.lead": "Tudo o que é importante sobre o treinador de eletricidade: estrutura, utilização, dados e licença.",
+    "intro.title": "🧒 O que é a física? (Introdução para crianças e iniciantes)",
+    "intro.p1": "A física é a ciência da natureza: explica por que as coisas caem, voam ou flutuam, como as <a href=\"dynamik-trainer.html\">forças</a> agem e como descrever os <a href=\"kinematik-trainer.html\">movimentos</a> – e como disso surge o progresso técnico.",
+    "intro.p2": "A física vai do maior ao menor: um livro cai no chão (<a href=\"dynamik-trainer.html\">dinâmica</a>), a bicicleta e o carro circulam (<a href=\"kinematik-trainer.html\">cinemática</a>), a água congela e evapora (<a href=\"thermo-trainer.html\">termodinâmica</a>), a eletricidade alimenta os aparelhos (<a href=\"elektrizitaet-trainer.html\">eletricidade</a>), a Terra gira em torno do Sol – e o espaço e o tempo em si.",
+    "intro.p3": "Na física há regularidades: as fórmulas as escrevem, os experimentos as testam e a medição as torna visíveis. Por isso trabalha-se com unidades – as <a href=\"si-einheiten-trainer.html\">unidades SI</a>. Exemplo: um balanço longo oscila mais devagar que um curto – a física calcula isso.",
+    "intro.p4": "A física tem muitos campos: a <em>astrofísica</em> (grego «astron» = estrela) estuda o Sol, as luas e as galáxias, a <em>física atômica</em> estuda os átomos, e a <em>física de partículas</em> procura os menores blocos da natureza.",
+    "intro.p5": "Físicos famosos – clique em um nome e leia o artigo no Klexikon:",
+    "intro.src": "Texto adaptado de <a href=\"https://klexikon.zum.de/wiki/Physik\" target=\"_blank\" rel=\"noopener\">Klexikon: Physik</a> (CC BY-SA)."
   }
 }

@@ -1069,6 +1069,13 @@
     "elec.lm.make": "🖨 用紙を作成して印刷",
     "elec.lm.nameph": "名前 / クラス / 日付",
     "elec.in.h2": "./elektrizitaet --info",
-    "elec.in.lead": "電気トレーナーの重要事項すべて：構成、操作方法、データ、ライセンス。"
+    "elec.in.lead": "電気トレーナーの重要事項すべて：構成、操作方法、データ、ライセンス。",
+    "intro.title": "🧒 物理とは何？（子どもと初心者への導入）",
+    "intro.p1": "物理は身の回りの世界を研究する自然科学です：なぜ物が落ちるのか、飛ぶのか、浮くのか、<a href=\"dynamik-trainer.html\">力</a>がどのように働くのか、<a href=\"kinematik-trainer.html\">運動</a>をどのように記述するのかを説明し、そこから技術の進歩が生まれます。",
+    "intro.p2": "物理は最大から最小までを扱います：本が落ちる（<a href=\"dynamik-trainer.html\">力学</a>）、自転車や自動車が走る（<a href=\"kinematik-trainer.html\">運動学</a>）、水が凍って蒸発する（<a href=\"thermo-trainer.html\">熱力学</a>）、電気が機器を動かす（<a href=\"elektrizitaet-trainer.html\">電気</a>）、地球は太陽のまわりを回る – そして空間と時間そのものも物理です。",
+    "intro.p3": "物理には法則があります：数式が書き表し、実験が試し、測定が目に見える形にします。だからこそ<a href=\"si-einheiten-trainer.html\">SI単位</a>という統一された単位で扱います。例：長いシーソーは短いものより1往復に時間がかかります – それを物理が計算します。",
+    "intro.p4": "物理には多くの分野があります：<em>天体物理学</em>（ギリシャ語の「astron」＝星）は太陽・月・銀河を研究し、<em>原子物理学</em>は原子を研究し、<em>素粒子物理学</em>は自然の最小の構成要素を追求します。",
+    "intro.p5": "有名な物理学者 – 名前をクリックするとKlexikonの記事を読めます：",
+    "intro.src": "テキストは <a href=\"https://klexikon.zum.de/wiki/Physik\" target=\"_blank\" rel=\"noopener\">Klexikon: Physik</a>（CC BY-SA）を基に調整しています。"
   }
 }

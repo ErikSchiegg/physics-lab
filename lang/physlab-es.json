@@ -1069,6 +1069,13 @@
     "elec.lm.make": "🖨 Crear e imprimir hoja",
     "elec.lm.nameph": "Nombre / clase / fecha",
     "elec.in.h2": "./elektrizitaet --info",
-    "elec.in.lead": "Todo lo importante sobre el entrenador de electricidad: estructura, uso, datos y licencia."
+    "elec.in.lead": "Todo lo importante sobre el entrenador de electricidad: estructura, uso, datos y licencia.",
+    "intro.title": "🧒 ¿Qué es la física? (Introducción para niños y principiantes)",
+    "intro.p1": "La física es la ciencia de la naturaleza: explica por qué las cosas caen, vuelan o flotan, cómo actúan las <a href=\"dynamik-trainer.html\">fuerzas</a> y cómo describir los <a href=\"kinematik-trainer.html\">movimientos</a> – y cómo de ahí surge el progreso técnico.",
+    "intro.p2": "La física va de lo más grande a lo más pequeño: un libro que cae (<a href=\"dynamik-trainer.html\">dinámica</a>), la bicicleta y el coche que circulan (<a href=\"kinematik-trainer.html\">cinemática</a>), el agua que se congela y se evapora (<a href=\"thermo-trainer.html\">termodinámica</a>), la electricidad que alimenta los aparatos (<a href=\"elektrizitaet-trainer.html\">electricidad</a>), la Tierra que gira alrededor del Sol – y el espacio y el tiempo mismos.",
+    "intro.p3": "En la física hay regularidades: las fórmulas las escriben, los experimentos las comprueban y la medición las hace visibles. Por eso se trabaja con unidades – las <a href=\"si-einheiten-trainer.html\">unidades SI</a>. Ejemplo: un columpio largo oscila más despacio que uno corto – la física lo calcula.",
+    "intro.p4": "La física tiene muchos campos: la <em>astrofísica</em> (griego «astron» = estrella) estudia el Sol, las lunas y las galaxias, la <em>física atómica</em> estudia los átomos, y la <em>física de partículas</em> busca los bloques más pequeños de la naturaleza.",
+    "intro.p5": "Físicos célebres – haz clic en un nombre y lee el artículo en Klexikon:",
+    "intro.src": "Texto adaptado a partir de <a href=\"https://klexikon.zum.de/wiki/Physik\" target=\"_blank\" rel=\"noopener\">Klexikon: Physik</a> (CC BY-SA)."
   }
 }

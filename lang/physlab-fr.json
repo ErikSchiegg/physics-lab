@@ -1069,6 +1069,13 @@
     "elec.lm.make": "🖨 Créer et imprimer la fiche",
     "elec.lm.nameph": "Nom / classe / date",
     "elec.in.h2": "./elektrizitaet --info",
-    "elec.in.lead": "Tout ce qu'il faut savoir sur l'entraînement d'électricité : structure, utilisation, données et licence."
+    "elec.in.lead": "Tout ce qu'il faut savoir sur l'entraînement d'électricité : structure, utilisation, données et licence.",
+    "intro.title": "🧒 Qu'est-ce que la physique ? (Introduction pour les enfants et les débutants)",
+    "intro.p1": "La physique est la science de la nature : elle explique pourquoi les objets tombent, volent ou flottent, comment les <a href=\"dynamik-trainer.html\">forces</a> agissent et comment décrire les <a href=\"kinematik-trainer.html\">mouvements</a> – et comment naît le progrès technique.",
+    "intro.p2": "La physique va du plus grand au plus petit : un livre qui tombe (<a href=\"dynamik-trainer.html\">dynamique</a>), le vélo et la voiture qui roulent (<a href=\"kinematik-trainer.html\">cinématique</a>), l'eau qui gèle et s'évapore (<a href=\"thermo-trainer.html\">thermodynamique</a>), l'électricité qui alimente les appareils (<a href=\"elektrizitaet-trainer.html\">électricité</a>), la Terre qui tourne autour du Soleil – et l'espace et le temps eux-mêmes.",
+    "intro.p3": "En physique, tout suit des lois : les formules les écrivent, les expériences les vérifient et la mesure les rend visible. C'est pourquoi on travaille avec des unités – les <a href=\"si-einheiten-trainer.html\">unités SI</a>. Exemple : un long balancier oscille plus lentement qu'un court – la physique le calcule.",
+    "intro.p4": "La physique a plusieurs domaines : l'<em>astrophysique</em> (grec « astron » = étoile) étudie le Soleil, les lunes et les galaxies, la <em>physique atomique</em> examine les atomes, et la <em>physique des particules</em> cherche les plus petits composants de la nature.",
+    "intro.p5": "Physiciennes et physiciens célèbres – clique sur un nom et lis l'article sur Klexikon :",
+    "intro.src": "Texte adapté d'après <a href=\"https://klexikon.zum.de/wiki/Physik\" target=\"_blank\" rel=\"noopener\">Klexikon : Physik</a> (CC BY-SA)."
   }
 }

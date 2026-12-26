@@ -174,6 +174,16 @@ h2::before{content:"$ ";color:var(--dim)}
 .badge .bd{font-size:10px;color:var(--dim);margin-top:2px}
 .sb-logo{margin-top:18px;padding-top:14px;border-top:1px solid var(--border);text-align:center}
 .sb-logo img{max-width:130px;width:72%;height:auto;filter:invert(1);opacity:.85;display:inline-block}
+.intro-box{margin-bottom:22px;border-left:3px solid var(--cyan)}
+.intro-box summary{cursor:pointer;color:var(--cyan);font-size:15px;font-weight:bold;list-style:none}
+.intro-box summary::-webkit-details-marker{display:none}
+.intro-box p{margin:10px 0;color:var(--fg);font-size:13.5px;line-height:1.65}
+.intro-box a{color:var(--amber);text-decoration:underline;text-underline-offset:2px}
+.intro-box a:hover{color:var(--cyan)}
+.hero-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.hero-links a{background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:12px;text-decoration:none;color:var(--fg)}
+.hero-links a:hover{border-color:var(--cyan);color:var(--cyan)}
+.intro-src{font-size:11px;color:var(--dim);margin-top:12px}
 </style>
 </head>
 <body>
@@ -202,6 +212,23 @@ h2::before{content:"$ ";color:var(--dim)}
   <p class="lead" data-i18n="main.lead">
     Interaktive, kostenlose und werbefreie Offline-Physik-Trainer im Stil der Schweizer Mittelschul-Referenz (DMK/DPK „Formeln und Tafeln“) – mit verständlichen Grundlagen, Schnellcheck-Quiz, 3-stufigem Tippsystem und adaptiven Stufen.
   </p>
+
+  <details class="info-card intro-box">
+    <summary data-i18n="intro.title">🧒 Was ist eigentlich Physik? (Einführung für Kinder &amp; Einsteiger)</summary>
+    <p data-i18n="intro.p1">Physik ist die Naturwissenschaft von der Welt um uns herum: Sie erklärt, warum Dinge fallen, fliegen oder schwimmen, wie <a href="dynamik-trainer.html">Kräfte</a> wirken und wie sich <a href="kinematik-trainer.html">Bewegungen</a> beschreiben lassen – und wie daraus technischer Fortschritt wird.</p>
+    <p data-i18n="intro.p2">Die Physik gilt vom Allergrößten bis zum Allerkleinsten: Ein Buch fällt zu Boden (<a href="dynamik-trainer.html">Dynamik</a>), Fahrrad und Auto fahren (<a href="kinematik-trainer.html">Kinematik</a>), Wasser gefriert und verdampft (<a href="thermo-trainer.html">Thermodynamik</a>), Strom treibt Geräte an (<a href="elektrizitaet-trainer.html">Elektrizität</a>), die Erde kreist um die Sonne – und Raum und Zeit selbst gehören dazu.</p>
+    <p data-i18n="intro.p3">In der Physik herrschen Gesetzmäßigkeiten: Formeln schreiben sie auf, Experimente prüfen sie und Messen macht sie sichtbar. Darum arbeitet man mit einheitlichen Größen und Einheiten – den <a href="si-einheiten-trainer.html">SI-Einheiten</a>. Beispiel: Eine lange Schaukel braucht pro Schwung mehr Zeit als eine kurze – das berechnet die Physik.</p>
+    <p data-i18n="intro.p4">Die Physik hat viele Bereiche: Die <em>Astrophysik</em> (griechisch „astron“ = Stern) erforscht Sonne, Monde und Galaxien, die <em>Atomphysik</em> untersucht Atome, und die <em>Elementarteilchenphysik</em> fragt nach den kleinsten Bausteinen der Natur.</p>
+    <p data-i18n="intro.p5">Berühmte Physikerinnen und Physiker – klicke auf einen Namen und lies den Artikel im Klexikon:</p>
+    <div class="hero-links">
+      <a href="https://klexikon.zum.de/wiki/Albert_Einstein" target="_blank" rel="noopener">Albert Einstein</a>
+      <a href="https://klexikon.zum.de/wiki/Galileo_Galilei" target="_blank" rel="noopener">Galileo Galilei</a>
+      <a href="https://klexikon.zum.de/wiki/Isaac_Newton" target="_blank" rel="noopener">Isaac Newton</a>
+      <a href="https://klexikon.zum.de/wiki/Stephen_Hawking" target="_blank" rel="noopener">Stephen Hawking</a>
+      <a href="https://klexikon.zum.de/wiki/Marie_Curie" target="_blank" rel="noopener">Marie Curie</a>
+    </div>
+    <p class="intro-src" data-i18n="intro.src">Textgrundlage angepasst nach <a href="https://klexikon.zum.de/wiki/Physik" target="_blank" rel="noopener">Klexikon: Physik</a> (CC BY-SA).</p>
+  </details>
 
   <div class="search-wrap">
     <input id="searchInput" class="search-input" type="search" autocomplete="off" spellcheck="false"
@@ -296,6 +323,13 @@ const I18N={
     'nav.kin':'🏃 Kinematik','nav.dyn':'🧲 Dynamik & Kräfte','nav.en':'⚡ Energie & Leistung','nav.el':'🔌 Elektrizität',
     'main.h2':'./physics-lab --übersicht',
     'main.lead':'Interaktive, kostenlose und werbefreie Offline-Physik-Trainer im Stil der Schweizer Mittelschul-Referenz (DMK/DPK „Formeln und Tafeln“) – mit verständlichen Grundlagen, Schnellcheck-Quiz, 3-stufigem Tippsystem und adaptiven Stufen.',
+    'intro.title':'🧒 Was ist eigentlich Physik? (Einführung für Kinder & Einsteiger)',
+    'intro.p1':'Physik ist die Naturwissenschaft von der Welt um uns herum: Sie erklärt, warum Dinge fallen, fliegen oder schwimmen, wie <a href="dynamik-trainer.html">Kräfte</a> wirken und wie sich <a href="kinematik-trainer.html">Bewegungen</a> beschreiben lassen – und wie daraus technischer Fortschritt wird.',
+    'intro.p2':'Die Physik gilt vom Allergrößten bis zum Allerkleinsten: Ein Buch fällt zu Boden (<a href="dynamik-trainer.html">Dynamik</a>), Fahrrad und Auto fahren (<a href="kinematik-trainer.html">Kinematik</a>), Wasser gefriert und verdampft (<a href="thermo-trainer.html">Thermodynamik</a>), Strom treibt Geräte an (<a href="elektrizitaet-trainer.html">Elektrizität</a>), die Erde kreist um die Sonne – und Raum und Zeit selbst gehören dazu.',
+    'intro.p3':'In der Physik herrschen Gesetzmäßigkeiten: Formeln schreiben sie auf, Experimente prüfen sie und Messen macht sie sichtbar. Darum arbeitet man mit einheitlichen Größen und Einheiten – den <a href="si-einheiten-trainer.html">SI-Einheiten</a>. Beispiel: Eine lange Schaukel braucht pro Schwung mehr Zeit als eine kurze – das berechnet die Physik.',
+    'intro.p4':'Die Physik hat viele Bereiche: Die <em>Astrophysik</em> (griechisch „astron“ = Stern) erforscht Sonne, Monde und Galaxien, die <em>Atomphysik</em> untersucht Atome, und die <em>Elementarteilchenphysik</em> fragt nach den kleinsten Bausteinen der Natur.',
+    'intro.p5':'Berühmte Physikerinnen und Physiker – klicke auf einen Namen und lies den Artikel im Klexikon:',
+    'intro.src':'Textgrundlage angepasst nach <a href="https://klexikon.zum.de/wiki/Physik" target="_blank" rel="noopener">Klexikon: Physik</a> (CC BY-SA).',
     'search.ph':'Suche nach Begriff, Einheit oder Modul (z. B. Meter, Newton, km/h, Präfix …)','search.none':'Keine Treffer – versuch es mit einem anderen Begriff oder einer Einheit.','search.open':'Öffnen →',
     'c1.title':'SI-Einheiten-Trainer','c1.desc':'Grundbegriffe, die 7 SI-Basiseinheiten, Präfixe von Atto bis Exa, abgeleitete Einheiten und Umrechnungen (Alltag, Handwerk, Schifffahrt, Astronomie) – mit Schnellcheck, 3-stufigen Tipps und 5 adaptiven Stufen.',
     'kin.card.title':'Kinematik-Trainer','kin.card.desc':'Gleichförmige und beschleunigte Bewegung, s-t- und v-t-Diagramme, Kreisbahn & Zentripetalbeschleunigung – adaptiv in 5 Stufen.',
@@ -332,6 +366,13 @@ const I18N={
     'nav.kin':'🏃 Kinematics','nav.dyn':'🧲 Dynamics & Forces','nav.en':'⚡ Energy & Power','nav.el':'🔌 Electricity',
     'main.h2':'./physics-lab --overview',
     'main.lead':'Interactive, free and ad-free offline physics trainers inspired by the Swiss secondary-school reference (DMK/DPK “Formulas and Tables”) – with clear basics, quick-check quizzes, 3-stage hints and adaptive leveling.',
+    'intro.title':'🧒 What is physics, actually? (An introduction for kids & beginners)',
+    'intro.p1':'Physics is the science of the world around us: it explains why things fall, fly or float, how <a href="dynamik-trainer.html">forces</a> act and how <a href="kinematik-trainer.html">motion</a> can be described – and how technical progress grows out of it.',
+    'intro.p2':'Physics reaches from the very largest to the very smallest: a book falls to the ground (<a href="dynamik-trainer.html">dynamics</a>), bikes and cars drive (<a href="kinematik-trainer.html">kinematics</a>), water freezes and evaporates (<a href="thermo-trainer.html">thermodynamics</a>), electricity powers devices (<a href="elektrizitaet-trainer.html">electricity</a>), the Earth orbits the Sun – and space and time themselves are part of it.',
+    'intro.p3':'Physics follows regularities: formulas write them down, experiments test them and measuring makes them visible. That is why we work with standard quantities and units – the <a href="si-einheiten-trainer.html">SI units</a>. Example: a long swing needs more time per oscillation than a short one – physics calculates it.',
+    'intro.p4':'Physics has many fields: <em>astrophysics</em> (Greek “astron” = star) explores the Sun, moons and galaxies, <em>atomic physics</em> investigates atoms, and <em>particle physics</em> asks about the smallest building blocks of nature.',
+    'intro.p5':'Famous physicists – click on a name and read the article on Klexikon:',
+    'intro.src':'Text based on <a href="https://klexikon.zum.de/wiki/Physik" target="_blank" rel="noopener">Klexikon: Physik</a> (CC BY-SA).',
     'search.ph':'Search for a term, unit or module (e.g. metre, newton, km/h, prefix …)','search.none':'No results – try another term or unit.','search.open':'Open →',
     'c1.title':'SI Units Trainer','c1.desc':'Basic concepts, the 7 SI base units, prefixes from atto to exa, derived units and conversions (everyday life, crafts, shipping, astronomy) – with quick check, 3-stage hints and 5 adaptive levels.',
     'kin.card.title':'Kinematics Trainer','kin.card.desc':'Constant and accelerated motion, s-t and v-t diagrams, circular motion & centripetal acceleration – adaptive in 5 levels.',
