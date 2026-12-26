@@ -28,8 +28,6 @@
     "soon.dyn.desc": "Axiomas de Newton, peso, atrito, lei da alavanca e decomposição de forças em exemplos do cotidiano.",
     "soon.en.title": "Energia e potência",
     "soon.en.desc": "Trabalho, potência, rendimento, energia cinética e potencial além de cálculos de consumo em kWh.",
-    "soon.el.title": "Eletricidade",
-    "soon.el.desc": "Tensão, corrente, resistência, lei de Ohm e esquemas simples de circuitos – explicados com segurança.",
     "tag.offline": "Offline",
     "tag.hints": "Dicas em 3 níveis",
     "tag.levels5": "5 níveis adaptativos",
@@ -1076,6 +1074,9 @@
     "intro.p3": "Na física há regularidades: as fórmulas as escrevem, os experimentos as testam e a medição as torna visíveis. Por isso trabalha-se com unidades – as <a href=\"si-einheiten-trainer.html\">unidades SI</a>. Exemplo: um balanço longo oscila mais devagar que um curto – a física calcula isso.",
     "intro.p4": "A física tem muitos campos: a <em>astrofísica</em> (grego «astron» = estrela) estuda o Sol, as luas e as galáxias, a <em>física atômica</em> estuda os átomos, e a <em>física de partículas</em> procura os menores blocos da natureza.",
     "intro.p5": "Físicos famosos – clique em um nome e leia o artigo no Klexikon:",
-    "intro.src": "Texto adaptado de <a href=\"https://klexikon.zum.de/wiki/Physik\" target=\"_blank\" rel=\"noopener\">Klexikon: Physik</a> (CC BY-SA)."
+    "intro.src": "Texto adaptado de <a href=\"https://klexikon.zum.de/wiki/Physik\" target=\"_blank\" rel=\"noopener\">Klexikon: Physik</a> (CC BY-SA).",
+    "nav.th": "🌡️ Termodinâmica",
+    "th.card.title": "Treinador de Termodinâmica",
+    "th.card.desc": "Modelo corpuscular e temperatura, dilatação linear, calor específico Q = c · m · ΔT, estados de agregação com calor de fusão e de vaporização, temperatura de mistura e problemas do cotidiano – adaptativo em 5 níveis."
   }
 }

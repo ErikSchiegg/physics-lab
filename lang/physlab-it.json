@@ -28,8 +28,6 @@
     "soon.dyn.desc": "Assiomi di Newton, peso, attrito, legge delle leve e scomposizione delle forze in esempi quotidiani.",
     "soon.en.title": "Energia & potenza",
     "soon.en.desc": "Lavoro, potenza, rendimento, energia cinetica e potenziale oltre ai calcoli dei consumi in kWh.",
-    "soon.el.title": "Elettricità",
-    "soon.el.desc": "Tensione, corrente, resistenza, legge di Ohm e semplici schemi di circuiti – spiegati in sicurezza.",
     "tag.offline": "Offline",
     "tag.hints": "Suggerimenti 3 livelli",
     "tag.levels5": "5 livelli adattivi",
@@ -1076,6 +1074,9 @@
     "intro.p3": "In fisica valgono regolarità: le formule le scrivono, gli esperimenti le verificano e la misurazione le rende visibili. Per questo si lavora con unità – le <a href=\"si-einheiten-trainer.html\">unità SI</a>. Esempio: un'altalena lunga oscilla più lentamente di una corta – la fisica lo calcola.",
     "intro.p4": "La fisica ha molti campi: l'<em>astrofisica</em> (greco «astron» = stella) studia il Sole, le lune e le galassie, la <em>fisica atomica</em> studia gli atomi, e la <em>fisica delle particelle</em> cerca i mattoncini più piccoli della natura.",
     "intro.p5": "Fisici celebri – fai clic su un nome e leggi la voce su Klexikon:",
-    "intro.src": "Testo adattato da <a href=\"https://klexikon.zum.de/wiki/Physik\" target=\"_blank\" rel=\"noopener\">Klexikon: Physik</a> (CC BY-SA)."
+    "intro.src": "Testo adattato da <a href=\"https://klexikon.zum.de/wiki/Physik\" target=\"_blank\" rel=\"noopener\">Klexikon: Physik</a> (CC BY-SA).",
+    "nav.th": "🌡️ Termodinamica",
+    "th.card.title": "Allenamento di Termodinamica",
+    "th.card.desc": "Modello corpuscolare e temperatura, dilatazione lineare, calore specifico Q = c · m · ΔT, stati di aggregazione con calore di fusione e di vaporizzazione, temperatura di mistura e problemi quotidiani – adattivo in 5 livelli."
   }
 }

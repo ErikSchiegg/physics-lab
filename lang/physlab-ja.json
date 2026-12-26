@@ -27,8 +27,6 @@
     "soon.dyn.desc": "ニュートンの公理、重さ、摩擦、てこの原理、力の分解を日常の例で。",
     "soon.en.title": "エネルギーと仕事率",
     "soon.en.desc": "仕事、仕事率、効率、運動エネルギーと位置エネルギー、kWh 消費計算。",
-    "soon.el.title": "電気",
-    "soon.el.desc": "電圧、電流、抵抗、オームの法則、簡単な回路図 – 安全に解説。",
     "tag.offline": "オフライン",
     "tag.hints": "3段階ヒント",
     "tag.levels5": "5つの適応レベル",
@@ -1076,6 +1074,9 @@
     "intro.p3": "物理には法則があります：数式が書き表し、実験が試し、測定が目に見える形にします。だからこそ<a href=\"si-einheiten-trainer.html\">SI単位</a>という統一された単位で扱います。例：長いシーソーは短いものより1往復に時間がかかります – それを物理が計算します。",
     "intro.p4": "物理には多くの分野があります：<em>天体物理学</em>（ギリシャ語の「astron」＝星）は太陽・月・銀河を研究し、<em>原子物理学</em>は原子を研究し、<em>素粒子物理学</em>は自然の最小の構成要素を追求します。",
     "intro.p5": "有名な物理学者 – 名前をクリックするとKlexikonの記事を読めます：",
-    "intro.src": "テキストは <a href=\"https://klexikon.zum.de/wiki/Physik\" target=\"_blank\" rel=\"noopener\">Klexikon: Physik</a>（CC BY-SA）を基に調整しています。"
+    "intro.src": "テキストは <a href=\"https://klexikon.zum.de/wiki/Physik\" target=\"_blank\" rel=\"noopener\">Klexikon: Physik</a>（CC BY-SA）を基に調整しています。",
+    "nav.th": "🌡️ 熱力学",
+    "th.card.title": "熱力学トレーナー",
+    "th.card.desc": "粒子模型と温度、線膨張、比熱 Q = c · m · ΔT、融解熱・気化熱を伴う状態変化、混合温度、日常の文章問題まで – 5段階の適応レベル対応。"
   }
 }

@@ -28,8 +28,6 @@
     "soon.dyn.desc": "Lois de Newton, poids, friction, loi des leviers et décomposition des forces dans des exemples du quotidien.",
     "soon.en.title": "Énergie & puissance",
     "soon.en.desc": "Travail, puissance, rendement, énergie cinétique et potentielle ainsi que les calculs de consommation en kWh.",
-    "soon.el.title": "Électricité",
-    "soon.el.desc": "Tension, courant, résistance, loi d'Ohm et schémas de circuits simples – expliqués en toute sécurité.",
     "tag.offline": "Hors ligne",
     "tag.hints": "Indices 3 étapes",
     "tag.levels5": "5 niveaux adaptatifs",
@@ -1076,6 +1074,9 @@
     "intro.p3": "En physique, tout suit des lois : les formules les écrivent, les expériences les vérifient et la mesure les rend visible. C'est pourquoi on travaille avec des unités – les <a href=\"si-einheiten-trainer.html\">unités SI</a>. Exemple : un long balancier oscille plus lentement qu'un court – la physique le calcule.",
     "intro.p4": "La physique a plusieurs domaines : l'<em>astrophysique</em> (grec « astron » = étoile) étudie le Soleil, les lunes et les galaxies, la <em>physique atomique</em> examine les atomes, et la <em>physique des particules</em> cherche les plus petits composants de la nature.",
     "intro.p5": "Physiciennes et physiciens célèbres – clique sur un nom et lis l'article sur Klexikon :",
-    "intro.src": "Texte adapté d'après <a href=\"https://klexikon.zum.de/wiki/Physik\" target=\"_blank\" rel=\"noopener\">Klexikon : Physik</a> (CC BY-SA)."
+    "intro.src": "Texte adapté d'après <a href=\"https://klexikon.zum.de/wiki/Physik\" target=\"_blank\" rel=\"noopener\">Klexikon : Physik</a> (CC BY-SA).",
+    "nav.th": "🌡️ Thermodynamique",
+    "th.card.title": "Entraînement Thermodynamique",
+    "th.card.desc": "Modèle corpusculaire et température, dilatation linéaire, chaleur massique Q = c · m · ΔT, changements d'état avec chaleur de fusion et de vaporisation, température de mélange et problèmes de la vie quotidienne – adaptatif en 5 niveaux."
   }
 }
